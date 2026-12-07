@@ -1,0 +1,142 @@
+name: Worknely Stage 02 Five-Control Remediation
+on:
+  push:
+    branches: [main]
+    paths: [stage02/stage02-overlay.zip, .github/workflows/worknely-stage02-remediation.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worknely-stage02-remediation
+  cancel-in-progress: false
+jobs:
+  browser:
+    if: github.repository == 'adamdenise/worknely-guest-browser-lab' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      PYTHONUNBUFFERED: '1'
+      BUNDLE_SHA: 356e75ae7de1e372d06ed667ff781f1c072fced55d0ba63a67437ca6c47ca65b
+      SOURCE_REF: 04e19540259e8b51cb9832c2e01fc4a852bc952a
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Checkout isolated lab
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Admit exact synthetic bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$BUNDLE_SHA  browser-lab-input.zip" | sha256sum --check
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'worknely-evidence'
+          root.mkdir(mode=0o700, exist_ok=False)
+          with zipfile.ZipFile('browser-lab-input.zip') as z:
+              m = json.loads(z.read('bundle-manifest.json'))
+              names = z.namelist()
+              assert len(names) == len(set(names)) == 17
+              assert set(names) == {'bundle-manifest.json'} | {x['path'] for x in m['files']}
+              for x in m['files']:
+                  n = x['path']
+                  p = pathlib.PurePosixPath(n)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in n
+                  b = z.read(n)
+                  assert len(b) == x['bytes'] and hashlib.sha256(b).hexdigest() == x['sha256']
+                  q = root / n
+                  q.parent.mkdir(parents=True, exist_ok=True)
+                  q.write_bytes(b)
+          print('BUNDLE_ADMISSION_PASS 16/16')
+          PY
+      - name: Retrieve pinned public font dependencies inside runner only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence/app"
+          base="https://raw.githubusercontent.com/adamdenise/resume-optimization-toolkit/$SOURCE_REF/assets/pdf-export/fonts/noto-sans"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 "$base/NotoSans-Regular.ttf" -o NotoSans-Regular.ttf
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 "$base/NotoSans-Bold.ttf" -o NotoSans-Bold.ttf
+          echo 'b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5  NotoSans-Regular.ttf' | sha256sum --check
+          echo 'c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a  NotoSans-Bold.ttf' | sha256sum --check
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          p=pathlib.Path('.')
+          pins=json.loads(pathlib.Path('../app-pins.json').read_text())
+          assert set(x.name for x in p.iterdir())==set(pins)
+          assert all(x.is_file() and not x.is_symlink() and hashlib.sha256(x.read_bytes()).hexdigest()==pins[x.name] for x in p.iterdir())
+          print('CANDIDATE_ASSET_PINS_PASS 10/10')
+          PY
+      - name: Apply exact V1.0.4 remediation overlay in temporary fixture only
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '60d69572eb34fb4a67800f39eacfbf7ac340356f59905411d39b98347ae38e8b  stage02/stage02-overlay.zip' | sha256sum --check
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'worknely-evidence' / 'overlay'
+          root.mkdir(mode=0o700, exist_ok=False)
+          with zipfile.ZipFile('stage02/stage02-overlay.zip') as z:
+              allowed = {'candidate-pins.json','extended_browser.py','profile-guard.js','remediate.py'}
+              assert len(z.namelist()) == len(set(z.namelist())) == 4 and set(z.namelist()) == allowed
+              for n in allowed:
+                  (root/n).write_bytes(z.read(n))
+          PY
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 overlay/remediate.py . > "$RUNNER_TEMP/wn-derived.json"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          expected = json.loads(pathlib.Path('overlay/candidate-pins.json').read_text())
+          actual = json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'wn-derived.json').read_text())
+          assert expected == actual
+          pins = actual['after']
+          root = pathlib.Path('app')
+          assert len(pins) == 11 and {p.name for p in root.iterdir()} == set(pins)
+          assert all(p.is_file() and not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest() == pins[p.name] for p in root.iterdir())
+          print('STAGE02_V104_DERIVATION_PASS 11/11')
+          PY
+          cp overlay/extended_browser.py tools/extended_browser.py
+          for p in core app profile-guard pdf-ui; do node --check "app/$p.js"; done
+      - name: Install version-pinned browser test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/wn-venv"
+          "$RUNNER_TEMP/wn-venv/bin/python" -m pip install --only-binary=:all: playwright==1.57.0 PyMuPDF==1.26.7 pyee==13.0.1 greenlet==3.5.1 typing-extensions==4.16.0
+          "$RUNNER_TEMP/wn-venv/bin/python" -m pip check
+          "$RUNNER_TEMP/wn-venv/bin/python" -m playwright install --with-deps "$ENGINE"
+      - name: Execute 54 historical and 15 extended cases in actual browser engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          py="$RUNNER_TEMP/wn-venv/bin/python"
+          "$py" -B tools/browser_evidence.py --inventory
+          set +e
+          "$py" -B tools/browser_evidence.py --app app --engine "$ENGINE" --approved-runner "github-hosted-standard:$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT:$ENGINE" --output "$RUNNER_TEMP/wn-result.json"
+          historical=$?
+          "$py" -B tools/extended_browser.py --app app --engine "$ENGINE" --approved-runner "github-hosted-standard:$GITHUB_RUN_ID:$GITHUB_RUN_ATTEMPT:$ENGINE" --output "$RUNNER_TEMP/wn-extended.json"
+          extended=$?
+          set -e
+          test -f "$RUNNER_TEMP/wn-result.json"
+          test -f "$RUNNER_TEMP/wn-extended.json"
+          echo 'WORKNELY_BROWSER_EVIDENCE_BEGIN'
+          cat "$RUNNER_TEMP/wn-result.json"
+          echo
+          echo 'WORKNELY_BROWSER_EVIDENCE_END'
+          echo 'WORKNELY_STAGE02_EXTENDED_BEGIN'
+          cat "$RUNNER_TEMP/wn-extended.json"
+          echo
+          echo 'WORKNELY_STAGE02_EXTENDED_END'
+          test "$historical" -eq 0
+          test "$extended" -eq 0
+      - name: Remove temporary candidate and output
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/worknely-evidence" "$RUNNER_TEMP/wn-result.json" "$RUNNER_TEMP/wn-extended.json" "$RUNNER_TEMP/wn-derived.json" "$RUNNER_TEMP/wn-venv"
+          echo 'Release authorization: NOT GRANTED. Physical devices: NOT RUN.'
