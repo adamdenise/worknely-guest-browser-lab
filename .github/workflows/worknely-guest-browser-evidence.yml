@@ -77,10 +77,13 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/worknely-evidence"
           python3 - <<'PY'
-          import hashlib, json, pathlib
+          import hashlib, json, pathlib, os, zipfile
           p = pathlib.Path('tools/browser_evidence.py')
           original = p.read_bytes()
-          manifest = json.loads(pathlib.Path('bundle-manifest.json').read_text())
+          bundle = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'browser-lab-input.zip'
+          assert hashlib.sha256(bundle.read_bytes()).hexdigest() == os.environ['BUNDLE_SHA']
+          with zipfile.ZipFile(bundle) as z:
+              manifest = json.loads(z.read('bundle-manifest.json'))
           pin = next(x for x in manifest['files'] if x['path'] == str(p))
           assert len(original) == pin['bytes'] and hashlib.sha256(original).hexdigest() == pin['sha256']
           old = b'import http.client\n'
