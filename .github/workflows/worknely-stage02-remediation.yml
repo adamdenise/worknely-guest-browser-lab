@@ -1,3 +1,4 @@
+# Stage 02 authorized standard-runner execution; exact overlay and baseline retained.
 name: Worknely Stage 02 Five-Control Remediation
 on:
   push:
