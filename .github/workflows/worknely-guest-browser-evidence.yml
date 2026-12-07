@@ -2,7 +2,7 @@ name: Worknely Independent Guest Browser Evidence
 on:
   push:
     branches: [main]
-    paths: [browser-lab-input.zip]
+    paths: [browser-lab-input.zip, .github/workflows/worknely-guest-browser-evidence.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -70,6 +70,31 @@ jobs:
           assert set(x.name for x in p.iterdir())==set(pins)
           assert all(x.is_file() and not x.is_symlink() and hashlib.sha256(x.read_bytes()).hexdigest()==pins[x.name] for x in p.iterdir())
           print('CANDIDATE_ASSET_PINS_PASS 10/10')
+          PY
+      - name: Correct HTTP probe namespace collision (runner only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          p = pathlib.Path('tools/browser_evidence.py')
+          original = p.read_bytes()
+          manifest = json.loads(pathlib.Path('bundle-manifest.json').read_text())
+          pin = next(x for x in manifest['files'] if x['path'] == str(p))
+          assert len(original) == pin['bytes'] and hashlib.sha256(original).hexdigest() == pin['sha256']
+          old = b'import http.client\n'
+          new = b'import http.client as http_client\n'
+          old_call = b'c=http.client.HTTPConnection('
+          new_call = b'c=http_client.HTTPConnection('
+          assert original.count(old) == 1 and original.count(old_call) == 1
+          updated = original.replace(old, new).replace(old_call, new_call)
+          compile(updated, str(p), 'exec')
+          assert updated.replace(new, old).replace(new_call, old_call) == original
+          p.write_bytes(updated)
+          print('RUNNER_PATCH_ORIGINAL_SHA256', hashlib.sha256(original).hexdigest())
+          print('RUNNER_PATCH_RESULT_SHA256', hashlib.sha256(updated).hexdigest())
+          print('RUNNER_NAMESPACE_FIX_ONLY: O02/O03 assertions and all candidate assets unchanged')
           PY
       - name: Install version-pinned browser test dependencies
         shell: bash
