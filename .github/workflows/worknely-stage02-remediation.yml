@@ -146,6 +146,30 @@ jobs:
           print('INSTRUMENTED_EXTENDED_RUNNER_SHA256',hashlib.sha256(p.read_bytes()).hexdigest())
           print('Cache preservation assertion retained; seed-only diagnostic never converts failure to PASS.')
           PY
+      - name: Seed O03 with a real synthetic HTTP response
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import hashlib, pathlib
+          p = pathlib.Path('tools/extended_browser.py')
+          original = p.read_bytes()
+          assert hashlib.sha256(original).hexdigest() == 'b4e71dbba15d1e0ba60fee8ae41f2756d4600b126957409ad761d4b1d8d79cc4'
+          s = original.decode('utf-8')
+          def replace(old,new):
+              global s
+              assert s.count(old)==1, repr(old)
+              s=s.replace(old,new)
+          replace("async()=>{let c=await caches.open('legacy-fixture');await c.put('/legacy/item',new Response('legacy-only'));}", "async()=>{let c=await caches.open('legacy-fixture');let q=new Request(new URL('/legacy/item',location.origin).href);let r=await fetch(q);if(!r.ok||r.url!==q.url||await r.clone().text()!=='legacy-only')throw Error('CACHE_SEED_HTTP_RESPONSE_INVALID');await c.put(q,r);}")
+          replace("  elif self.path=='/legacy/sw.js':", "  elif self.path=='/legacy/item':b=b'legacy-only';typ='text/plain'\n  elif self.path=='/legacy/sw.js':")
+          replace("self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(b)))", "self.send_header('Cache-Control','max-age=3600' if self.path=='/legacy/item' else 'no-store');self.send_header('Content-Length',str(len(b)))")
+          replace("assert s['nameOK'] and s['relativeBodyOK'], phase+", "assert s['nameOK'] and s['entryCount']==1 and s['relativeBodyOK'] and s['absoluteBodyOK'], phase+")
+          compile(s,str(p),'exec')
+          p.write_text(s)
+          print('HTTP_SEED_EXTENDED_RUNNER_SHA256',hashlib.sha256(p.read_bytes()).hexdigest())
+          print('O03 strict pre/post preservation: one entry, exact body, relative and absolute match. Seed-only endpoint is not a Worknely route.')
+          PY
       - name: Install version-pinned browser test dependencies
         shell: bash
         run: |
