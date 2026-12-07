@@ -105,6 +105,47 @@ jobs:
           PY
           cp overlay/extended_browser.py tools/extended_browser.py
           for p in core app profile-guard pdf-ui; do node --check "app/$p.js"; done
+      - name: Instrument O03 cache evidence without relaxing assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import hashlib, pathlib
+          p = pathlib.Path('tools/extended_browser.py')
+          original = p.read_bytes()
+          assert hashlib.sha256(original).hexdigest() == 'a930fa7131a57469a2bd95b7a9786e63a809b5bab94cc111e28e1b5785b3c233'
+          s = original.decode('utf-8')
+          def replace(old,new):
+              global s
+              assert s.count(old)==1, repr(old)
+              s=s.replace(old,new)
+          replace("def seed_case(bt,app,kind):",'''def cache_snapshot(p):
+           return p.evaluate("""async()=>{let n=await caches.keys();let s={nameCount:n.length,nameOK:n.length===1&&n[0]==='legacy-fixture',entryCount:null,relativeBodyOK:false,absoluteBodyOK:false};if(!s.nameOK)return s;let c=await caches.open(n[0]);s.entryCount=(await c.keys()).length;let r=await c.match('/legacy/item');let a=await c.match(new URL('/legacy/item',location.origin).href);s.relativeBodyOK=!!r&&(await r.text())==='legacy-only';s.absoluteBodyOK=!!a&&(await a.text())==='legacy-only';return s}""")
+          def cache_assert(p,phase):
+           s=cache_snapshot(p)
+           assert s['nameOK'] and s['relativeBodyOK'], phase+':'+json.dumps(s,sort_keys=True)
+           return s
+          def cache_control(bt):
+           with tempfile.TemporaryDirectory() as td:
+            server=start(ThreadingHTTPServer(('127.0.0.1',0),SeedHandler));port=server.server_port;origin=base(server);ctx=None
+            try:
+             ctx=profile(bt,td);p=ctx.pages[0] if ctx.pages else ctx.new_page();p.goto(origin+'/seed');p.evaluate(SEED['cache']);before=cache_snapshot(p);ctx.close();ctx=None
+             stop(server);server=None;server=start(ThreadingHTTPServer(('127.0.0.1',port),SeedHandler));ctx=profile(bt,td);p=ctx.pages[0] if ctx.pages else ctx.new_page();p.goto(origin+'/seed');after=cache_snapshot(p)
+             return {'candidateLoaded':False,'beforeRelaunch':before,'afterRelaunch':after}
+            finally:
+             if ctx:ctx.close()
+             if server:stop(server)
+          def seed_case(bt,app,kind):''')
+          replace("p.evaluate(SEED[kind]);assert p.evaluate(CHECK[kind])","p.evaluate(SEED[kind]);cache_assert(p,'BEFORE_PROFILE_RELAUNCH') if kind=='cache' else None\n   if kind!='cache':assert p.evaluate(CHECK[kind])")
+          replace("assert p.evaluate(CHECK[kind]),'PREEXISTING_DATA_NOT_PRESERVED';no_leak(f)","if kind=='cache':cache_assert(p,'AFTER_CANDIDATE_NAVIGATION')\n   else:assert p.evaluate(CHECK[kind]),'PREEXISTING_DATA_NOT_PRESERVED'\n   no_leak(f)")
+          replace("    except Exception as e:report['cases'].append({'id':id,'status':'FAIL','errorType':type(e).__name__,'reason':str(e)[:400]})","    except Exception as e:\n     rec={'id':id,'status':'FAIL','errorType':type(e).__name__,'reason':str(e)[:400]}\n     if id=='O03-CACHE':\n      try:rec['diagnostic']=cache_control(bt)\n      except Exception as diag:rec['diagnostic']={'status':'FAIL','reason':str(diag)[:400]}\n     report['cases'].append(rec)")
+          compile(s,str(p),'exec')
+          p.write_text(s)
+          print('ORIGINAL_EXTENDED_RUNNER_SHA256',hashlib.sha256(original).hexdigest())
+          print('INSTRUMENTED_EXTENDED_RUNNER_SHA256',hashlib.sha256(p.read_bytes()).hexdigest())
+          print('Cache preservation assertion retained; seed-only diagnostic never converts failure to PASS.')
+          PY
       - name: Install version-pinned browser test dependencies
         shell: bash
         run: |
