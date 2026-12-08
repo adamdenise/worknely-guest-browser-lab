@@ -127,7 +127,7 @@ jobs:
           app=pathlib.Path('app').resolve()
           pins=ext.verify_app(app)
           assert len(pins)==11
-          report={'schema':'worknely.o06.actual-bfcache.v1','run':os.environ['GITHUB_RUN_ID'],'candidatePins':pins,'httpPolicy':'no-store','transport':'HTTP loopback (secure context), not physical Safari HTTPS','physicalDevices':0,'release':'HOLD','cases':[]}
+          report={'schema':'worknely.o06.actual-bfcache.v1.1','run':os.environ['GITHUB_RUN_ID'],'candidatePins':pins,'httpPolicy':'no-store','transport':'HTTP loopback (secure context), not physical Safari HTTPS','physicalDevices':0,'release':'HOLD','cases':[]}
           server=ext.make_server(app)
           # Only the neutral destination is new; exact candidate routes and response policy remain unchanged.
           Base=server.RequestHandlerClass
@@ -149,15 +149,31 @@ jobs:
               return clean(s) and all(s[k] is True for k in ('fieldsEmpty','previewEmpty','scoreEmpty','pdfPreviewEmpty','pdfDownloadDisabled'))
           def prepared(s,mode):
               return clean(s) and all(s[k] is False for k in ('fieldsEmpty','previewEmpty','scoreEmpty')) and ((mode=='prepared-pdf' and not s['pdfDownloadDisabled'] and s['pdfPreviewEmpty']) or (mode=='pdf-preview' and s['pdfDownloadDisabled'] and not s['pdfPreviewEmpty']))
+          def await_show(p,before=None):
+              deadline=time.monotonic()+15
+              while time.monotonic()<deadline:
+                  try:
+                      state=p.evaluate("()=>({id:window.__wnBF.id,events:window.__wnBF.events.slice(),nav:performance.getEntriesByType('navigation')[0]?.type})")
+                      shows=[e for e in state['events'] if e['type']=='pageshow']
+                      if shows and (before is None or (state['id']!=before['documentId'] and state['nav']=='back_forward') or (state['id']==before['documentId'] and any(e['persisted'] for e in shows))):
+                          return
+                  except Exception as e:
+                      if 'Execution context was destroyed' not in str(e) and 'Cannot read properties of undefined' not in str(e):raise
+                  p.wait_for_timeout(100)
+              raise AssertionError('TRUSTED_RETURN_PAGESHOW_NOT_OBSERVED')
           def case(browser,mode,enabled):
               ctx=browser.new_context()
               try:
                   ctx.add_init_script("""(()=>{const q={id:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),events:[]};Object.defineProperty(window,'__wnBF',{value:q});for(const t of ['pagehide','pageshow'])addEventListener(t,e=>{if(e.isTrusted)q.events.push({type:t,persisted:e.persisted===true});});})()""")
                   p=ctx.new_page()
+                  misses=[]
+                  cdp=ctx.new_cdp_session(p)
+                  cdp.on('Page.backForwardCacheNotUsed',lambda e:misses.append([{'type':x.get('type'),'reason':x.get('reason')} for x in e.get('notRestoredExplanations',[])]))
+                  cdp.send('Page.enable')
                   findings=ext.observe(ctx,origin)
                   p.goto(origin+'/',wait_until='load')
                   ext.check_ready(p)
-                  p.wait_for_function("window.__wnBF.events.some(e=>e.type==='pageshow')")
+                  await_show(p)
                   assert cleared(snap(p))
                   p.locator('#sample').click();p.locator('#build').click();p.locator('#analyze').click()
                   if mode=='prepared-pdf':
@@ -172,7 +188,7 @@ jobs:
                   assert p.url==origin+'/away'
                   p.evaluate('history.back()')
                   p.wait_for_url(origin+'/',wait_until='commit',timeout=15000)
-                  p.wait_for_function("window.__wnBF.events.some(e=>e.type==='pageshow')",timeout=12000)
+                  await_show(p,before)
                   ext.check_ready(p)
                   samples=[]
                   for ms in (0,250,1000):
@@ -185,7 +201,7 @@ jobs:
                   assert not ctx.cookies()
                   safe=all(cleared(s) for s in samples)
                   status='FAIL_STATE_RETAINED' if not safe else ('FAIL_NOT_HISTORY_RETURN' if not back else ('PASS_BFCACHE' if observed and enabled else ('FAIL_CONTROL_UNEXPECTED_BFCACHE' if observed else ('BLOCKED_NOT_OBSERVED' if enabled else 'PASS_BACK_FORWARD_CONTROL'))))
-                  return {'status':status,'mode':mode,'bfcacheDefaultDisableRemoved':enabled,'before':before,'afterSamples':samples,'actualBFCacheObserved':observed,'sameDocument':last['documentId']==before['documentId'],'networkAndConsoleCanaryChecks':'PASS'}
+                  return {'status':status,'mode':mode,'bfcacheDefaultDisableRemoved':enabled,'before':before,'afterSamples':samples,'actualBFCacheObserved':observed,'sameDocument':last['documentId']==before['documentId'],'networkAndConsoleCanaryChecks':'PASS','notRestoredExplanations':misses}
               finally:ctx.close()
           try:
               with urllib.request.urlopen(origin+'/',timeout=5) as r:
