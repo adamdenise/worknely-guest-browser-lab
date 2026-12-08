@@ -1,0 +1,564 @@
+{
+  "schema": "worknely.stage02.o06.evidence-disposition.v1",
+  "source": {
+    "run": 48135471144,
+    "job": 147722659061,
+    "head": "6b88f9e0710d957304ecf40587b117a7159992b6",
+    "workflowConclusion": "failure",
+    "url": "https://github.com/adamdenise/worknely-guest-browser-lab/actions/runs/48135471144/job/147722659061"
+  },
+  "candidatePins": {
+    "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+    "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+    "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+    "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+    "index.html": "daf95946d75870a5c16a9eff47262399d23498a0aa04d752b7acec2882f54494",
+    "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+    "native-renderer.js": "1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900",
+    "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+    "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+    "style.css": "595e16d69b01ccf27a9ca379cd41642b90fde58f2f4f8702cb652adb12073a4e"
+  },
+  "assessment": {
+    "valid": true,
+    "securityPostconditions": "PASS",
+    "strictBFCacheGate": "OPEN",
+    "cases": [
+      {
+        "mode": "prepared-pdf",
+        "enabled": false,
+        "observed": false,
+        "securityPostcondition": "PASS",
+        "originalStatus": "PASS_BACK_FORWARD_CONTROL",
+        "notRestoredExplanations": [
+          [
+            {
+              "type": "Circumstantial",
+              "reason": "BrowsingInstanceNotSwapped"
+            }
+          ]
+        ]
+      },
+      {
+        "mode": "prepared-pdf",
+        "enabled": true,
+        "observed": false,
+        "securityPostcondition": "PASS",
+        "originalStatus": "BLOCKED_NOT_OBSERVED",
+        "notRestoredExplanations": [
+          [
+            {
+              "type": "Circumstantial",
+              "reason": "MainResourceHasCacheControlNoStore"
+            },
+            {
+              "type": "Circumstantial",
+              "reason": "JsNetworkRequestReceivedCacheControlNoStoreResource"
+            },
+            {
+              "type": "Circumstantial",
+              "reason": "BrowsingInstanceNotSwapped"
+            }
+          ]
+        ]
+      },
+      {
+        "mode": "pdf-preview",
+        "enabled": true,
+        "observed": true,
+        "securityPostcondition": "PASS",
+        "originalStatus": "PASS_BFCACHE",
+        "notRestoredExplanations": []
+      }
+    ]
+  },
+  "verifierTests": [
+    {
+      "name": "exact original report",
+      "pass": true
+    },
+    {
+      "name": "changed pin",
+      "pass": true
+    },
+    {
+      "name": "missing case",
+      "pass": true
+    },
+    {
+      "name": "duplicate case",
+      "pass": true
+    },
+    {
+      "name": "missing before",
+      "pass": true
+    },
+    {
+      "name": "dirty before",
+      "pass": true
+    },
+    {
+      "name": "retained CV",
+      "pass": true
+    },
+    {
+      "name": "retained ATS",
+      "pass": true
+    },
+    {
+      "name": "enabled PDF",
+      "pass": true
+    },
+    {
+      "name": "missing sample",
+      "pass": true
+    },
+    {
+      "name": "fake BFCache",
+      "pass": true
+    },
+    {
+      "name": "missing trusted return event",
+      "pass": true
+    },
+    {
+      "name": "status promoted",
+      "pass": true
+    },
+    {
+      "name": "policy changed",
+      "pass": true
+    },
+    {
+      "name": "release changed",
+      "pass": true
+    },
+    {
+      "name": "cookie retained",
+      "pass": true
+    },
+    {
+      "name": "new document mislabeled",
+      "pass": true
+    }
+  ],
+  "decision": {
+    "securityBehavior": "PASS_IN_OBSERVED_CHROMIUM_SCENARIOS",
+    "strictOriginalBFCacheGate": "OPEN",
+    "preparedPdfBFCache": "NOT_OBSERVED",
+    "physicalSafariBFCache": "NOT_OBSERVED; user-reported paired ordinary history returns passed in both modes",
+    "O06": "PARTIAL",
+    "O12": "PARTIAL",
+    "externalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "policy": "No changes to no-store, CSP, candidate, or acceptance requirements.",
+    "scope": "AI-assisted evidence review, not independent review"
+  },
+  "originalReport": {
+    "schema": "worknely.o06.actual-bfcache.v1.1",
+    "run": "48135471144",
+    "candidatePins": {
+      "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+      "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+      "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+      "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+      "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+      "index.html": "daf95946d75870a5c16a9eff47262399d23498a0aa04d752b7acec2882f54494",
+      "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+      "native-renderer.js": "1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900",
+      "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+      "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+      "style.css": "595e16d69b01ccf27a9ca379cd41642b90fde58f2f4f8702cb652adb12073a4e"
+    },
+    "httpPolicy": "no-store",
+    "transport": "HTTP loopback (secure context), not physical Safari HTTPS",
+    "physicalDevices": 0,
+    "release": "HOLD",
+    "cases": [
+      {
+        "mode": "prepared-pdf",
+        "bfcacheDefaultDisableRemoved": false,
+        "browserVersion": "143.0.7499.4",
+        "status": "PASS_BACK_FORWARD_CONTROL",
+        "before": {
+          "fieldsEmpty": false,
+          "previewEmpty": false,
+          "scoreEmpty": false,
+          "pdfPreviewEmpty": true,
+          "pdfDownloadDisabled": false,
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cookiePresent": false,
+          "controller": false,
+          "admitted": true,
+          "events": [
+            {
+              "type": "pageshow",
+              "persisted": false
+            }
+          ],
+          "documentId": "eb699be86862edfc51e00f2ac73227f3",
+          "navigationType": "navigate"
+        },
+        "afterSamples": [
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              }
+            ],
+            "documentId": "b041b8985c5a58687871ded8039f84c8",
+            "navigationType": "back_forward"
+          },
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              }
+            ],
+            "documentId": "b041b8985c5a58687871ded8039f84c8",
+            "navigationType": "back_forward"
+          },
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              }
+            ],
+            "documentId": "b041b8985c5a58687871ded8039f84c8",
+            "navigationType": "back_forward"
+          }
+        ],
+        "actualBFCacheObserved": false,
+        "sameDocument": false,
+        "networkAndConsoleCanaryChecks": "PASS",
+        "notRestoredExplanations": [
+          [
+            {
+              "type": "Circumstantial",
+              "reason": "BrowsingInstanceNotSwapped"
+            }
+          ]
+        ]
+      },
+      {
+        "mode": "prepared-pdf",
+        "bfcacheDefaultDisableRemoved": true,
+        "browserVersion": "143.0.7499.4",
+        "status": "BLOCKED_NOT_OBSERVED",
+        "before": {
+          "fieldsEmpty": false,
+          "previewEmpty": false,
+          "scoreEmpty": false,
+          "pdfPreviewEmpty": true,
+          "pdfDownloadDisabled": false,
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cookiePresent": false,
+          "controller": false,
+          "admitted": true,
+          "events": [
+            {
+              "type": "pageshow",
+              "persisted": false
+            }
+          ],
+          "documentId": "c27c4e0704548f9af6d04a01ed0973d4",
+          "navigationType": "navigate"
+        },
+        "afterSamples": [
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              }
+            ],
+            "documentId": "af6f3f9a6e7450be54e95a242d3360f9",
+            "navigationType": "back_forward"
+          },
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              }
+            ],
+            "documentId": "af6f3f9a6e7450be54e95a242d3360f9",
+            "navigationType": "back_forward"
+          },
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              }
+            ],
+            "documentId": "af6f3f9a6e7450be54e95a242d3360f9",
+            "navigationType": "back_forward"
+          }
+        ],
+        "actualBFCacheObserved": false,
+        "sameDocument": false,
+        "networkAndConsoleCanaryChecks": "PASS",
+        "notRestoredExplanations": [
+          [
+            {
+              "type": "Circumstantial",
+              "reason": "MainResourceHasCacheControlNoStore"
+            },
+            {
+              "type": "Circumstantial",
+              "reason": "JsNetworkRequestReceivedCacheControlNoStoreResource"
+            },
+            {
+              "type": "Circumstantial",
+              "reason": "BrowsingInstanceNotSwapped"
+            }
+          ]
+        ]
+      },
+      {
+        "mode": "pdf-preview",
+        "bfcacheDefaultDisableRemoved": true,
+        "browserVersion": "143.0.7499.4",
+        "status": "PASS_BFCACHE",
+        "before": {
+          "fieldsEmpty": false,
+          "previewEmpty": false,
+          "scoreEmpty": false,
+          "pdfPreviewEmpty": false,
+          "pdfDownloadDisabled": true,
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cookiePresent": false,
+          "controller": false,
+          "admitted": true,
+          "events": [
+            {
+              "type": "pageshow",
+              "persisted": false
+            }
+          ],
+          "documentId": "f63c5b4d8219b509d5d544f20946b97c",
+          "navigationType": "navigate"
+        },
+        "afterSamples": [
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              },
+              {
+                "type": "pagehide",
+                "persisted": true
+              },
+              {
+                "type": "pageshow",
+                "persisted": true
+              }
+            ],
+            "documentId": "f63c5b4d8219b509d5d544f20946b97c",
+            "navigationType": "navigate"
+          },
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              },
+              {
+                "type": "pagehide",
+                "persisted": true
+              },
+              {
+                "type": "pageshow",
+                "persisted": true
+              }
+            ],
+            "documentId": "f63c5b4d8219b509d5d544f20946b97c",
+            "navigationType": "navigate"
+          },
+          {
+            "fieldsEmpty": true,
+            "previewEmpty": true,
+            "scoreEmpty": true,
+            "pdfPreviewEmpty": true,
+            "pdfDownloadDisabled": true,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "cookiePresent": false,
+            "controller": false,
+            "admitted": true,
+            "events": [
+              {
+                "type": "pageshow",
+                "persisted": false
+              },
+              {
+                "type": "pagehide",
+                "persisted": true
+              },
+              {
+                "type": "pageshow",
+                "persisted": true
+              }
+            ],
+            "documentId": "f63c5b4d8219b509d5d544f20946b97c",
+            "navigationType": "navigate"
+          }
+        ],
+        "actualBFCacheObserved": true,
+        "sameDocument": true,
+        "networkAndConsoleCanaryChecks": "PASS",
+        "notRestoredExplanations": []
+      }
+    ]
+  }
+}
