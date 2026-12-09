@@ -1,0 +1,287 @@
+{
+  "schema": "worknely.stage02.independent-physical-webkit-lifecycle-strategy.v1.0.0",
+  "date": "2026-12-10",
+  "candidate": "V1.0.6-O06",
+  "scope": "Evidence strategy and execution handoff only. No application, observer, workflow, hosting, CSP, cache policy, production deployment or release-gate modification.",
+  "source": {
+    "recalibration": {
+      "commit": "12c2d079cac9301cea4b9069e576dbf05aa57c0b",
+      "blob": "97f0860b32291fa1f7baab0dea27c1f450f6ca41"
+    },
+    "intake": {
+      "commit": "4bc704188ed239f899561bc356dd31be02e873bb",
+      "blob": "4ca19d3355416e3379da41fbe8a046901f47b880"
+    },
+    "automated": {
+      "commit": "54a02c741716b3d741b5c3f820055dd415ed41b1",
+      "blob": "646bd2452b4f2a1c5b8e3a5b791dfa5344db169a",
+      "decision": {
+        "automatedMatrix": "SUCCESS_138_OF_138_DIRECT",
+        "reconciliation": "SUCCESS",
+        "nativeAlternative": "HISTORICAL_SUPPORTING_EVIDENCE_NOT_REQUIRED_FOR_CURRENT_MATRIX",
+        "originalPlaywright157": "HISTORICAL_PARTIAL_137_OF_138_UNCHANGED",
+        "O03": "AUTOMATED_SUCCESS_DIRECT",
+        "O05": "AUTOMATED_SUCCESS",
+        "O06": "AUTOMATED_SUCCESS_WITH_SEPARATE_STRICT_BFCACHE_EVIDENCE; physical coverage OPEN",
+        "O12": "AUTOMATED_SUCCESS; physical VoiceOver/TalkBack OPEN",
+        "O16": "AUTOMATED_SUCCESS",
+        "physical": "OPEN_NOT_RUN",
+        "independentExternalReview": "OPEN",
+        "stage02": "PARTIAL",
+        "release": "HOLD",
+        "securityLock": "retain",
+        "remediationLock": "retain",
+        "stage03": "HOLD"
+      }
+    },
+    "crossEngine": {
+      "commit": "01692f1bcf1423abb8917ff2b7b114ffd2479948",
+      "blob": "41041951fabefb41132fc30effdcca33c8e50ef3",
+      "decision": {
+        "O03": "HISTORICAL_PASS_V104; exact-candidate rerun required",
+        "O05": "HISTORICAL_PASS_V104; exact-candidate rerun required",
+        "O06": "AUTOMATED_STRICT_SUCCESS; physical original coverage OPEN",
+        "O12": "AUTOMATED_SUCCESS_50_OF_50; physical VoiceOver/TalkBack OPEN",
+        "O16": "HISTORICAL_PASS_V104; exact-candidate rerun required",
+        "externalReview": "OPEN",
+        "stage02": "PARTIAL",
+        "release": "HOLD",
+        "securityLock": "retain",
+        "remediationLock": "retain",
+        "stage03": "HOLD"
+      }
+    },
+    "observer": {
+      "commit": "76057d0979d3ec85185052f1ce7feb9baf49148d",
+      "blob": "bb3c4a7332614fc49d00767f1d06676e87307b64",
+      "path": "stage02/tools/physical-bfcache-observer-v1.0.1.js"
+    },
+    "httpsAdmission": {
+      "run": 48408250645,
+      "job": 148676382843,
+      "gate": "SUCCESS_HTTPS_ADMISSION",
+      "passed": 13,
+      "total": 13,
+      "allRecordedHttpChecksNoStore": true,
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55",
+      "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+      "canonicalAway": "https://worknely-stage02-safari-lab-7f42.pages.dev/away"
+    }
+  },
+  "diagnosis": {
+    "observed": "V1.0.1 screenshot evidence: ARMED_NEW initial 035d62b6-9da9-4af3-b00d-14ba341268bc; same-ID READ without transition; return ARMED_NEW dd1044e6-66fe-42d2-bd51-25d0a5b0f075 with navigationType back_forward. The five clean-state booleans were true before and after. Prior V1.0.0 also lost observer continuity.",
+    "conclusion": "History traversal observed; no trusted persisted lifecycle pair linked to initial document. Shortcuts method BLOCKED_INCONCLUSIVE. Clean-state booleans cannot show clearing of populated state. No product vulnerability established.",
+    "hypotheses": [
+      "Browser recreated the document on traversal (including ineligibility or eviction).",
+      "The Shortcuts execution world lost its state despite page restoration.",
+      "The tested no-store policy may influence eligibility; no causal isolation on physical device has been performed.",
+      "Inspector/automation attachment itself may perturb eligibility. Calibration is mandatory."
+    ],
+    "notAllowed": "Do not remove no-store, CSP or security callbacks; do not infer BFCache from navigation type, timing, screenshots or native desktop evidence; do not claim exact root cause."
+  },
+  "references": [
+    {
+      "url": "https://developer.apple.com/documentation/safari-developer-tools/inspecting-ios",
+      "fact": "Apple documents remote inspection of Safari content on physical iOS/iPadOS devices from a connected Mac; first cable connection needed for network setup."
+    },
+    {
+      "url": "https://webkit.org/web-inspector/enabling-web-inspector/",
+      "fact": "WebKit documents enabling Web Inspector and choosing a connected iOS device in Safari Develop menu."
+    },
+    {
+      "url": "https://developer.apple.com/documentation/safari-developer-tools/ios-enabling-webdriver",
+      "fact": "Apple's supported mobile Safari WebDriver route requires a connected Mac with device-side WebDriver enabled."
+    },
+    {
+      "url": "https://web.dev/articles/bfcache",
+      "fact": "BFCache and HTTP caching are distinct; persisted pageshow is evidence of restoration, while persisted pagehide alone only indicates intent to cache. no-store historically affects eligibility."
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/PerformanceNavigationTiming/type",
+      "fact": "back_forward describes history traversal, not proof of cache restoration."
+    },
+    {
+      "url": "https://appium.github.io/appium-xcuitest-driver/latest/guides/non-macos-hosts/",
+      "fact": "Limited Windows/Linux support exists, but requires device connectivity and suitable WebDriverAgent; not an iPhone-only solution."
+    },
+    {
+      "url": "https://www.browserstack.com/open-source",
+      "fact": "Open-source program exists; eligibility, access and instrumentation capability are not confirmed for Worknely."
+    },
+    {
+      "url": "https://testingbot.com/open-source",
+      "fact": "Free access conditioned on active public open-source project; no eligibility assumed and no licensing change authorized."
+    }
+  ],
+  "routes": [
+    {
+      "id": "A",
+      "method": "Independent volunteer tester with existing compatible Mac and physical iPhone, Apple Web Inspector",
+      "rank": 1,
+      "cost": "0 EUR incremental only if voluntarily available",
+      "status": "PREFERRED_NOT_PROVISIONED",
+      "requirements": [
+        "Willing independent operator, real iPhone, compatible Mac and cable; device owner consent; test origin only.",
+        "Confirm device family, iOS/Safari version, date/time, observer code blob, no real CV data; redact serials, UDIDs, account names.",
+        "Enable inspection temporarily on test device and revoke pairing/trust and inspection permission afterward as appropriate."
+      ],
+      "limit": "Availability, hardware compatibility and BFCache with inspector attached not established."
+    },
+    {
+      "id": "B",
+      "method": "Apple WebDriver connected Mac or qualified Appium operator with existing device/host",
+      "rank": 2,
+      "cost": "0 EUR only with existing resources",
+      "status": "CONDITIONAL_NOT_PROVISIONED",
+      "requirements": [
+        "Supported host/device combination and appropriate authorization; pre-existing signing/provisioning if needed; calibrate native traversal and script-world persistence.",
+        "No device access by exposing remote debugging ports to public network; no credentials shared with repository."
+      ],
+      "limit": "Automation changes runtime; require separate calibration, no assumed equivalence with Safari manual session."
+    },
+    {
+      "id": "C",
+      "method": "Legitimate free real-device provider entitlement",
+      "rank": 3,
+      "cost": "Unconfirmed",
+      "status": "CONDITIONAL_NOT_PROVISIONED",
+      "requirements": [
+        "Confirm plan actually includes physical iOS Safari, permitted external script injection and native Back, event retention, exportable evidence, no billing or auto-renewal.",
+        "Do not apply as open-source without genuine eligibility; do not change licensing or disclose code merely to get access."
+      ],
+      "limit": "Trial, open-source offer or simulator cannot be represented as available independent physical testing."
+    },
+    {
+      "id": "D",
+      "method": "Separate diagnostic fixture with equivalent and comparison header profiles",
+      "rank": 4,
+      "cost": "Potentially zero on existing isolated resources",
+      "status": "DESIGN_ONLY_NOT_DEPLOYED",
+      "requirements": [
+        "Only under later explicit authorization, distinct isolated origin, synthetic state only, separate pins and labels, never modify candidate host or policies.",
+        "Compare clean native lifecycle, observer attachment/no attachment and no-store versus cache-eligible fixture; one variable at a time."
+      ],
+      "limit": "Can investigate environmental eligibility; never satisfies exact-candidate PHYS-09/10."
+    },
+    {
+      "id": "E",
+      "method": "Existing Chromium and native WebKitGTK evidence; Playwright matrix",
+      "rank": 5,
+      "cost": "Already obtained",
+      "status": "SUPPORTING_EVIDENCE_RETAINED",
+      "limit": "Automated engine evidence is not physical iOS, not VoiceOver/TalkBack, not independent review."
+    }
+  ],
+  "handoff": {
+    "preflight": [
+      "Use exact candidate at admitted root; re-run existing HTTPS admission before and after device session, verify all expected pins and headers. Do not equate separate network checks with device-side byte attestation; retain device resource evidence where possible.",
+      "Separate tester from prior owner-run session; record tester role, device family/version, Safari version, normal/private browsing mode, test session UTC timestamps, inspection attachment mode and route. No personal identifiers.",
+      "Close Shortcuts observer sessions; keep generic script permissions disabled on owner's phone. No need for owner's device to be used.",
+      "Use native Safari Back UI, no manual refresh between baseline and return, no debugger breakpoints, no cache-disable or network override, no unrelated app switching."
+    ],
+    "externalObserverExecution": [
+      "From exact pinned V1.0.1 source, use reviewed code in Web Inspector console with a lexical completion adapter only: ((completion) => { /* exact observer source here, including its IIFE */ })(result => console.log(result)); retain original source hash and adapter description. Do not deploy this code or alter application resources. The observer remains an external diagnostic; not independently trusted by itself.",
+      "Capture ARMED_NEW with baseline ID; execute again without navigation, require same-ID READ and SAME_DOCUMENT_NO_TRANSITION. Clock delta advisory. Avoid repeated calls that may overflow.",
+      "Perform one same-tab native navigation to /away and Back; reconnect inspector if necessary without reinitializing before collecting retained state. Read same observer only once. If it returns ARMED_NEW, capture output and stop; no fabricated lifecycle."
+    ],
+    "calibration": [
+      "Positive control on separate known cache-eligible fixture (if available) with attached observer: require same document identity and genuine persisted event pair. Negative control using explicit reload on separate trial: require new ID and no restore proof. Report both; if not feasible, instrument is NOT_CALIBRATED.",
+      "Exact candidate clean calibration: require same ID, sameDocument true, exactly trusted persisted pagehide then pageshow, no overflow, RESTORE_OBSERVED and five state booleans true; no prior app actions. Clean pass proves method only, not populated-state cleanup.",
+      "If positive fixture passes but exact candidate does not restore: record eligibility/eviction unknown or supported engine reason; no security policy change; report strict candidate gate BLOCKED or INCONCLUSIVE. Do not claim failed cleanup from absent transition."
+    ],
+    "trials": [
+      {
+        "id": "PHYS-09",
+        "mode": "prepared PDF",
+        "steps": [
+          "Fresh admitted page and distinct baseline ID; arm before data entry; synthetic sample, Build CV, Analyze, Prepare PDF.",
+          "Document nonempty CV fields and results, actual enabled Download PDF, preparedObserved true where available; capture pre-navigation state using inspector without invoking share sheet.",
+          "Native same-tab /away and Back; inspect retained observer, require relevant trusted actions, no clear/cancel/download or conflicting mode, strict lifecycle pair and all five final state predicates."
+        ]
+      },
+      {
+        "id": "PHYS-10",
+        "mode": "PDF preview only",
+        "steps": [
+          "Fresh independent baseline ID; arm, synthetic sample, Build CV, Analyze, Preview PDF content; never Prepare PDF.",
+          "Capture visible preview and populated CV/ATS before departure; no extra share sheet invocation.",
+          "Native same-tab /away and Back; require previewObserved true, no conflicting actions, strict lifecycle pair and all five final booleans."
+        ]
+      }
+    ],
+    "acceptance": [
+      "A reported cache intent at pagehide is insufficient without matching persisted pageshow. TimeOrigin and navigationType are diagnostic only. No mocked or synthetic dispatched events.",
+      "Record visibility event ordering separately: pre-hide invalidation is valid overall confidentiality evidence but does not isolate a particular handler.",
+      "Independently review raw observer output, timestamped native screen evidence, baseline and return IDs, device metadata, pre/post admission reports, and observed state. Observer boolean flags alone do not prove exact action causality; corroborate with pre-navigation visual/inspector evidence.",
+      "At least one valid distinct exact-candidate physical trial per case required under original protocol. Any required missing evidence is PARTIAL/BLOCKED/INCONCLUSIVE, not PASS; contradictory exposed state after proven restore is FAIL, with release HOLD.",
+      "Do not mark independent acceptance from a user screenshot or AI review alone."
+    ]
+  },
+  "intakeTemplate": {
+    "status": "NOT_RUN",
+    "testerRole": null,
+    "independentReviewer": null,
+    "deviceFamily": null,
+    "iosVersion": null,
+    "safariVersion": null,
+    "sessionUTC": null,
+    "mode": null,
+    "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+    "preAdmissionRun": null,
+    "postAdmissionRun": null,
+    "observedDeviceAssetPins": null,
+    "positiveControlEvidence": null,
+    "negativeControlEvidence": null,
+    "baselineDocumentId": null,
+    "returnedDocumentId": null,
+    "sameDocument": null,
+    "lifecycle": null,
+    "visibility": null,
+    "actions": null,
+    "preStateEvidence": null,
+    "postStateEvidence": null,
+    "rawOutputSHA256": null,
+    "overflow": null,
+    "verdict": "NOT_RUN"
+  },
+  "verification": {
+    "sourceReportsRead": 4,
+    "observerSourceRead": true,
+    "rootPolicyEvidence": "Historical admission records verify no-store for all recorded HTTP checks; no new network admission or device run in this stage.",
+    "strategyReview": "Five alternative routes classified; exact-candidate and diagnostic fixture boundaries preserved.",
+    "newPhysicalRuns": 0,
+    "newDeviceCalibrationRuns": 0,
+    "newAutomatedRuns": 0,
+    "paidServicesProvisioned": 0
+  },
+  "decision": {
+    "strategy": "SUCCESS",
+    "independentInstrumentation": "BLOCKED_NO_CONFIRMED_EXTERNAL_DEVICE_HOST",
+    "shortcuts": "STOP_BLOCKED_INCONCLUSIVE",
+    "PHYS09": "NOT_RUN",
+    "PHYS10": "NOT_RUN",
+    "priorPhysicalPositive": "6_OF_10_VISUAL_OR_OWNER_REPORTED_RETAINED",
+    "PHYS01": "PARTIAL",
+    "voiceOver": "BLOCKED_PRIOR_FREEZE",
+    "physicalAndroid": "OPEN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
