@@ -1,0 +1,3058 @@
+{
+  "schema": "worknely.stage02.138-control-unconditional-automated-acceptance.v1.1.0",
+  "date": "2026-12-09",
+  "title": "138-Control Unconditional Automated Acceptance & Final Evidence Record",
+  "scope": "Unconditional within the defined 138-control automated matrix on Playwright 1.62.0 only; not production authorization, physical-device acceptance, independent review, or certification.",
+  "candidate": "V1.0.6-O06",
+  "candidatePins": {
+    "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+    "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+    "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+    "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+    "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+    "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+    "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+    "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+    "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+    "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+  },
+  "source": {
+    "repository": "adamdenise/worknely-guest-browser-lab",
+    "head": "70ef24830066b2c39df525a12463a3129b185ba5",
+    "workflow": ".github/workflows/worknely-stage02-v106-playwright-162-matrix.yml",
+    "workflowBlob": "d232bcf11cb577db7891284df7bd0c577bfc221f",
+    "run": 48404786338,
+    "jobs": {
+      "chromium": 148663947397,
+      "webkit": 148663947855
+    },
+    "runConclusion": "success",
+    "jobConclusions": {
+      "chromium": "success",
+      "webkit": "success"
+    },
+    "artifactAvailability": "No downloadable artifacts in this run; full parsed structured log reports retained below.",
+    "previousEvidence": {
+      "commit": "e0fa5a6aa07f2270d42c0eed30d567e93ac53af9",
+      "path": "stage02/evidence/V106-138-CONTROL-FINAL-RECONCILIATION-V1.0.0.json",
+      "blob": "6c7be24c0748eea5859a2454e5b89dc9dcd8943f"
+    },
+    "historicalEvidence": {
+      "repository": "adamdenise/worknely-guest-browser-lab",
+      "base": "9e987b00716ced65ac84dbcadde8e07ddca169e9",
+      "originalRegression": {
+        "head": "b0da3d112b98e57b548d99ae8f5de1f5a32ccd93",
+        "run": 48388668813,
+        "jobs": {
+          "chromium": 148606064632,
+          "webkit": 148606064085
+        },
+        "originalJobConclusions": {
+          "chromium": "success",
+          "webkit": "failure"
+        }
+      },
+      "neutralFailure": {
+        "head": "ca1485ce317db9b0282b29128fb6e5bf7257b868",
+        "run": 48389306438,
+        "job": 148608371759
+      },
+      "nativeAlternative": {
+        "head": "9e987b00716ced65ac84dbcadde8e07ddca169e9",
+        "run": 48402746743,
+        "job": 148656623310,
+        "conclusion": "success"
+      },
+      "crossEngine": {
+        "head": "8fc9fa1fb0a302b8274410c3e101e9967e68b8a1",
+        "run": 48384164942,
+        "evidenceCommit": "01692f1bcf1423abb8917ff2b7b114ffd2479948",
+        "evidenceBlob": "41041951fabefb41132fc30effdcca33c8e50ef3",
+        "verified": {
+          "allFiveReportsSame11Pins": true,
+          "totals": {
+            "calibrations": 4,
+            "lifecycle": 7,
+            "exports": 12,
+            "accessibility": 50,
+            "emulatedTiming": 6
+          },
+          "totalPassed": 79,
+          "httpPinChecks": 33,
+          "strictChromium": "PASS",
+          "strictNativeWebKitGTK": "PASS",
+          "automatedO12": "PASS",
+          "physicalDevices": 0
+        }
+      },
+      "physicalHandoff": {
+        "run": 48386038345,
+        "job": 148596672826,
+        "artifactId": 16326547773,
+        "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55",
+        "physicalGate": "NOT_RUN",
+        "deployment": "NOT_RUN"
+      }
+    }
+  },
+  "verification": {
+    "originalInventoryPreserved": true,
+    "uniqueControlKeys": 138,
+    "chromium": {
+      "historical": 54,
+      "extended": 15,
+      "passed": 69,
+      "version": "151.0.7922.34"
+    },
+    "webkit": {
+      "historical": 54,
+      "extended": 15,
+      "passed": 69,
+      "version": "26.5"
+    },
+    "directPassed": 138,
+    "failed": 0,
+    "skipped": 0,
+    "nativeSubstitutionRequired": 0,
+    "playwright": "1.62.0",
+    "exactCandidatePins": 11,
+    "postRunPinsVerifiedBothEngines": true,
+    "priorPlaywright157": {
+      "passed": 137,
+      "failed": 1,
+      "unchanged": true
+    },
+    "priorNativeAlternativeRetained": true,
+    "physicalDevices": 0
+  },
+  "targetFindings": {
+    "O03": "Direct Playwright pass on both engines, including persistent cache seed, profile relaunch, denial and preservation. No alternate engine required for acceptance of this matrix.",
+    "PUI05": "Corrupted embedded font rejected with FONT_PIN and download denied in isolated negative fixture on both engines.",
+    "O06": "Both 1.62 navigation tests confirm reload/history return and prepared PDF invalidation; actualBFCacheObserved=false in both. Actual BFCache evidence remains the separate prior cross-engine run 48384164942 on the same candidate pins. Do not claim real BFCache was observed in this run.",
+    "upstream": "The runtime upgrade resolved the reproduced cache blockage in this execution; this does not prove a specific internal upstream mechanism.",
+    "physical": "No physical devices exercised; handoff is not physical validation."
+  },
+  "decision": {
+    "automatedMatrix": "SUCCESS_138_OF_138_DIRECT",
+    "reconciliation": "SUCCESS",
+    "nativeAlternative": "HISTORICAL_SUPPORTING_EVIDENCE_NOT_REQUIRED_FOR_CURRENT_MATRIX",
+    "originalPlaywright157": "HISTORICAL_PARTIAL_137_OF_138_UNCHANGED",
+    "O03": "AUTOMATED_SUCCESS_DIRECT",
+    "O05": "AUTOMATED_SUCCESS",
+    "O06": "AUTOMATED_SUCCESS_WITH_SEPARATE_STRICT_BFCACHE_EVIDENCE; physical coverage OPEN",
+    "O12": "AUTOMATED_SUCCESS; physical VoiceOver/TalkBack OPEN",
+    "O16": "AUTOMATED_SUCCESS",
+    "physical": "OPEN_NOT_RUN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain",
+    "stage03": "HOLD"
+  },
+  "matrix": [
+    {
+      "controlKey": "chromium:O01",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O01",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O02",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O02",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O03",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O03",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O04",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O04",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O05",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O06",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O06",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O09",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O09",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O10",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O10",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O11",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O11",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O12",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O13",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O13",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O14",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O14",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O15",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O15",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O16",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O16",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O17",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O17",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O18",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O18",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI01",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI01",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI02",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI02",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI03",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI03",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI04",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI04",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI05",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI05",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI06",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI06",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI07",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI07",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI08",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI08",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O03-SW",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O03-SW",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O03-CACHE",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O03-CACHE",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-LOCAL",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-LOCAL",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-SESSION",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-SESSION",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-COOKIE",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-COOKIE",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-IDB",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-IDB",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-CLEAN-REOPEN",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-CLEAN-REOPEN",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O06-NAVIGATION",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O06-NAVIGATION",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-en",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-en",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-ro",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-ro",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-it",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-it",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-de",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-de",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-fr",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-fr",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-es",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-es",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O16-CONTEXT",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O16-CONTEXT",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947397,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O01",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O01",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O02",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O02",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O03",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O03",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O04",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O04",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O05",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O06",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O06",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O09",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O09",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O10",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O10",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O11",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O11",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O12",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O13",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O13",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O14",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O14",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O15",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O15",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O16",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O16",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O17",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O17",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O18",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O18",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-320x568",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-375x667",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-390x844",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-430x932",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-844x390",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI01",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI01",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI02",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI02",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI03",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI03",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI04",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI04",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI05",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI05",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI06",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI06",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI07",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI07",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI08",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI08",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O03-SW",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O03-SW",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O03-CACHE",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O03-CACHE",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "FAIL",
+      "previousReconciledStatus": "PASS_NATIVE_ALTERNATIVE_SCOPED"
+    },
+    {
+      "controlKey": "webkit:O05-LOCAL",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-LOCAL",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-SESSION",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-SESSION",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-COOKIE",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-COOKIE",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-IDB",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-IDB",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-CLEAN-REOPEN",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-CLEAN-REOPEN",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O06-NAVIGATION",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O06-NAVIGATION",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-en",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-en",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-ro",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-ro",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-it",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-it",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-de",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-de",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-fr",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-fr",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-es",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-es",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O16-CONTEXT",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O16-CONTEXT",
+      "status": "PASS",
+      "method": "DIRECT_PLAYWRIGHT_1.62.0",
+      "run": 48404786338,
+      "job": 148663947855,
+      "previousPlaywright157Status": "PASS",
+      "previousReconciledStatus": "PASS_DIRECT"
+    }
+  ],
+  "originalReports": {
+    "chromium": {
+      "historical": {
+        "schema": "worknely.browser-evidence.v1",
+        "runnerApproval": "github-hosted-standard:48404786338:1:chromium",
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "playwright": "1.62.0",
+        "origin": "http://127.0.0.1:43331",
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "engine": "chromium",
+        "cases": [
+          {
+            "id": "O01",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O02",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O03",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O04",
+            "status": "PASS",
+            "requestCount": 18
+          },
+          {
+            "id": "O05",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O06",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O09",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O10",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O11",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O12",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O13",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O14",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O15",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O16",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O17",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O18",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI01",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI02",
+            "status": "PASS",
+            "fontDelivery": "embedded-pinned-v106",
+            "pdf": {
+              "bytes": 71805,
+              "pages": 1,
+              "format": "a4"
+            },
+            "requestCount": 9
+          },
+          {
+            "id": "PUI03",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI04",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI05",
+            "status": "PASS",
+            "negativeFixture": {
+              "scope": "separate route-mutated renderer and matching SRI; exact application files untouched",
+              "sameLengthCorruption": true,
+              "runtimeReason": "FONT_PIN",
+              "downloadDenied": true,
+              "hits": [
+                "index",
+                "renderer"
+              ]
+            },
+            "requestCount": 18
+          },
+          {
+            "id": "PUI06",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI07",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI08",
+            "status": "PASS",
+            "requestCount": 9
+          }
+        ],
+        "physicalDevices": 0,
+        "release": "HOLD",
+        "version": "151.0.7922.34"
+      },
+      "extended": {
+        "schema": "worknely.stage02.extended.v1",
+        "engine": "chromium",
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "runnerApproval": "github-hosted-standard:48404786338:1:chromium",
+        "cases": [
+          {
+            "id": "O03-SW",
+            "status": "PASS",
+            "details": {
+              "preexisting": "worker",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O03-CACHE",
+            "status": "PASS",
+            "details": {
+              "preexisting": "cache",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-LOCAL",
+            "status": "PASS",
+            "details": {
+              "preexisting": "local",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-SESSION",
+            "status": "PASS",
+            "details": {
+              "preexisting": "session",
+              "profileRelaunched": false,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-COOKIE",
+            "status": "PASS",
+            "details": {
+              "preexisting": "cookie",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-IDB",
+            "status": "PASS",
+            "details": {
+              "preexisting": "idb",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-CLEAN-REOPEN",
+            "status": "PASS",
+            "details": {
+              "profileRelaunched": true,
+              "storesEmpty": true,
+              "canaryObservedInNetworkOrLogs": false,
+              "fieldsCleared": true
+            }
+          },
+          {
+            "id": "O06-NAVIGATION",
+            "status": "PASS",
+            "details": {
+              "back": {
+                "persisted": [
+                  false
+                ],
+                "type": "back_forward"
+              },
+              "forwardBack": {
+                "persisted": [
+                  false
+                ],
+                "type": "back_forward"
+              },
+              "actualBFCacheObserved": false,
+              "reloadCleared": true,
+              "preparedPDFCleared": true
+            }
+          },
+          {
+            "id": "O12-en",
+            "status": "PASS",
+            "details": {
+              "language": "en",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-ro",
+            "status": "PASS",
+            "details": {
+              "language": "ro",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-it",
+            "status": "PASS",
+            "details": {
+              "language": "it",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-de",
+            "status": "PASS",
+            "details": {
+              "language": "de",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-fr",
+            "status": "PASS",
+            "details": {
+              "language": "fr",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-es",
+            "status": "PASS",
+            "details": {
+              "language": "es",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O16-CONTEXT",
+            "status": "PASS",
+            "details": {
+              "cases": 4,
+              "version": "1.0.4-local"
+            }
+          }
+        ],
+        "physicalDevices": 0,
+        "externalReviewer": false,
+        "release": "HOLD",
+        "version": "151.0.7922.34"
+      },
+      "matrix": {
+        "schema": "worknely.stage02.playwright162.matrix.v1",
+        "engine": "chromium",
+        "version": "151.0.7922.34",
+        "playwright": "1.62.0",
+        "priorPlaywright": "1.57.0",
+        "priorRun": 48388668813,
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "passed": 69,
+        "total": 69,
+        "caseIds": [
+          "O01",
+          "O02",
+          "O03",
+          "O04",
+          "O05",
+          "O06",
+          "O09",
+          "O10",
+          "O11",
+          "O12",
+          "O13",
+          "O14",
+          "O15",
+          "O16",
+          "O17",
+          "O18",
+          "MOB-en-320x568",
+          "MOB-en-375x667",
+          "MOB-en-390x844",
+          "MOB-en-430x932",
+          "MOB-en-844x390",
+          "MOB-ro-320x568",
+          "MOB-ro-375x667",
+          "MOB-ro-390x844",
+          "MOB-ro-430x932",
+          "MOB-ro-844x390",
+          "MOB-it-320x568",
+          "MOB-it-375x667",
+          "MOB-it-390x844",
+          "MOB-it-430x932",
+          "MOB-it-844x390",
+          "MOB-de-320x568",
+          "MOB-de-375x667",
+          "MOB-de-390x844",
+          "MOB-de-430x932",
+          "MOB-de-844x390",
+          "MOB-fr-320x568",
+          "MOB-fr-375x667",
+          "MOB-fr-390x844",
+          "MOB-fr-430x932",
+          "MOB-fr-844x390",
+          "MOB-es-320x568",
+          "MOB-es-375x667",
+          "MOB-es-390x844",
+          "MOB-es-430x932",
+          "MOB-es-844x390",
+          "PUI01",
+          "PUI02",
+          "PUI03",
+          "PUI04",
+          "PUI05",
+          "PUI06",
+          "PUI07",
+          "PUI08",
+          "O03-SW",
+          "O03-CACHE",
+          "O05-LOCAL",
+          "O05-SESSION",
+          "O05-COOKIE",
+          "O05-IDB",
+          "O05-CLEAN-REOPEN",
+          "O06-NAVIGATION",
+          "O12-en",
+          "O12-ro",
+          "O12-it",
+          "O12-de",
+          "O12-fr",
+          "O12-es",
+          "O16-CONTEXT"
+        ],
+        "cache": {
+          "id": "O03-CACHE",
+          "status": "PASS",
+          "details": {
+            "preexisting": "cache",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        "release": "HOLD",
+        "physicalDevices": 0
+      },
+      "postCandidatePinsVerified": true
+    },
+    "webkit": {
+      "historical": {
+        "schema": "worknely.browser-evidence.v1",
+        "runnerApproval": "github-hosted-standard:48404786338:1:webkit",
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "playwright": "1.62.0",
+        "origin": "http://127.0.0.1:40217",
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "engine": "webkit",
+        "cases": [
+          {
+            "id": "O01",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O02",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O03",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O04",
+            "status": "PASS",
+            "requestCount": 18
+          },
+          {
+            "id": "O05",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O06",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O09",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O10",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O11",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O12",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O13",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O14",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O15",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O16",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O17",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "O18",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-en-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-ro-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-it-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-de-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-fr-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-320x568",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-375x667",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-390x844",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-430x932",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "MOB-es-844x390",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI01",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI02",
+            "status": "PASS",
+            "fontDelivery": "embedded-pinned-v106",
+            "pdf": {
+              "bytes": 71805,
+              "pages": 1,
+              "format": "a4"
+            },
+            "requestCount": 9
+          },
+          {
+            "id": "PUI03",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI04",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI05",
+            "status": "PASS",
+            "negativeFixture": {
+              "scope": "separate route-mutated renderer and matching SRI; exact application files untouched",
+              "sameLengthCorruption": true,
+              "runtimeReason": "FONT_PIN",
+              "downloadDenied": true,
+              "hits": [
+                "index",
+                "renderer"
+              ]
+            },
+            "requestCount": 18
+          },
+          {
+            "id": "PUI06",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI07",
+            "status": "PASS",
+            "requestCount": 9
+          },
+          {
+            "id": "PUI08",
+            "status": "PASS",
+            "requestCount": 9
+          }
+        ],
+        "physicalDevices": 0,
+        "release": "HOLD",
+        "version": "26.5"
+      },
+      "extended": {
+        "schema": "worknely.stage02.extended.v1",
+        "engine": "webkit",
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "runnerApproval": "github-hosted-standard:48404786338:1:webkit",
+        "cases": [
+          {
+            "id": "O03-SW",
+            "status": "PASS",
+            "details": {
+              "preexisting": "worker",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O03-CACHE",
+            "status": "PASS",
+            "details": {
+              "preexisting": "cache",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-LOCAL",
+            "status": "PASS",
+            "details": {
+              "preexisting": "local",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-SESSION",
+            "status": "PASS",
+            "details": {
+              "preexisting": "session",
+              "profileRelaunched": false,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-COOKIE",
+            "status": "PASS",
+            "details": {
+              "preexisting": "cookie",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-IDB",
+            "status": "PASS",
+            "details": {
+              "preexisting": "idb",
+              "profileRelaunched": true,
+              "admitted": false,
+              "foreignDataPreserved": true
+            }
+          },
+          {
+            "id": "O05-CLEAN-REOPEN",
+            "status": "PASS",
+            "details": {
+              "profileRelaunched": true,
+              "storesEmpty": true,
+              "canaryObservedInNetworkOrLogs": false,
+              "fieldsCleared": true
+            }
+          },
+          {
+            "id": "O06-NAVIGATION",
+            "status": "PASS",
+            "details": {
+              "back": {
+                "persisted": [
+                  false
+                ],
+                "type": "back_forward"
+              },
+              "forwardBack": {
+                "persisted": [
+                  false
+                ],
+                "type": "back_forward"
+              },
+              "actualBFCacheObserved": false,
+              "reloadCleared": true,
+              "preparedPDFCleared": true
+            }
+          },
+          {
+            "id": "O12-en",
+            "status": "PASS",
+            "details": {
+              "language": "en",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-ro",
+            "status": "PASS",
+            "details": {
+              "language": "ro",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-it",
+            "status": "PASS",
+            "details": {
+              "language": "it",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-de",
+            "status": "PASS",
+            "details": {
+              "language": "de",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-fr",
+            "status": "PASS",
+            "details": {
+              "language": "fr",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O12-es",
+            "status": "PASS",
+            "details": {
+              "language": "es",
+              "keyboard": true,
+              "fieldLabels": true,
+              "errorFocus": true,
+              "liveStatus": true,
+              "physicalDevice": false,
+              "screenReader": false
+            }
+          },
+          {
+            "id": "O16-CONTEXT",
+            "status": "PASS",
+            "details": {
+              "cases": 4,
+              "version": "1.0.4-local"
+            }
+          }
+        ],
+        "physicalDevices": 0,
+        "externalReviewer": false,
+        "release": "HOLD",
+        "version": "26.5"
+      },
+      "matrix": {
+        "schema": "worknely.stage02.playwright162.matrix.v1",
+        "engine": "webkit",
+        "version": "26.5",
+        "playwright": "1.62.0",
+        "priorPlaywright": "1.57.0",
+        "priorRun": 48388668813,
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "passed": 69,
+        "total": 69,
+        "caseIds": [
+          "O01",
+          "O02",
+          "O03",
+          "O04",
+          "O05",
+          "O06",
+          "O09",
+          "O10",
+          "O11",
+          "O12",
+          "O13",
+          "O14",
+          "O15",
+          "O16",
+          "O17",
+          "O18",
+          "MOB-en-320x568",
+          "MOB-en-375x667",
+          "MOB-en-390x844",
+          "MOB-en-430x932",
+          "MOB-en-844x390",
+          "MOB-ro-320x568",
+          "MOB-ro-375x667",
+          "MOB-ro-390x844",
+          "MOB-ro-430x932",
+          "MOB-ro-844x390",
+          "MOB-it-320x568",
+          "MOB-it-375x667",
+          "MOB-it-390x844",
+          "MOB-it-430x932",
+          "MOB-it-844x390",
+          "MOB-de-320x568",
+          "MOB-de-375x667",
+          "MOB-de-390x844",
+          "MOB-de-430x932",
+          "MOB-de-844x390",
+          "MOB-fr-320x568",
+          "MOB-fr-375x667",
+          "MOB-fr-390x844",
+          "MOB-fr-430x932",
+          "MOB-fr-844x390",
+          "MOB-es-320x568",
+          "MOB-es-375x667",
+          "MOB-es-390x844",
+          "MOB-es-430x932",
+          "MOB-es-844x390",
+          "PUI01",
+          "PUI02",
+          "PUI03",
+          "PUI04",
+          "PUI05",
+          "PUI06",
+          "PUI07",
+          "PUI08",
+          "O03-SW",
+          "O03-CACHE",
+          "O05-LOCAL",
+          "O05-SESSION",
+          "O05-COOKIE",
+          "O05-IDB",
+          "O05-CLEAN-REOPEN",
+          "O06-NAVIGATION",
+          "O12-en",
+          "O12-ro",
+          "O12-it",
+          "O12-de",
+          "O12-fr",
+          "O12-es",
+          "O16-CONTEXT"
+        ],
+        "cache": {
+          "id": "O03-CACHE",
+          "status": "PASS",
+          "details": {
+            "preexisting": "cache",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        "release": "HOLD",
+        "physicalDevices": 0
+      },
+      "postCandidatePinsVerified": true
+    }
+  }
+}
