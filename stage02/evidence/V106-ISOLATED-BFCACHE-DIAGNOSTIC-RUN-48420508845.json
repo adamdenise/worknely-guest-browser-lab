@@ -1,0 +1,863 @@
+{
+  "schema": "worknely.stage02.isolated-bfcache-diagnostic-run-evidence.v1.0.0",
+  "date": "2026-12-10",
+  "source": {
+    "implementationReportCommit": "6df75ce04237d0dba7fddefe640283a7fdccde52",
+    "workflowCommit": "b1df05b5169a01104be8b3b9ab8dd0219182fdf9",
+    "runId": 48420508845
+  },
+  "counts": {
+    "engines": 2,
+    "historyTrialsExecuted": 16,
+    "newDocumentsObserved": 16,
+    "bfcacheRestorationsObserved": 0,
+    "negativeReloadControlsPassed": 2,
+    "negativeReloadControlsTotal": 2,
+    "httpHeaderChecksPassed": 8,
+    "httpHeaderChecksTotal": 8,
+    "positiveCalibrationPassed": 0,
+    "positiveCalibrationTotal": 2,
+    "physicalDevices": 0
+  },
+  "diagnosis": "Both CI jobs failed on required positive calibration, not on installation or missing output. All four policy/mode cells on each engine returned new document identities, trusted nonpersisted pageshow and back_forward. Cannot isolate effects of no-store or extra instrumentation when positive control also fails. This is diagnostic fixture and harness evidence, not candidate failure or physical iOS proof.",
+  "next": "Prefer native WebKitGTK and Chromium harness known to produce strict BFCache positive controls; calibrate before policy comparison; consider transport-matched isolated HTTPS separately. Do not remove candidate security headers, alter acceptance thresholds, or rerun owner Shortcuts.",
+  "reports": [
+    {
+      "jobId": 148720167300,
+      "conclusion": "failure",
+      "rawReport": {
+        "schema": "worknely.isolated-bfcache-diagnostic.v1.0.0",
+        "engine": "webkit",
+        "browserVersion": "26.0",
+        "transport": "loopback HTTP, not candidate HTTPS",
+        "physicalDevices": 0,
+        "headerChecks": [
+          {
+            "route": "/case/no-store/minimal",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "route": "/case/no-store/extended",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "route": "/case/cacheable/minimal",
+            "cache": "private, max-age=60",
+            "pass": true
+          },
+          {
+            "route": "/case/cacheable/extended",
+            "cache": "private, max-age=60",
+            "pass": true
+          }
+        ],
+        "rows": [
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "9bac4765-22e5-47ab-ac44-3a9f374b6e3f",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "908450f3-ef63-4414-8290-d1f34a2739b1",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "01020021-656d-4734-a3c1-be7bc4b35c81",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "6a12354c-c6e1-4854-a25b-a20c433040df",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "2c7b9254-d2af-4353-aa33-5b80f3940f0f",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "18e3695c-1fc2-45f2-99ae-67b79a922397",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "31bc4da3-1f08-422d-b2dc-8f3b69232e75",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "cab32d3b-4181-4739-91aa-1d1660441b8d",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "647ccbc1-23a9-4167-b76a-678e8e9b01e3",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "6fd4cfe8-e205-4e8f-9ff8-ff896f761e03",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "8bd317f6-789a-4bb9-abf4-a516403a1887",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "d1288aa7-08c7-4d9b-b531-661b18ca4656",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "95af08c7-5658-4ba0-a12f-06cee148c508",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "3e53c9ea-16f0-4bcc-a7a8-68b25a998ec2",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "0806e4c6-610b-400e-aca2-50e34b67d21c",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "539fa104-ea84-4f45-9a12-040ff4334115",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          }
+        ],
+        "negativeReload": {
+          "before": {
+            "id": "6d28ae33-60b8-4df3-9272-db782e71e23b",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": true,
+            "navigationType": "navigate"
+          },
+          "after": {
+            "id": "5031643c-cef2-45f9-9717-103500010811",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": false,
+            "navigationType": "reload"
+          },
+          "verdict": "NEW_DOCUMENT_OBSERVED"
+        },
+        "positiveCalibration": false,
+        "scope": "diagnostic fixture only; no candidate acceptance"
+      }
+    },
+    {
+      "jobId": 148720167844,
+      "conclusion": "failure",
+      "rawReport": {
+        "schema": "worknely.isolated-bfcache-diagnostic.v1.0.0",
+        "engine": "chromium",
+        "browserVersion": "143.0.7499.4",
+        "transport": "loopback HTTP, not candidate HTTPS",
+        "physicalDevices": 0,
+        "headerChecks": [
+          {
+            "route": "/case/no-store/minimal",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "route": "/case/no-store/extended",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "route": "/case/cacheable/minimal",
+            "cache": "private, max-age=60",
+            "pass": true
+          },
+          {
+            "route": "/case/cacheable/extended",
+            "cache": "private, max-age=60",
+            "pass": true
+          }
+        ],
+        "rows": [
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "fe94ab81-f278-4ea8-95d0-dc82c8dbb84e",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "d3b79629-9322-4e4c-81e8-f46129783a03",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "46052340-8dc0-4ffe-9351-b290dceeb132",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "5135a952-4802-47db-b384-b22c3caa1b27",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "30e069b5-04b6-41d5-88b6-2d46d6f25dc2",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "258b9426-ce82-4e81-9fed-25ecf3a637d8",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "a7f2beb2-cf3d-473b-bc68-4f5c1d6d126d",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "481f0bf4-61ab-4db0-bcc0-52c1af3c7c5d",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "d1568bfa-b5e8-48c7-a367-572ac5ac6983",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "f130203f-b1e1-4f17-a6f9-5882a7ba061f",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "a0b8cb93-aaff-4331-9aa6-23b30ab4ca21",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "f48cf645-3da2-4570-bbdf-ea66ac483267",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "d9bd23d6-e8be-4fc8-b281-2cad159f1c38",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "69c1767f-05b9-4162-aae7-ed6c689fb155",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "acf9d8f9-f23f-4d7a-9efe-5c35759b204a",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "a86697ad-eefa-4f5c-9f91-09db284709a1",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": false,
+              "navigationType": "back_forward"
+            },
+            "verdict": "NEW_DOCUMENT_OBSERVED"
+          }
+        ],
+        "negativeReload": {
+          "before": {
+            "id": "9f466cca-32e2-4da9-afaa-bb8d12231e18",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": true,
+            "navigationType": "navigate"
+          },
+          "after": {
+            "id": "4b128d28-6474-4279-bb61-2c127122a2dd",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": false,
+            "navigationType": "reload"
+          },
+          "verdict": "NEW_DOCUMENT_OBSERVED"
+        },
+        "positiveCalibration": false,
+        "scope": "diagnostic fixture only; no candidate acceptance"
+      }
+    }
+  ],
+  "decision": {
+    "implementation": "SUCCESS",
+    "local": "20_OF_20_PASS",
+    "ciExecution": "16_HISTORY_TRIALS_AND_2_RELOAD_CONTROLS_COMPLETED",
+    "ciConclusion": "FAIL_2_OF_2_POSITIVE_CALIBRATION",
+    "diagnosticInterpretation": "INCONCLUSIVE",
+    "physicalStrictBFCache": "NOT_RUN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
