@@ -1,0 +1,260 @@
+{
+  "schema": "worknely.stage02.physical-evidence-consolidation-residual-validation.v1.0.0",
+  "date": "2026-12-09",
+  "candidate": "V1.0.6-O06",
+  "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+  "source": {
+    "intakeCommit": "4bc704188ed239f899561bc356dd31be02e873bb",
+    "intakePath": "stage02/evidence/V106-PHYSICAL-IOS-SAFARI-INTAKE-V1.0.0.json",
+    "intakeBlob": "4ca19d3355416e3379da41fbe8a046901f47b880",
+    "acceptance": {
+      "commit": "54a02c741716b3d741b5c3f820055dd415ed41b1",
+      "blob": "646bd2452b4f2a1c5b8e3a5b791dfa5344db169a",
+      "run": 48404786338,
+      "directPassed": 138
+    },
+    "httpsAdmission": {
+      "run": 48408250645,
+      "job": 148676382843,
+      "gate": "SUCCESS_HTTPS_ADMISSION",
+      "requiredChecks": 14,
+      "legacyDiagnostic403Retained": true,
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      }
+    }
+  },
+  "session": {
+    "physicalDevicesOwnerReported": 1,
+    "deviceFamily": "iPhone (owner session context)",
+    "model": null,
+    "osVersion": null,
+    "browserName": null,
+    "browserVersion": null,
+    "browserIdentityStatus": "UNCONFIRMED; do not infer Safari from lab hostname or UI",
+    "locale": "English visible in E01 and E02; six locales owner-reported",
+    "date": "2026-12-09 conversation date",
+    "screenshotTimeRange": "23:25–23:32; displayed device clock only",
+    "exactCandidateCorrelation": "Same admitted lab origin in E01; prior HTTPS pin checks passed. Device response bytes not independently captured.",
+    "syntheticOnly": true,
+    "observer": "OWNER_MANUAL; AI visual review of screenshots, not independent physical observer"
+  },
+  "evidence": [
+    {
+      "ref": "E01",
+      "file": "IMG_4913.png",
+      "sha256": "3c172c2c39cf3e89575c3ba1ab001f0096f616bb390ef6d75f6b15516e742827",
+      "displayedTime": "23:25",
+      "observation": "Lab hostname visible; heuristic score 82/100, skill coverage 67%, filled sections 100%, quantified achievement signal 100/100, Excel and SQL mentioned but not verified, Python not confirmed; ATS Professional and A4 selected. CV preview not visible.",
+      "dimensions": [
+        1320,
+        2868
+      ],
+      "source": "owner-supplied conversation attachment inspected and SHA-256 computed; image bytes retained in conversation, not uploaded to repository"
+    },
+    {
+      "ref": "E02",
+      "file": "IMG_4914.png",
+      "sha256": "b2a704c98a7320b56ca6e4b60509b1d44900bc1a6a822a10755ffa44d7576a29",
+      "displayedTime": "23:27",
+      "observation": "PDF open in mobile browser viewer, one visible page, synthetic Alex Example, Operations Assistant, profile, experience, education, Excel/SQL skills; no visible overlap/clipping. Actual PDF bytes unavailable.",
+      "dimensions": [
+        1320,
+        2868
+      ],
+      "source": "owner-supplied conversation attachment inspected and SHA-256 computed; image bytes retained in conversation, not uploaded to repository"
+    },
+    {
+      "ref": "E03",
+      "file": "IMG_4915.png",
+      "sha256": "340712919bf32ccb48fc2928962ec1393f1812d8c7b7934154423329ca932a76",
+      "displayedTime": "23:29",
+      "observation": "Neutral test page visible in mobile browser; Back control available. No before/after state or persisted event visible.",
+      "dimensions": [
+        1320,
+        2868
+      ],
+      "source": "owner-supplied conversation attachment inspected and SHA-256 computed; image bytes retained in conversation, not uploaded to repository"
+    },
+    {
+      "ref": "E04",
+      "file": "IMG_4916.png",
+      "sha256": "948ce03fbfc0cbcd26cfa3b578282ef90a46afd396128a7dbeac18413260eef3",
+      "displayedTime": "23:32",
+      "observation": "Neutral test page visible during second navigation exercise. No before/after state or persisted event visible.",
+      "dimensions": [
+        1320,
+        2868
+      ],
+      "source": "owner-supplied conversation attachment inspected and SHA-256 computed; image bytes retained in conversation, not uploaded to repository"
+    }
+  ],
+  "counts": {
+    "total": 10,
+    "positiveFunctional": 6,
+    "visualPass": 1,
+    "ownerReportedPass": 5,
+    "partial": 1,
+    "blocked": 1,
+    "notRun": 2,
+    "strictUnconditionalPhysicalAcceptance": 0
+  },
+  "cases": [
+    {
+      "id": "PHYS-01-SAMPLE-CV-ATS",
+      "originalProcedure": "Use Safari, select English, Load sample, Build CV, Analyze. CV preview and ATS results populated using synthetic data.",
+      "status": "PARTIAL",
+      "functional": "ATS_PASS_VISUAL",
+      "evidenceRefs": [
+        "E01",
+        "E02"
+      ],
+      "observation": "ATS output visually confirmed; subsequent PDF contains expected sample fields. Live CV preview was not shown and Build CV completion not separately attested.",
+      "residual": "Capture live CV preview alongside ATS output; confirm physical browser identity."
+    },
+    {
+      "id": "PHYS-02-PDF-EXPORT",
+      "originalProcedure": "Choose ATS Professional and A4, Prepare PDF, Download PDF, inspect generated PDF in Safari/Files, report openability, expected synthetic text, clipping or errors. Return to same tab.",
+      "status": "PASS_VISUAL",
+      "functional": "PASS",
+      "evidenceRefs": [
+        "E01",
+        "E02"
+      ],
+      "observation": "A4 and ATS Professional selected in E01; PDF visibly opens and shows expected sample sections without visible clipping.",
+      "residual": "Original PDF bytes and technical format not examined; browser identity remains unconfirmed. Visual acceptance only."
+    },
+    {
+      "id": "PHYS-03-PREPARED-PDF-BACK-CLEAR",
+      "originalProcedure": "Load sample, build/analyze, prepare PDF; confirm download enabled. Navigate same tab via address bar to canonical /away, use browser Back without refresh. Observe all CV/ATS/PDF fields/results empty and download disabled.",
+      "status": "PASS_OWNER_REPORTED",
+      "functional": "PASS",
+      "evidenceRefs": [
+        "E03"
+      ],
+      "ownerStatement": "Am revenit în Worknely datele cv-ului și rezultatele ats au dispărut butonul download pdf este dezactivat",
+      "observation": "Neutral route visually confirmed; owner reports returning with CV and ATS data gone and download disabled.",
+      "residual": "No return screenshot, no explicit separate confirmation of preview emptiness or pre-navigation prepared state; no persisted event. Retain owner-reported functional pass, not strict independent acceptance."
+    },
+    {
+      "id": "PHYS-04-PDF-PREVIEW-BACK-CLEAR",
+      "originalProcedure": "Repeat from clean state with Preview PDF content instead of Prepare PDF; same-tab /away and Back; all fields and outputs clear and download disabled.",
+      "status": "PASS_OWNER_REPORTED",
+      "functional": "PASS",
+      "evidenceRefs": [
+        "E04"
+      ],
+      "ownerStatement": "A mers",
+      "observation": "Neutral page visually confirmed; owner gave affirmative response after being asked to verify CV/ATS/PDF preview cleared and download disabled.",
+      "residual": "No per-condition observations or return screenshot; no actual BFCache instrumentation."
+    },
+    {
+      "id": "PHYS-05-ROTATION-KEYBOARD-TOUCH",
+      "originalProcedure": "Portrait and landscape with rotation lock off if safe; synthetic field input, keyboard opens/closes, controls operable and no content lost unexpectedly.",
+      "status": "PASS_OWNER_REPORTED",
+      "functional": "PASS",
+      "evidenceRefs": [],
+      "ownerStatement": "A mers",
+      "observation": "Owner gave affirmative response after portrait/landscape, keyboard and touch protocol.",
+      "residual": "No landscape screenshot, per-control observation or independent device metadata."
+    },
+    {
+      "id": "PHYS-06-TEXT-ENLARGEMENT-REFLOW",
+      "originalProcedure": "Safari Page Zoom if available; check larger text, button labels and horizontal overflow; restore original zoom. Record actual setting and observations.",
+      "status": "PASS_OWNER_REPORTED",
+      "functional": "PASS",
+      "evidenceRefs": [],
+      "ownerStatement": "Gata merge",
+      "observation": "Owner gave affirmative response after enlargement/reflow protocol.",
+      "residual": "Actual zoom value, method and screenshot absent; no claim of measured 150%/200% compliance."
+    },
+    {
+      "id": "PHYS-07-LOCALIZATION",
+      "originalProcedure": "Inspect EN/RO/IT/DE/FR/ES interface and document heading selectors; record each checked locale; trigger synthetic empty-input error and check language.",
+      "status": "PASS_OWNER_REPORTED",
+      "functional": "PASS",
+      "evidenceRefs": [],
+      "ownerStatement": "Confirm funcționează",
+      "observation": "Owner explicitly confirmed functionality after request to verify six locales EN/RO/IT/DE/FR/ES.",
+      "residual": "No individual locale images, error examples or document heading verification; no complete localization audit."
+    },
+    {
+      "id": "PHYS-08-SCREEN-READER",
+      "originalProcedure": "Only if safe and owner willing: VoiceOver spoken labels, focus, status and error announcement. Stop immediately on freezing or loss of control; NOT_RUN/BLOCKED if unavailable. Do not equate screenshots with spoken evidence.",
+      "status": "BLOCKED",
+      "functional": "NOT_RUN",
+      "evidenceRefs": [],
+      "observation": "Earlier owner reported device freezing when VoiceOver was enabled; no new VoiceOver run authorized or attempted in this session.",
+      "residual": "Use an independent willing tester with VoiceOver on a separate iOS device and established recovery controls; stop on freeze. Automated accessibility evidence remains separate."
+    },
+    {
+      "id": "PHYS-09-STRICT-BFCACHE-PREPARED-PDF",
+      "originalProcedure": "Requires trusted persisted pagehide and pageshow events and unchanged document identity from independent external instrumentation on exact candidate; ordinary Back or screen capture alone cannot satisfy.",
+      "status": "NOT_RUN",
+      "functional": "NOT_RUN",
+      "evidenceRefs": [
+        "E03"
+      ],
+      "observation": "Back navigation result does not establish trusted persisted pagehide/pageshow or same document identity.",
+      "residual": "External instrumented physical-device session on exact candidate; confirm both trusted events persisted=true, same document identity, synthetic fields and output cleared, no stale PDF download. Calibrate instrumentation and BFCache eligibility without weakening host policy."
+    },
+    {
+      "id": "PHYS-10-STRICT-BFCACHE-PREVIEW",
+      "originalProcedure": "Same strict evidence for PDF preview; no modified candidate or injected production telemetry.",
+      "status": "NOT_RUN",
+      "functional": "NOT_RUN",
+      "evidenceRefs": [
+        "E04"
+      ],
+      "observation": "Same limitation for preview history restoration.",
+      "residual": "Repeat calibrated physical BFCache probe with preview only; exact candidate unchanged."
+    }
+  ],
+  "residualPlan": [
+    {
+      "priority": 1,
+      "task": "Confirm actual browser name and version and iOS version; if not Safari, record browser-specific results and rerun required Safari cases rather than relabeling."
+    },
+    {
+      "priority": 2,
+      "task": "Close PHYS-01 with live CV preview and ATS output, and clarify missing observations of PHYS-03 through PHYS-07; exact zoom level and per-locale evidence as applicable. Preserve original owner statements."
+    },
+    {
+      "priority": 3,
+      "task": "Arrange separate safe VoiceOver testing with willing tester; no repeated activation on owner's device after prior freeze."
+    },
+    {
+      "priority": 4,
+      "task": "Use physical iOS device with external inspector/automation instrumentation if available, verify instrumentation does not prevent BFCache on calibrated fixture; record trusted persisted pagehide/pageshow and same document identity for both prepared PDF and preview on exact admitted candidate. If instrumentation unavailable or affects eligibility, BLOCKED; no emulation substitute."
+    },
+    {
+      "priority": 5,
+      "task": "Physical Android/TalkBack and independent external review remain open; no production authorization until acceptance requirements satisfied."
+    }
+  ],
+  "decision": {
+    "consolidation": "SUCCESS",
+    "physicalFunctionalCoverage": "PARTIAL_6_OF_10_POSITIVE_VISUAL_OR_OWNER_REPORTED",
+    "physicalSafari": "OPEN_BROWSER_IDENTITY_UNCONFIRMED",
+    "strictPhysicalBFCache": "NOT_RUN",
+    "voiceOver": "BLOCKED_PRIOR_FREEZE",
+    "physicalAndroid": "NOT_RUN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain",
+    "stage03": "HOLD"
+  },
+  "limitations": "No new physical tests executed by assistant; prior checkboxes are not evidence of their completion. Image hashes identify the reviewed files but do not authenticate device events. No images, personal device identifiers, or raw user data uploaded to repository."
+}
