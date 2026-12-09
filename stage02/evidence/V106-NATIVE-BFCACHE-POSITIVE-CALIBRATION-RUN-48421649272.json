@@ -1,0 +1,1440 @@
+{
+  "schema": "worknely.stage02.native-bfcache-positive-calibration-remediation.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Separate synthetic loopback HTTP diagnostic only; not candidate, physical Safari, production, or independent review.",
+  "source": {
+    "priorDiagnosticCommit": "8fc0a8617bd558bf0b33e0700e2ed5ff27c82d11",
+    "priorDiagnosticBlob": "88da04e8de0e7e5b605cd30e035b9a0d17100f7e",
+    "historicalCrossEngineCommit": "01692f1bcf1423abb8917ff2b7b114ffd2479948",
+    "historicalCrossEngineBlob": "41041951fabefb41132fc30effdcca33c8e50ef3",
+    "historicalWorkflowCommit": "8fc9fa1fb0a302b8274410c3e101e9967e68b8a1",
+    "historicalWorkflowBlob": "7921eadb803da734292fc2b924718fb99f4a7f02",
+    "workflowCommit": "af21c5bcbbe291d96225d1895749dd2106c45e18",
+    "workflowBlob": "37ea8bf7de0cc5d9893da1cd96e31506e81ef2b6",
+    "harnessCommit": "0aae5a58c25ab6fdb46e81fb304ff074608c8f59",
+    "harnessBlob": "6ed294c5fad06597b0f387bd5cdbc865964167b8",
+    "fixtureBlob": "d9e85b9980f41c17502895f59db50c0669d5767b",
+    "localTestBlob": "abbef58519ee7666cbd666479597a43455aa8bcc",
+    "run": 48421649272
+  },
+  "counts": {
+    "engines": 2,
+    "calibrationsPassed": 4,
+    "calibrationsTotal": 4,
+    "positiveCalibrations": 2,
+    "disabledCacheNegativeCalibrations": 2,
+    "httpHeaderChecksPassed": 8,
+    "httpHeaderChecksTotal": 8,
+    "historyTrialsExecuted": 16,
+    "strictRestorationsObserved": 16,
+    "noStoreRestorations": 8,
+    "cacheableRestorations": 8,
+    "negativeReloadPassed": 2,
+    "negativeReloadTotal": 2,
+    "networkAnomalies": 0,
+    "physicalDevices": 0
+  },
+  "comparison": {
+    "oldRun": 48420508845,
+    "oldRestorations": 0,
+    "oldTrials": 16,
+    "oldPositiveCalibrations": 0,
+    "newRun": 48421649272,
+    "newRestorations": 16,
+    "newTrials": 16,
+    "newPositiveCalibrations": 2,
+    "changes": [
+      "Chromium headful channel via Xvfb instead of headless; history.back() instead of go_back(); same fixture body and policy retained, but driver/navigation changed.",
+      "Native GTK3 ephemeral WebKitGTK with WEB_BROWSER cache model and explicit page cache enable replaces Playwright WebKit.",
+      "Positive and disabled-page-cache negative controls on independent cacheable neutral origin before any matrix case; explicit reload negative afterward."
+    ],
+    "conclusion": "Under these two calibrated automated configurations, both no-store and cacheable synthetic pages restored, with minimal and extended in-page instrumentation. no-store is not a universal BFCache blocker in these environments. The simultaneous harness changes prevent attribution to a single factor, and this result does not establish iOS Safari or Shortcuts behavior."
+  },
+  "reports": [
+    {
+      "jobId": 148724214423,
+      "conclusion": "success",
+      "rawReport": {
+        "schema": "worknely.isolated-bfcache-recalibration.v1.0.1",
+        "engine": "native-webkitgtk",
+        "physicalDevices": 0,
+        "scope": "synthetic loopback HTTP only; not candidate acceptance",
+        "calibrations": [
+          {
+            "enabled": true,
+            "before": {
+              "id": "44543550addd97bc84c5fefba3ad0753",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "navigate",
+              "ready": "complete"
+            },
+            "after": {
+              "id": "44543550addd97bc84c5fefba3ad0753",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "navigate",
+              "ready": "complete"
+            },
+            "network": {
+              "requests": 6,
+              "unexpected": [],
+              "errors": []
+            },
+            "pass": true
+          },
+          {
+            "enabled": false,
+            "before": {
+              "id": "8420b353cc1b4a0ba0c988c276b2fb63",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "navigate",
+              "ready": "complete"
+            },
+            "after": {
+              "id": "f0b9ae8264f0b9173875f5c8fde2d803",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "back_forward",
+              "ready": "complete"
+            },
+            "network": {
+              "requests": 6,
+              "unexpected": [],
+              "errors": []
+            },
+            "pass": true
+          }
+        ],
+        "rows": [
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "7d1c011f-8950-4b45-9192-65b802b5147c",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "7d1c011f-8950-4b45-9192-65b802b5147c",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "8af7cd0a-c937-451c-b4d4-ebe7ada2f22b",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "8af7cd0a-c937-451c-b4d4-ebe7ada2f22b",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "46271f7f-07c0-4fdc-8512-ee11694f8193",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "46271f7f-07c0-4fdc-8512-ee11694f8193",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "6e93350d-7cb3-4835-a71f-4cce17f37e4a",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "6e93350d-7cb3-4835-a71f-4cce17f37e4a",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "7da0d6f8-d4af-4ed5-b2ba-c5a640aa057e",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "7da0d6f8-d4af-4ed5-b2ba-c5a640aa057e",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "f73fff6c-c69d-4132-8bc0-43d89c584d47",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "f73fff6c-c69d-4132-8bc0-43d89c584d47",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "ef670d13-9fcc-494f-b261-6719c28f5d00",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "ef670d13-9fcc-494f-b261-6719c28f5d00",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "132e8d4d-dc00-4486-97e9-71d6d00f6a84",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "132e8d4d-dc00-4486-97e9-71d6d00f6a84",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 10,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          }
+        ],
+        "headers": [
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "cache": "private, max-age=60",
+            "pass": true
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "cache": "private, max-age=60",
+            "pass": true
+          }
+        ],
+        "negativeReload": {
+          "before": {
+            "id": "c305613c-6f4d-4ef0-b394-4fa64318a11e",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": true,
+            "navigationType": "navigate"
+          },
+          "after": {
+            "id": "6f10d35d-1446-4d67-b67e-2f8f07ec9295",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": false,
+            "navigationType": "reload"
+          },
+          "network": {
+            "requests": 8,
+            "unexpected": [],
+            "errors": []
+          },
+          "verdict": "NEW_DOCUMENT_OBSERVED"
+        },
+        "matrixGate": "PASS",
+        "errors": [],
+        "engineVersions": [
+          "2.52.6"
+        ],
+        "driver": "native GTK3 ephemeral WEB_BROWSER; WebView.go_back(); synthetic JS marker click"
+      }
+    },
+    {
+      "jobId": 148724214960,
+      "conclusion": "success",
+      "rawReport": {
+        "schema": "worknely.isolated-bfcache-recalibration.v1.0.1",
+        "engine": "chromium",
+        "physicalDevices": 0,
+        "scope": "synthetic loopback HTTP only; not candidate acceptance",
+        "calibrations": [
+          {
+            "enabled": true,
+            "before": {
+              "id": "e86f11a66082bc2c02f4cbc9d194e61d",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "navigate",
+              "ready": "complete"
+            },
+            "after": {
+              "id": "e86f11a66082bc2c02f4cbc9d194e61d",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "navigate",
+              "ready": "complete"
+            },
+            "network": {
+              "requests": 2,
+              "unexpected": [],
+              "errors": []
+            },
+            "pass": true
+          },
+          {
+            "enabled": false,
+            "before": {
+              "id": "9f47b74d02ee7d109e30a2291dba1ec7",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "navigate",
+              "ready": "complete"
+            },
+            "after": {
+              "id": "fdf9b31d2e0685469debd8fa586ac175",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "nav": "back_forward",
+              "ready": "complete"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "pass": true
+          }
+        ],
+        "rows": [
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "73f8f866-34df-45ec-9681-b5042a736e83",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "73f8f866-34df-45ec-9681-b5042a736e83",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "271e986d-80a9-4ac0-8cce-1e5be07e98a8",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "271e986d-80a9-4ac0-8cce-1e5be07e98a8",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "9b13dda4-f557-42f2-9669-9678d3d909c8",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "9b13dda4-f557-42f2-9669-9678d3d909c8",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "eb5265fe-bca7-43e1-9a3b-a8492dfbcf52",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "eb5265fe-bca7-43e1-9a3b-a8492dfbcf52",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 1,
+            "before": {
+              "id": "491b5366-fe66-4d8d-9925-e70157f46951",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "491b5366-fe66-4d8d-9925-e70157f46951",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "trial": 2,
+            "before": {
+              "id": "0ee7e830-22b4-47cd-ba89-fe309f8a3176",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "0ee7e830-22b4-47cd-ba89-fe309f8a3176",
+              "mode": "minimal",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 0,
+              "trustedClicks": 0,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 1,
+            "before": {
+              "id": "38211080-7636-4952-860e-13c29cfe705a",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "38211080-7636-4952-860e-13c29cfe705a",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "trial": 2,
+            "before": {
+              "id": "47817718-92c6-4d99-a30b-b89b9156d33b",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "after": {
+              "id": "47817718-92c6-4d99-a30b-b89b9156d33b",
+              "mode": "extended",
+              "events": [
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": false,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pagehide",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                },
+                {
+                  "kind": "pageshow",
+                  "trusted": true,
+                  "persisted": true,
+                  "sameDocument": true
+                }
+              ],
+              "visibility": [
+                {
+                  "trusted": true,
+                  "visible": "hidden"
+                },
+                {
+                  "trusted": true,
+                  "visible": "visible"
+                }
+              ],
+              "overflow": false,
+              "mutations": 1,
+              "trustedClicks": 1,
+              "marker": true,
+              "navigationType": "navigate"
+            },
+            "network": {
+              "requests": 3,
+              "unexpected": [],
+              "errors": []
+            },
+            "verdict": "RESTORE_OBSERVED"
+          }
+        ],
+        "headers": [
+          {
+            "policy": "no-store",
+            "mode": "minimal",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "policy": "no-store",
+            "mode": "extended",
+            "cache": "no-store",
+            "pass": true
+          },
+          {
+            "policy": "cacheable",
+            "mode": "minimal",
+            "cache": "private, max-age=60",
+            "pass": true
+          },
+          {
+            "policy": "cacheable",
+            "mode": "extended",
+            "cache": "private, max-age=60",
+            "pass": true
+          }
+        ],
+        "negativeReload": {
+          "before": {
+            "id": "4c467817-fd1e-4d76-b48b-6d473e4cc658",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": true,
+            "navigationType": "navigate"
+          },
+          "after": {
+            "id": "8da9c0c0-f28f-4e3f-9b65-cd9c5d05aca4",
+            "mode": "minimal",
+            "events": [
+              {
+                "kind": "pageshow",
+                "trusted": true,
+                "persisted": false,
+                "sameDocument": true
+              }
+            ],
+            "visibility": [],
+            "overflow": false,
+            "mutations": 0,
+            "trustedClicks": 0,
+            "marker": false,
+            "navigationType": "reload"
+          },
+          "network": {
+            "requests": 4,
+            "unexpected": [],
+            "errors": []
+          },
+          "verdict": "NEW_DOCUMENT_OBSERVED"
+        },
+        "matrixGate": "PASS",
+        "errors": [],
+        "engineVersions": [
+          "143.0.7499.4"
+        ],
+        "driver": "headful Chromium channel; history.back()"
+      }
+    }
+  ],
+  "limitations": [
+    "No physical devices or independent tester; no candidate app execution in this diagnostic.",
+    "Transport loopback HTTP, not candidate HTTPS. Neutral calibration uses different hostnames; matrix uses same origin.",
+    "Native marker is set by programmatic JS click; trusted lifecycle events are independently observed, but this is not physical user input.",
+    "Version pin for Chromium Playwright 1.57.0 chosen to reproduce historical successful setup; native package version recorded at runtime, not a fully locked system image.",
+    "No additional independent tests beyond the CI checks and strict raw-report reconciliation; no claim of product release approval."
+  ],
+  "decision": {
+    "implementation": "SUCCESS",
+    "nativePositiveCalibration": "SUCCESS_4_OF_4",
+    "diagnosticMatrix": "SUCCESS_16_OF_16_STRICT_RESTORE",
+    "negativeReload": "SUCCESS_2_OF_2",
+    "httpHeaders": "SUCCESS_8_OF_8",
+    "oldRun": "FAIL_PRESERVED",
+    "physicalStrictBFCache": "NOT_RUN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
