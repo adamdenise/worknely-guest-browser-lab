@@ -136,6 +136,19 @@ jobs:
           after=dict(old,**{'style.css':digest(newcss),'index.html':digest(newhtml)})
           assert {n for n in old if old[n]!=after[n]}=={'style.css','index.html'}
           verify(after)
+          # Synchronize only temporary derived manifests after admission against the exact V1.0.4 pins.
+          a=pathlib.Path('app-pins.json')
+          b=pathlib.Path('evidence/build.json')
+          j=json.loads(b.read_text())
+          assert json.loads(a.read_text())==j['derived']==old
+          assert {n for n in old if old[n]!=after[n]}=={'style.css','index.html'}
+          verify(after)
+          a.write_text(json.dumps(after,indent=2)+'\n')
+          j['derived']=after
+          j['o12Reflow']='V1.0.5-O12'
+          b.write_text(json.dumps(j,indent=2)+'\n')
+          assert json.loads(a.read_text())==json.loads(b.read_text())['derived']==after
+          print('O12_SERVER_AND_HARNESS_MANIFEST_SYNC_PASS')
           pathlib.Path('o12-derived-pins.json').write_text(json.dumps(after,sort_keys=True))
           print('O12_DERIVED_CANDIDATE_11_PINS_PASS_9_UNCHANGED')
           PY
