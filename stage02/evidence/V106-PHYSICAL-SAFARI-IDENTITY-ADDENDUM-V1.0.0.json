@@ -1,0 +1,33 @@
+{
+  "schema": "worknely.stage02.physical-safari-identity-addendum.v1.0.0",
+  "candidate": "V1.0.6-O06",
+  "date": "2026-12-09",
+  "source": {
+    "residualCommit": "aa21cd9783589882b3b8cc35b65073f40a946201",
+    "residualBlob": "2df5a5aa443717d9b628d6a16e17c52584ab3919",
+    "consolidationCommit": "d4bff4605782ae82b829767354387d4c03d65abe",
+    "consolidationBlob": "135c4a7c05a4ffe22a84c41f70a567326f71aff1"
+  },
+  "ownerStatement": "Confirm că am efectuat testele în Safari.",
+  "browser": "Safari",
+  "deviceFamily": "iPhone",
+  "browserIdentity": "OWNER_REPORTED_CONFIRMED",
+  "browserVersion": null,
+  "iosVersion": null,
+  "model": null,
+  "independentIdentityVerification": false,
+  "scope": "Applies to previous owner-reported physical test session. No new physical tests or independent attestation. Prior results, screenshot evidence, and residual limitations unchanged.",
+  "decision": {
+    "browserIdentityOwnerReported": "PASS",
+    "physicalFunctionalPositive": 6,
+    "physicalTotal": 10,
+    "observerCalibration": "NOT_RUN",
+    "strictPhysicalBFCache": "NOT_RUN",
+    "voiceOver": "BLOCKED",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
