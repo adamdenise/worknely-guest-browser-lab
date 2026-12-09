@@ -1,0 +1,34 @@
+name: Worknely Stage 02 Physical HTTPS Diagnostic Admission V1.0.0
+'on':
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/worknely-stage02-physical-https-diagnostic-admission-v100.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  admission:
+    if: github.repository == 'adamdenise/worknely-guest-browser-lab' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify pinned admission inputs
+        working-directory: stage02/diagnostics/physical-https-bfcache-v1.0.0
+        run: |
+          set -euo pipefail
+          test "$(git hash-object build.py)" = 7d72d81f71b50ba2800c8c94902613b13732166a
+          test "$(git hash-object manifest.json)" = 6713c93b75933153c620a5931ce5dfe99838a8ef
+          test "$(git hash-object admit.py)" = 4584c1993c3f4b3d810f06d74a249a42f83d697a
+      - name: Read-only HTTPS admission
+        working-directory: stage02/diagnostics/physical-https-bfcache-v1.0.0
+        run: |
+          set +e
+          echo HTTPS_DIAGNOSTIC_ADMISSION_BEGIN
+          python3 -B admit.py
+          rc=$?
+          echo HTTPS_DIAGNOSTIC_ADMISSION_END
+          exit "$rc"
