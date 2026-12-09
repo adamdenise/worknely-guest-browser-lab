@@ -1,0 +1,383 @@
+# Stage 02 authorized standard-runner execution; exact overlay and baseline retained.
+name: Worknely Stage 02 Physical HTTPS Canonical Route Admission
+'on':
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/worknely-stage02-v106-physical-https-route-admission.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: worknely-stage02-v106-physical-https-route-admission
+  cancel-in-progress: false
+jobs:
+  physical_handoff:
+    if: ${{ github.repository == 'adamdenise/worknely-guest-browser-lab' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUNBUFFERED: '1'
+      BUNDLE_SHA: 356e75ae7de1e372d06ed667ff781f1c072fced55d0ba63a67437ca6c47ca65b
+      SOURCE_REF: 04e19540259e8b51cb9832c2e01fc4a852bc952a
+      ENGINE: package-only
+    steps:
+      - name: Checkout isolated lab
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Admit exact synthetic bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$BUNDLE_SHA  browser-lab-input.zip" | sha256sum --check
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'worknely-evidence'
+          root.mkdir(mode=0o700, exist_ok=False)
+          with zipfile.ZipFile('browser-lab-input.zip') as z:
+              m = json.loads(z.read('bundle-manifest.json'))
+              names = z.namelist()
+              assert len(names) == len(set(names)) == 17
+              assert set(names) == {'bundle-manifest.json'} | {x['path'] for x in m['files']}
+              for x in m['files']:
+                  n = x['path']
+                  p = pathlib.PurePosixPath(n)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in n
+                  b = z.read(n)
+                  assert len(b) == x['bytes'] and hashlib.sha256(b).hexdigest() == x['sha256']
+                  q = root / n
+                  q.parent.mkdir(parents=True, exist_ok=True)
+                  q.write_bytes(b)
+          print('BUNDLE_ADMISSION_PASS 16/16')
+          PY
+      - name: Retrieve pinned public font dependencies inside runner only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence/app"
+          base="https://raw.githubusercontent.com/adamdenise/resume-optimization-toolkit/$SOURCE_REF/assets/pdf-export/fonts/noto-sans"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 "$base/NotoSans-Regular.ttf" -o NotoSans-Regular.ttf
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 "$base/NotoSans-Bold.ttf" -o NotoSans-Bold.ttf
+          echo 'b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5  NotoSans-Regular.ttf' | sha256sum --check
+          echo 'c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a  NotoSans-Bold.ttf' | sha256sum --check
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          p=pathlib.Path('.')
+          pins=json.loads(pathlib.Path('../app-pins.json').read_text())
+          assert set(x.name for x in p.iterdir())==set(pins)
+          assert all(x.is_file() and not x.is_symlink() and hashlib.sha256(x.read_bytes()).hexdigest()==pins[x.name] for x in p.iterdir())
+          print('CANDIDATE_ASSET_PINS_PASS 10/10')
+          PY
+      - name: Apply exact V1.0.4 remediation overlay in temporary fixture only
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '60d69572eb34fb4a67800f39eacfbf7ac340356f59905411d39b98347ae38e8b  stage02/stage02-overlay.zip' | sha256sum --check
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'worknely-evidence' / 'overlay'
+          root.mkdir(mode=0o700, exist_ok=False)
+          with zipfile.ZipFile('stage02/stage02-overlay.zip') as z:
+              allowed = {'candidate-pins.json','extended_browser.py','profile-guard.js','remediate.py'}
+              assert len(z.namelist()) == len(set(z.namelist())) == 4 and set(z.namelist()) == allowed
+              for n in allowed:
+                  (root/n).write_bytes(z.read(n))
+          PY
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 overlay/remediate.py . > "$RUNNER_TEMP/wn-derived.json"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          expected = json.loads(pathlib.Path('overlay/candidate-pins.json').read_text())
+          actual = json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'wn-derived.json').read_text())
+          assert expected == actual
+          pins = actual['after']
+          root = pathlib.Path('app')
+          assert len(pins) == 11 and {p.name for p in root.iterdir()} == set(pins)
+          assert all(p.is_file() and not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest() == pins[p.name] for p in root.iterdir())
+          print('STAGE02_V104_DERIVATION_PASS 11/11')
+          PY
+          cp overlay/extended_browser.py tools/extended_browser.py
+          for p in core app profile-guard pdf-ui; do node --check "app/$p.js"; done
+      - name: Derive bounded CSS reflow candidate V1.0.5.2-O12 in temporary fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib
+          assert __debug__
+          root=pathlib.Path('app')
+          old=json.loads(pathlib.Path('overlay/candidate-pins.json').read_text())['after']
+          digest=lambda b:hashlib.sha256(b).hexdigest()
+          def verify(pins):
+              assert len(pins)==11 and {p.name for p in root.iterdir()}==set(pins)
+              assert all(p.is_file() and not p.is_symlink() and digest(p.read_bytes())==pins[p.name] for p in root.iterdir())
+          verify(old)
+          css=(root/'style.css').read_bytes()
+          html=(root/'index.html').read_bytes()
+          assert digest(css)=='595e16d69b01ccf27a9ca379cd41642b90fde58f2f4f8702cb652adb12073a4e'
+          assert digest(html)=='daf95946d75870a5c16a9eff47262399d23498a0aa04d752b7acec2882f54494'
+          addition=b'\n/* O12: narrow-screen text reflow; no clipping or font reduction. */\nbody{overflow-wrap:anywhere}\n.actions>button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}\nselect{max-width:min(220px,100%);min-width:0}\n@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}.actions>button{display:block;flex:0 1 100%;width:100%}}\n'
+          newcss=css+addition
+          old_sri=base64.b64encode(hashlib.sha256(css).digest())
+          new_sri=base64.b64encode(hashlib.sha256(newcss).digest())
+          assert html.count(old_sri)==1
+          newhtml=html.replace(old_sri,new_sri)
+          assert digest(newcss)=='c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c'
+          assert digest(newhtml)=='0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433'
+          assert newhtml.replace(new_sri,old_sri)==html and newcss[:-len(addition)]==css
+          (root/'style.css').write_bytes(newcss);(root/'index.html').write_bytes(newhtml)
+          after=dict(old,**{'style.css':digest(newcss),'index.html':digest(newhtml)})
+          assert {n for n in old if old[n]!=after[n]}=={'style.css','index.html'}
+          verify(after)
+          # Synchronize only temporary derived manifests after admission against the exact V1.0.4 pins.
+          a=pathlib.Path('app-pins.json')
+          b=pathlib.Path('evidence/build.json')
+          j=json.loads(b.read_text())
+          assert json.loads(a.read_text())==j['derived']==old
+          assert {n for n in old if old[n]!=after[n]}=={'style.css','index.html'}
+          verify(after)
+          a.write_text(json.dumps(after,indent=2)+'\n')
+          j['derived']=after
+          j['o12Reflow']='V1.0.5.2-O12'
+          b.write_text(json.dumps(j,indent=2)+'\n')
+          assert json.loads(a.read_text())==json.loads(b.read_text())['derived']==after
+          print('O12_SERVER_AND_HARNESS_MANIFEST_SYNC_PASS')
+          pathlib.Path('o12-derived-pins.json').write_text(json.dumps(after,sort_keys=True))
+          print('O12_DERIVED_CANDIDATE_11_PINS_PASS_9_UNCHANGED')
+          PY
+      - name: Derive secure offline font delivery candidate V1.0.6-O06
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import base64,hashlib,json,pathlib,re
+          assert __debug__
+          app=pathlib.Path('app')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          old=json.loads(pathlib.Path('o12-derived-pins.json').read_text())
+          assert len(old)==11 and {p.name for p in app.iterdir()}==set(old)
+          assert all(p.is_file() and not p.is_symlink() and sha(p.read_bytes())==old[p.name] for p in app.iterdir())
+          assert old['native-renderer.js']=='1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900'
+          assert old['index.html']=='0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433'
+          expected={'NotoSans-Regular.ttf':(569208,'b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5'),'NotoSans-Bold.ttf':(575740,'c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a')}
+          encoded={}
+          for n,(size,digest) in expected.items():
+              b=(app/n).read_bytes()
+              assert len(b)==size and sha(b)==digest==old[n]
+              encoded[n]=base64.b64encode(b).decode('ascii')
+              assert base64.b64decode(encoded[n],validate=True)==b
+          oldfn="""async function loadFont(name,signal){
+           const pin=FONT_PINS[name],url=new URL('/'+name,location.href);if(url.origin!==location.origin)throw Error('FONT_ORIGIN');
+           const r=await fetch(url.href,{mode:'same-origin',credentials:'omit',redirect:'error',cache:'no-store',signal});if(!r.ok||r.redirected)throw Error('FONT_FETCH');
+           const b=new Uint8Array(await r.arrayBuffer());if(b.length!==pin.bytes)throw Error('FONT_SIZE');
+           const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==pin.sha256)throw Error('FONT_PIN');
+           let str='';for(let i=0;i<b.length;i+=8192)str+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(str);
+          }"""
+          newfn='// Build-derived public font payloads only; no CV data, persistence or network fallback.\nconst INLINE_FONT_BYTES=Object.freeze('+json.dumps(encoded,separators=(',',':'))+');\n'+"""async function loadFont(name,signal){
+           if(signal.aborted)throw Error('CANCELLED');
+           const pin=FONT_PINS[name],encoded=Object.hasOwn(INLINE_FONT_BYTES,name)?INLINE_FONT_BYTES[name]:null;
+           if(!pin||typeof encoded!=='string')throw Error('FONT_MISSING');
+           const b=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));if(b.length!==pin.bytes)throw Error('FONT_SIZE');
+           const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==pin.sha256)throw Error('FONT_PIN');
+           if(signal.aborted)throw Error('CANCELLED');
+           return encoded;
+          }"""
+          renderer=(app/'native-renderer.js').read_bytes()
+          assert renderer.count(oldfn.encode())==1,'EXACT_FONT_FUNCTION_NOT_FOUND'
+          changed=renderer.replace(oldfn.encode(),newfn.encode())
+          assert changed.replace(newfn.encode(),oldfn.encode())==renderer
+          assert not re.search(rb'\bfetch\s*\(',changed),'UNEXPECTED_RENDERER_FETCH'
+          html=(app/'index.html').read_bytes()
+          old_sri=base64.b64encode(hashlib.sha256(renderer).digest())
+          new_sri=base64.b64encode(hashlib.sha256(changed).digest())
+          old_tag=b'src="/native-renderer.js" integrity="sha256-'+old_sri+b'"'
+          new_tag=b'src="/native-renderer.js" integrity="sha256-'+new_sri+b'"'
+          assert html.count(old_tag)==1,'EXACT_RENDERER_SRI_NOT_FOUND'
+          newhtml=html.replace(old_tag,new_tag)
+          assert newhtml.replace(new_tag,old_tag)==html
+          (app/'native-renderer.js').write_bytes(changed);(app/'index.html').write_bytes(newhtml)
+          after=dict(old,**{'native-renderer.js':sha(changed),'index.html':sha(newhtml)})
+          assert {n for n in old if old[n]!=after[n]}=={'index.html','native-renderer.js'}
+          assert all(p.is_file() and not p.is_symlink() and sha(p.read_bytes())==after[p.name] for p in app.iterdir())
+          for m in re.finditer(rb'(?:href|src)="/([^"/]+)" integrity="sha256-([^"]+)"',newhtml):
+              assert base64.b64encode(hashlib.sha256((app/m[1].decode()).read_bytes()).digest())==m[2]
+          a=pathlib.Path('app-pins.json');b=pathlib.Path('evidence/build.json')
+          j=json.loads(b.read_text());assert json.loads(a.read_text())==j['derived']==old
+          a.write_text(json.dumps(after,indent=2)+'\n');j['derived']=after;j['o06FontDelivery']='V1.0.6-O06';b.write_text(json.dumps(j,indent=2)+'\n')
+          pathlib.Path('o06-derived-pins.json').write_text(json.dumps(after,sort_keys=True))
+          print('FONT_DELIVERY_DERIVATION_PASS',json.dumps({'baseline':old,'derived':after,'changed':['native-renderer.js','index.html'],'unchanged':9,'rendererBytesBefore':len(renderer),'rendererBytesAfter':len(changed),'fontBytes':{n:v[0] for n,v in expected.items()}},sort_keys=True))
+          PY
+          node --check app/native-renderer.js
+      - name: Admit exact V1.0.6 candidate from run 48384164942
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          pins=json.loads('{"NotoSans-Bold.ttf":"c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a","NotoSans-Regular.ttf":"b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5","app.js":"357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6","coordinator.js":"88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac","core.js":"db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760","index.html":"5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8","jspdf-derived.js":"6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091","native-renderer.js":"b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93","pdf-ui.js":"bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f","profile-guard.js":"3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08","style.css":"c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"}')
+          app=pathlib.Path('app')
+          assert json.loads(pathlib.Path('o06-derived-pins.json').read_text())==pins
+          assert {p.name for p in app.iterdir()}==set(pins)
+          assert all(p.is_file() and not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest()==pins[p.name] for p in app.iterdir())
+          print('EXACT_V106_11_PINS_PASS')
+          PY
+      - name: Admit final 138-control acceptance record without changing candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object stage02/evidence/V106-138-CONTROL-FINAL-ACCEPTANCE-V1.1.0.json)" = 646bd2452b4f2a1c5b8e3a5b791dfa5344db169a
+          python3 - <<'PY'
+          import json,os,pathlib
+          assert __debug__
+          x=json.loads(pathlib.Path('stage02/evidence/V106-138-CONTROL-FINAL-ACCEPTANCE-V1.1.0.json').read_text())
+          pins=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'worknely-evidence/o06-derived-pins.json').read_text())
+          assert x['candidate']=='V1.0.6-O06' and x['candidatePins']==pins and len(pins)==11
+          assert len(x['matrix'])==138 and len({c['controlKey'] for c in x['matrix']})==138
+          assert all(c['status']=='PASS' and c['method']=='DIRECT_PLAYWRIGHT_1.62.0' for c in x['matrix'])
+          assert x['source']['run']==48404786338 and x['decision']['release']=='HOLD' and x['decision']['physical']=='OPEN_NOT_RUN'
+          print('EXACT_ACCEPTANCE_138_OF_138_ADMITTED')
+          PY
+      - name: Build exact-candidate synthetic HTTPS lab handoff (no deploy)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          mkdir -p "$RUNNER_TEMP/wn-physical-handoff"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 "https://raw.githubusercontent.com/adamdenise/resume-optimization-toolkit/$SOURCE_REF/assets/pdf-export/fonts/noto-sans/OFL.txt" -o "$RUNNER_TEMP/wn-physical-handoff/OFL.txt"
+          test "$(git hash-object "$RUNNER_TEMP/wn-physical-handoff/OFL.txt")" = c82d72e422e2d08c5ab439b6bac7c2177ea0c565
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,zipfile
+          from tools.serve_fixture import CSP
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'wn-physical-handoff'
+          app=pathlib.Path('app')
+          pins=json.loads(pathlib.Path('o06-derived-pins.json').read_text())
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          # Candidate assets are unmodified. Host configuration and neutral history destination are separately scoped.
+          headers='\n'.join(['/*','  Cache-Control: no-store','  Content-Security-Policy: '+CSP,'  X-Content-Type-Options: nosniff','  X-Frame-Options: DENY','  Referrer-Policy: no-referrer','  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()','  Cross-Origin-Resource-Policy: same-origin','  X-Robots-Tag: noindex, nofollow',''])
+          away=b'<!doctype html><html lang="en"><meta charset="utf-8"><title>Worknely synthetic history destination</title><h1>Neutral test page</h1><p>Use the browser Back button. No data is entered or collected here.</p></html>'
+          entries={n:(app/n).read_bytes() for n in pins}
+          assert all(sha(entries[n])==pins[n] for n in pins)
+          entries.update({'_headers':headers.encode(),'away.html':away,'OFL.txt':(root/'OFL.txt').read_bytes()})
+          z=root/'Worknely_V106_O06_Physical_Lab_Site.zip'
+          with zipfile.ZipFile(z,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as f:
+              for name,b in sorted(entries.items()):
+                  i=zipfile.ZipInfo(name,date_time=(2026,12,9,0,0,0))
+                  i.compress_type=zipfile.ZIP_DEFLATED
+                  i.external_attr=0o100644<<16
+                  f.writestr(i,b)
+          with zipfile.ZipFile(z) as f:
+              assert f.testzip() is None and set(f.namelist())==set(entries)
+              assert all(f.read(n)==b for n,b in entries.items())
+          manifest={'candidate':'V1.0.6-O06','sourceRun':48384164942,'candidatePins':pins,'siteZipSHA256':sha(z.read_bytes()),'fileHashes':{n:sha(b) for n,b in entries.items()},'fontLicense':'SIL OFL 1.1; original license included','physicalDevices':0,'physicalGate':'NOT_RUN','strictPhysicalBFCache':'NOT_RUN','deployment':'NOT_RUN','release':'HOLD'}
+          (root/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          (root/'PHYSICAL-QA.txt').write_text("""WORKNELY V1.0.6-O06 — synthetic lab only
+          This ZIP is a handoff, NOT a deployment or production release.
+          An owner must upload only the inner Site ZIP to an isolated static HTTPS lab supporting _headers.
+          Verify all 11 served assets against MANIFEST.json, CSP and no-store before any test.
+          Do not use any actual CV, credentials, personal details, accounts, or production origin.
+          Clear test-origin state or use a clean browser profile. Confirm candidate identity independently.
+          1. Load sample, build CV, analyze ATS; prepare PDF. Confirm download enabled.
+          2. Open the same-origin /away.html using the address bar in the same tab, then browser Back.
+          3. Record whether all fields, CV, ATS and PDF preview are cleared and download disabled.
+          4. Repeat with PDF preview instead of prepared PDF.
+          5. Check rotation, keyboard, touch, text enlargement, localized errors, and accessible focus.
+          6. With VoiceOver (iOS) or TalkBack (Android), record actual spoken labels, invalid focus, error and status announcements. Stop if device freezes.
+          7. Record OS/browser/device family, locale, date, and per-case PASS/FAIL/NOT_RUN. No personal data.
+          Browser Back alone does NOT prove BFCache. Strict restoration evidence requires trusted persisted pagehide/pageshow and same document identity, obtained through independent external instrumentation on the exact candidate. Do not equate any diagnostic derivative with exact-candidate evidence.
+          Android, physical Safari, screen readers and independent review remain OPEN until observations are reviewed.
+          No production deployment. Security Lock and Remediation Lock retained.
+          """)
+          # Separate evidence intake sheet is never part of the site ZIP or candidate.
+          evidence={'schema':'worknely.stage02.physical-device-intake.v1.0.0','candidate':'V1.0.6-O06','acceptanceRun':48404786338,'siteZipSHA256':manifest['siteZipSHA256'],'allowedOrigin':'https://worknely-stage02-safari-lab-7f42.pages.dev','httpsAdmissionRun':None,'deviceFamily':None,'osVersion':None,'browserVersion':None,'locale':None,'testDate':None,'syntheticOnly':True,'observerType':'OWNER_MANUAL','cases':[{'id':i,'status':'NOT_RUN','observation':None,'evidenceRef':None} for i in ['PHYS-01-SAMPLE-CV-ATS','PHYS-02-PDF-EXPORT','PHYS-03-PREPARED-PDF-BACK-CLEAR','PHYS-04-PDF-PREVIEW-BACK-CLEAR','PHYS-05-ROTATION-KEYBOARD-TOUCH','PHYS-06-TEXT-ENLARGEMENT-REFLOW','PHYS-07-LOCALIZATION','PHYS-08-SCREEN-READER','PHYS-09-STRICT-BFCACHE-PREPARED-PDF','PHYS-10-STRICT-BFCACHE-PREVIEW']],'strictBFCache':{'trustedPagehidePersisted':None,'trustedPageshowPersisted':None,'sameDocumentId':None,'independentInstrumentationRef':None},'release':'HOLD'}
+          (root/'PHYSICAL-EVIDENCE-INTAKE.json').write_text(json.dumps(evidence,indent=2)+'\n')
+          print('WORKNELY_PHYSICAL_HANDOFF_BEGIN');print(json.dumps(manifest,indent=2));print('WORKNELY_PHYSICAL_HANDOFF_END')
+          PY
+      - name: Upload handoff artifact only (no deployment)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Worknely-V106-O06-Physical-HTTPS-Route-Admission-Handoff
+          path: ${{ runner.temp }}/wn-physical-handoff/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Read-only HTTPS origin admission (no deployment)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,ssl,urllib.request,urllib.error,urllib.parse
+          from tools.serve_fixture import CSP
+          assert __debug__
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'wn-physical-handoff'
+          m=json.loads((root/'MANIFEST.json').read_text())
+          origin='https://worknely-stage02-safari-lab-7f42.pages.dev'
+          expected=m['candidatePins']
+          class DenyRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          tls=ssl.create_default_context()
+          assert tls.check_hostname and tls.verify_mode==ssl.CERT_REQUIRED
+          opener=urllib.request.build_opener(DenyRedirect(),urllib.request.HTTPSHandler(context=tls))
+          def csp_norm(v):
+              return sorted(' '.join(d.split()) for d in v.split(';') if d.strip())
+          request_headers={'Accept-Encoding':'identity','Cache-Control':'no-cache','User-Agent':'Worknely-Physical-Admission/1.0'}
+          checks=[]
+          entries=[(n,'/' if n=='index.html' else '/'+n,d) for n,d in expected.items()]
+          entries += [('away.html','/away',m['fileHashes']['away.html']),('OFL.txt','/OFL.txt',m['fileHashes']['OFL.txt'])]
+          for name,route,digest in entries:
+              rec={'asset':name,'route':route,'expectedSHA256':digest,'status':'FAIL'}
+              try:
+                  request=urllib.request.Request(origin+route,headers=request_headers)
+                  with opener.open(request,timeout=12) as response:
+                      data=response.read(2500001)
+                      assert response.geturl()==origin+route,'UNEXPECTED_REDIRECT'
+                      headers=response.headers
+                      actual=hashlib.sha256(data).hexdigest()
+                      gates={'http200':response.status==200,'boundedBytes':len(data)<=2500000,'hash':actual==digest,'noStore':'no-store' in [x.strip().lower() for x in headers.get('Cache-Control','').split(',')],'csp':csp_norm(headers.get('Content-Security-Policy',''))==csp_norm(CSP),'nosniff':headers.get('X-Content-Type-Options','').lower()=='nosniff','frameDeny':headers.get('X-Frame-Options','').upper()=='DENY','referrer':headers.get('Referrer-Policy','').lower()=='no-referrer','permissions':all(x in headers.get('Permissions-Policy','') for x in ('camera=()','microphone=()','geolocation=()','payment=()')),'corp':headers.get('Cross-Origin-Resource-Policy','').lower()=='same-origin','noindex':all(x in headers.get('X-Robots-Tag','').lower() for x in ('noindex','nofollow')),'noCookie':not headers.get_all('Set-Cookie'),'identityEncoding':headers.get('Content-Encoding','identity').lower()=='identity'}
+                      rec.update(actualSHA256=actual,bytes=len(data),httpStatus=response.status,gates=gates)
+                      rec['status']='PASS' if all(gates.values()) else 'FAIL'
+              except urllib.error.HTTPError as e:rec.update(httpStatus=e.code,reason='HTTP_STATUS_OR_REDIRECT')
+              except Exception as e:rec.update(reason=type(e).__name__+': '+str(e)[:250])
+              checks.append(rec)
+          # Use the same transparent admission client for all required routes.
+          # A legacy .html alias is valid only if it serves the exact neutral bytes with
+          # full security headers, or redirects to the independently verified canonical route.
+          def alias_probe(headers):
+              rec={'route':'/away.html','status':'FAIL'}
+              try:
+                  with opener.open(urllib.request.Request(origin+'/away.html',headers=headers),timeout=12) as r:
+                      data=r.read(2500001);h=r.headers
+                      gates={'http200':r.status==200,'exactURL':r.geturl()==origin+'/away.html','boundedBytes':len(data)<=2500000,'hash':hashlib.sha256(data).hexdigest()==m['fileHashes']['away.html'],'noStore':'no-store' in [x.strip().lower() for x in h.get('Cache-Control','').split(',')],'csp':csp_norm(h.get('Content-Security-Policy',''))==csp_norm(CSP),'nosniff':h.get('X-Content-Type-Options','').lower()=='nosniff','frameDeny':h.get('X-Frame-Options','').upper()=='DENY','referrer':h.get('Referrer-Policy','').lower()=='no-referrer','permissions':all(x in h.get('Permissions-Policy','') for x in ('camera=()','microphone=()','geolocation=()','payment=()')),'corp':h.get('Cross-Origin-Resource-Policy','').lower()=='same-origin','noindex':all(x in h.get('X-Robots-Tag','').lower() for x in ('noindex','nofollow')),'noCookie':not h.get_all('Set-Cookie'),'identityEncoding':h.get('Content-Encoding','identity').lower()=='identity'}
+                      rec.update(httpStatus=r.status,gates=gates)
+                      rec['status']='PASS' if all(gates.values()) else 'FAIL'
+              except urllib.error.HTTPError as e:
+                  loc=e.headers.get_all('Location') or []
+                  target=urllib.parse.urljoin(origin+'/away.html',loc[0]) if len(loc)==1 else ''
+                  canonical=next(x for x in checks if x['route']=='/away')
+                  gates={'allowedRedirect':e.code in (301,302,307,308),'singleExactSameOriginTarget':target==origin+'/away','canonicalFullSecurityAndPinVerified':canonical['status']=='PASS','noCookie':not e.headers.get_all('Set-Cookie')}
+                  rec.update(httpStatus=e.code,canonicalSameOrigin=target==origin+'/away',gates=gates,server=e.headers.get('Server','')[:100],cfMitigated=e.headers.get('cf-mitigated','')[:100],hasCfRay=bool(e.headers.get('cf-ray')))
+                  rec['status']='PASS_CANONICAL_REDIRECT' if all(gates.values()) else 'FAIL'
+              except Exception as e:rec['reason']=type(e).__name__+': '+str(e)[:250]
+              return rec
+          alias=alias_probe(request_headers)
+          # Historical differing client is retained as diagnostic evidence only. A 403
+          # for the required uniform-client alias still fails the full admission gate.
+          prior_client_alias=alias_probe({'Accept-Encoding':'identity'})
+          alias['historicalDefaultClientDiagnostic']=prior_client_alias
+          alias['requiredClient']='same request headers as all thirteen assets'
+          passed=sum(x['status']=='PASS' for x in checks)
+          gate='SUCCESS_HTTPS_ADMISSION' if passed==len(checks)==13 and alias['status'] in ('PASS','PASS_CANONICAL_REDIRECT') else 'BLOCKED_OR_FAIL_HTTPS_ADMISSION'
+          report={'schema':'worknely.stage02.physical-https-admission.v1.0.1','candidate':'V1.0.6-O06','origin':origin,'run':os.environ['GITHUB_RUN_ID'],'acceptanceRun':48404786338,'candidatePins':expected,'siteZipSHA256':m['siteZipSHA256'],'httpChecks':checks,'awayAlias':alias,'priorFailedJob':148674420100,'passed':passed,'total':len(checks),'gate':gate,'physicalDevices':0,'physicalEvidence':'NOT_RUN','independentReview':'OPEN','deployment':'NOT_RUN','release':'HOLD'}
+          print('WORKNELY_PHYSICAL_HTTPS_ADMISSION_BEGIN');print(json.dumps(report,indent=2));print('WORKNELY_PHYSICAL_HTTPS_ADMISSION_END')
+          raise SystemExit(0 if gate=='SUCCESS_HTTPS_ADMISSION' else 2)
+          PY
+      - name: Remove temporary handoff
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/worknely-evidence" "$RUNNER_TEMP/wn-physical-handoff" "$RUNNER_TEMP/wn-derived.json"
+          echo 'Physical evidence NOT RUN; production release HOLD.'
