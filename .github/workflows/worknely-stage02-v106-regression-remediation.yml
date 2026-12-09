@@ -248,17 +248,20 @@ jobs:
           new=r'''sample()
                  # Deliberately corrupt the embedded regular font in this isolated browser context only.
                  # Recompute only the negative fixture's renderer SRI so that the runtime font pin is exercised.
-                 import base64,re
+                 import base64
                  original=(pathlib.Path(args.app)/'native-renderer.js').read_bytes()
                  html=(pathlib.Path(args.app)/'index.html').read_bytes()
-                 m=re.search(rb'("NotoSans-Regular\\.ttf":")([A-Za-z0-9+/=]+)(")',original)
-                 assert m and len(m[2])>100,'EMBEDDED_FONT_NOT_FOUND'
-                 raw=bytearray(base64.b64decode(m[2],validate=True))
+                 marker=b'"NotoSans-Regular.ttf":"'
+                 assert original.count(marker)==1,'EMBEDDED_FONT_MARKER_NOT_UNIQUE'
+                 start=original.index(marker)+len(marker);end=original.index(b'"',start)
+                 encoded=original[start:end]
+                 assert len(encoded)>100,'EMBEDDED_FONT_NOT_FOUND'
+                 raw=bytearray(base64.b64decode(encoded,validate=True))
                  assert hashlib.sha256(raw).hexdigest()==pins['NotoSans-Regular.ttf']
                  raw[32]^=1
                  corrupt=base64.b64encode(raw)
-                 assert len(corrupt)==len(m[2]) and corrupt!=m[2]
-                 bad=original[:m.start(2)]+corrupt+original[m.end(2):]
+                 assert len(corrupt)==len(encoded) and corrupt!=encoded
+                 bad=original[:start]+corrupt+original[end:]
                  old_sri=base64.b64encode(hashlib.sha256(original).digest())
                  new_sri=base64.b64encode(hashlib.sha256(bad).digest())
                  assert html.count(old_sri)==1
@@ -295,16 +298,19 @@ jobs:
           p.write_text(s)
           print('HISTORICAL_HARNESS_ADAPTATION',json.dumps({'before':before,'after':hashlib.sha256(p.read_bytes()).hexdigest(),'changedCases':['PUI02','PUI05'],'originalAssertionsPreserved':['no automatic download','explicit single download','independent PDF inspection','corrupt font rejects export'],'negativeFixtureOnly':True}))
           p=pathlib.Path('tools/extended_browser.py');s=p.read_text();before=hashlib.sha256(p.read_bytes()).hexdigest()
-          s=replace(s,"await c.put('/legacy/item',new Response('legacy-only'));","await c.put(new Request(new URL('/legacy/item',location.origin).href),new Response('legacy-only',{headers:{'Content-Type':'text/plain'}}));")
+          # A real same-origin HTTP response has URL provenance, unlike a constructed Response.
+          # The neutral seed server is not the application; its existing no-store headers remain.
+          s=replace(s,"  else:self.send_error(404);return\n  self.send_response(200);","  elif self.path=='/legacy/item':b=b'legacy-only';typ='text/plain'\n  else:self.send_error(404);return\n  self.send_response(200);")
+          s=replace(s,"await c.put('/legacy/item',new Response('legacy-only'));","let q=new Request(new URL('/legacy/item',location.origin).href,{credentials:'omit',cache:'no-store'});let r=await fetch(q);if(!r.ok||r.url!==q.url||(await r.clone().text())!=='legacy-only')throw Error('NEUTRAL_CACHE_RESPONSE_INVALID');await c.put(q,r);")
           s=replace(s,"async()=>{let n=await caches.keys();return n.length===1&&n[0]==='legacy-fixture'&&(await (await (await caches.open(n[0])).match('/legacy/item')).text())==='legacy-only'}","async()=>{let n=await caches.keys();if(n.length!==1||n[0]!=='legacy-fixture')return false;let c=await caches.open(n[0]),r=await c.match(new URL('/legacy/item',location.origin).href);return !!r&&(await r.text())==='legacy-only'}")
           s=replace(s,"ctx=profile(bt,td);p=ctx.pages[0] if ctx.pages else ctx.new_page();p.goto(origin+'/seed');p.evaluate(SEED[kind]);assert p.evaluate(CHECK[kind])",
-          "ctx=profile(bt,td);p=ctx.pages[0] if ctx.pages else ctx.new_page();p.goto(origin+'/seed');p.evaluate(SEED[kind]);assert p.evaluate(CHECK[kind]),'PREEXISTING_SEED_NOT_ADMITTED'\n   if kind=='cache':\n    p.wait_for_timeout(1000)\n    assert p.evaluate(CHECK[kind]),'SEED_LOST_BEFORE_PROFILE_RESTART'")
+          "ctx=profile(bt,td);p=ctx.pages[0] if ctx.pages else ctx.new_page();p.goto(origin+'/seed');p.evaluate(SEED[kind]);\n   if kind=='cache':\n    for _ in range(20):\n     if p.evaluate(CHECK[kind]):break\n     p.wait_for_timeout(100)\n   assert p.evaluate(CHECK[kind]),'PREEXISTING_SEED_NOT_ADMITTED'\n   if kind=='cache':\n    p.wait_for_timeout(1000)\n    assert p.evaluate(CHECK[kind]),'SEED_LOST_BEFORE_PROFILE_RESTART'")
           s=replace(s,"   stop(server);server=None;live=start(make_server(app,port))",
           "   if kind=='cache':\n    ctx=profile(bt,td);p=ctx.pages[0] if ctx.pages else ctx.new_page();p.goto(origin+'/seed')\n    assert p.evaluate(CHECK[kind]),'CACHE_LOST_ON_NEUTRAL_PROFILE_RESTART_BEFORE_CANDIDATE'\n   stop(server);server=None;live=start(make_server(app,port))")
           s=replace(s,"   assert p.evaluate(CHECK[kind]),'PREEXISTING_DATA_NOT_PRESERVED';no_leak(f)",
           "   assert p.evaluate(CHECK[kind]),'PREEXISTING_DATA_NOT_PRESERVED_AFTER_CANDIDATE_ADMISSION';no_leak(f)")
           compile(s,str(p),'exec');p.write_text(s)
-          print('CACHE_PROVENANCE_ADAPTATION',json.dumps({'before':before,'after':hashlib.sha256(p.read_bytes()).hexdigest(),'persistentRestartRequired':True,'sameOriginAbsoluteCacheKey':True,'neutralPreCandidateCheck':True,'doesNotWaiveMissingData':True}))
+          print('CACHE_PROVENANCE_ADAPTATION',json.dumps({'before':before,'after':hashlib.sha256(p.read_bytes()).hexdigest(),'persistentRestartRequired':True,'sameOriginAbsoluteCacheKey':True,'realNeutralResponse':True,'neutralPreCandidateCheck':True,'doesNotWaiveMissingData':True}))
           PY
       - name: Install version-pinned browser test dependencies
         shell: bash
