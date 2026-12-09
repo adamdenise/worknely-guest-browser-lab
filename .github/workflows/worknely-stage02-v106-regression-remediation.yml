@@ -245,7 +245,7 @@ jobs:
           s=replace(s,"sample();prep();assert set(n for n in requests if n.endswith('.ttf'))=={origin+'/'+n for n in pins if n.endswith('.ttf')};assert not downloads",
           "sample();prep();assert not any(n.endswith('.ttf') for n in requests),'FONT_NETWORK_REQUEST_UNEXPECTED';assert not downloads;rec['fontDelivery']='embedded-pinned-v106'")
           old="sample();ctx.route(origin+'/NotoSans-Regular.ttf',lambda r:r.fulfill(status=200,content_type='font/ttf',body=b'bad font'));click('pdf-prepare');expect(L('pdf-prepare')).to_be_enabled(timeout=20000);expect(L('pdf-download')).to_be_disabled()"
-          new="""sample()
+          new='''sample()
                  # Deliberately corrupt the embedded regular font in this isolated browser context only.
                  # Recompute only the negative fixture's renderer SRI so that the runtime font pin is exercised.
                  import base64,re
@@ -284,7 +284,7 @@ jobs:
                  expect(L('pdf-download')).to_be_disabled()
                  assert not downloads
                  assert not any(n.endswith('.ttf') for n in requests)
-                 rec['negativeFixture']={'scope':'separate route-mutated renderer and matching SRI; exact application files untouched','sameLengthCorruption':True,'runtimeReason':reason,'downloadDenied':True,'hits':hits}"""
+                 rec['negativeFixture']={'scope':'separate route-mutated renderer and matching SRI; exact application files untouched','sameLengthCorruption':True,'runtimeReason':reason,'downloadDenied':True,'hits':hits}'''
           # Preserve the original seven-space case-body indentation; nested blocks retain relative offsets.
           lines=new.splitlines()
           new=lines[0]+'\n'+'\n'.join(line[10:] for line in lines[1:])
