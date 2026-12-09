@@ -104,7 +104,7 @@ jobs:
           PY
           cp overlay/extended_browser.py tools/extended_browser.py
           for p in core app profile-guard pdf-ui; do node --check "app/$p.js"; done
-      - name: Derive bounded CSS reflow candidate V1.0.5-O12 in temporary fixture
+      - name: Derive bounded CSS reflow candidate V1.0.5.2-O12 in temporary fixture
         shell: bash
         run: |
           set -euo pipefail
@@ -123,14 +123,14 @@ jobs:
           html=(root/'index.html').read_bytes()
           assert digest(css)=='595e16d69b01ccf27a9ca379cd41642b90fde58f2f4f8702cb652adb12073a4e'
           assert digest(html)=='daf95946d75870a5c16a9eff47262399d23498a0aa04d752b7acec2882f54494'
-          addition=b'\n.actions>button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}\n'
+          addition=b'\n/* O12: narrow-screen text reflow; no clipping or font reduction. */\nbody{overflow-wrap:anywhere}\n.actions>button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}\nselect{max-width:min(220px,100%);min-width:0}\n@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}.actions>button{display:block;flex:0 1 100%;width:100%}}\n'
           newcss=css+addition
           old_sri=base64.b64encode(hashlib.sha256(css).digest())
           new_sri=base64.b64encode(hashlib.sha256(newcss).digest())
           assert html.count(old_sri)==1
           newhtml=html.replace(old_sri,new_sri)
-          assert digest(newcss)=='d25cdeb1a6adc756c030094171a130717dbad86e2868bf1e0e49cf9a640b4ec7'
-          assert digest(newhtml)=='8c4c09ccc45f09ccc5aa51c328589185e14dbd942834b4994540afdc69630f71'
+          assert digest(newcss)=='c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c'
+          assert digest(newhtml)=='0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433'
           assert newhtml.replace(new_sri,old_sri)==html and newcss[:-len(addition)]==css
           (root/'style.css').write_bytes(newcss);(root/'index.html').write_bytes(newhtml)
           after=dict(old,**{'style.css':digest(newcss),'index.html':digest(newhtml)})
@@ -145,7 +145,7 @@ jobs:
           verify(after)
           a.write_text(json.dumps(after,indent=2)+'\n')
           j['derived']=after
-          j['o12Reflow']='V1.0.5-O12'
+          j['o12Reflow']='V1.0.5.2-O12'
           b.write_text(json.dumps(j,indent=2)+'\n')
           assert json.loads(a.read_text())==json.loads(b.read_text())['derived']==after
           print('O12_SERVER_AND_HARNESS_MANIFEST_SYNC_PASS')
@@ -180,7 +180,7 @@ jobs:
               return pins
           verify_derived()
           engine=os.environ['ENGINE']
-          report={'schema':'worknely.o12.accessibility.v1.1','run':os.environ['GITHUB_RUN_ID'],'engine':engine,'candidatePins':pins,'physicalDevices':0,'screenReaderExecuted':False,'release':'HOLD','cases':[]}
+          report={'schema':'worknely.o12.accessibility.v1.2','run':os.environ['GITHUB_RUN_ID'],'engine':engine,'candidatePins':pins,'physicalDevices':0,'screenReaderExecuted':False,'release':'HOLD','cases':[]}
           server=ext.start(ext.make_server(app))
           origin=ext.base(server)
           locales=('en','ro','it','de','fr','es')
@@ -234,18 +234,24 @@ jobs:
               key_activate(p,'sample');key_activate(p,'build')
               assert p.locator('#preview').get_attribute('lang')==('fr' if lang!='fr' else 'de')
               return {'associatedLabels':len(ids),'buttonNames':8,'landmarks':True,'documentLanguageIndependent':True}
-          def enlarged(p):
+          def enlarged(p,mode='pdf-preview'):
               normal=p.evaluate("""()=>{let w=document.documentElement.clientWidth;return {viewport:w,scrollWidth:document.documentElement.scrollWidth,bad:[...document.querySelectorAll('input,textarea,select,button')].filter(e=>{let r=e.getBoundingClientRect();return r.width>0&&(r.height<44||r.left<-1||r.right>w+1)}).map(e=>e.id)}}""")
               assert normal['scrollWidth']<=normal['viewport']+1 and not normal['bad'],json.dumps(normal)
               p.evaluate("()=>document.documentElement.style.fontSize='32px'")
               assert p.evaluate("()=>getComputedStyle(document.documentElement).fontSize")== '32px'
               key_activate(p,'sample');key_activate(p,'build');key_activate(p,'analyze')
-              key_activate(p,'pdf-preview-btn')
+              if mode=='prepared-pdf':
+                  key_activate(p,'pdf-prepare')
+                  expect(p.locator('#pdf-download')).to_be_enabled(timeout=25000)
+              else:
+                  key_activate(p,'pdf-preview-btn')
+                  expect(p.locator('#pdf-preview')).not_to_be_empty()
               stats=p.evaluate("""()=>{let w=document.documentElement.clientWidth;let bad=[...document.querySelectorAll('input,textarea,select,button,pre,.panel')].filter(e=>{let r=e.getBoundingClientRect();return r.width>0&&(r.left<-1||r.right>w+1)}).map(e=>e.id||e.className);return {viewport:w,scrollWidth:document.documentElement.scrollWidth,overflow:bad}}""")
-              assert stats['scrollWidth']<=stats['viewport']+1 and not stats['overflow'],json.dumps(stats)
+              diagnostics=p.evaluate("""()=>{let w=document.documentElement.clientWidth;let nodes=[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none');let boxes=nodes.filter(e=>{let r=e.getBoundingClientRect();return r.width>0&&(r.left<-1||r.right>w+1||((e.clientWidth>0)&&e.scrollWidth>e.clientWidth+1&&e.tagName!=='TEXTAREA'&&e.tagName!=='INPUT'&&e.tagName!=='SELECT'))}).map(e=>({id:e.id,tag:e.tagName,cls:typeof e.className==='string'?e.className:'',width:e.clientWidth,scroll:e.scrollWidth,right:Math.round(e.getBoundingClientRect().right)}));let texts=[];let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walker.nextNode()){let t=walker.currentNode,e=t.parentElement;if(!t.textContent.trim()||!e||e.closest('script,style,select,textarea'))continue;let r=document.createRange();r.selectNodeContents(t);if([...r.getClientRects()].some(b=>b.width>0&&(b.left<-1||b.right>w+1)))texts.push({id:e.id,tag:e.tagName,cls:typeof e.className==='string'?e.className:''})}return {boxes:boxes.slice(0,25),texts:texts.slice(0,25)}}""")
+              assert stats['scrollWidth']<=stats['viewport']+1 and not stats['overflow'] and not diagnostics['texts'],json.dumps({'layout':stats,'diagnostics':diagnostics})
               buttons=p.evaluate("""()=>[...document.querySelectorAll('.actions>button')].map(e=>({id:e.id,within:e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1,height:e.getBoundingClientRect().height,wrap:getComputedStyle(e).overflowWrap}))""")
               assert all(b['within'] and b['height']>=44 and b['wrap']=='anywhere' for b in buttons),json.dumps(buttons)
-              return {'normalScale':normal,'buttonsAt200Percent':buttons,'rootFontPx':32,'viewport':stats['viewport'],'scrollWidth':stats['scrollWidth'],'overflow':stats['overflow'],'scope':'CSS text enlargement stress, not physical zoom'}
+              return {'normalScale':normal,'buttonsAt200Percent':buttons,'mode':mode,'textBounds':diagnostics['texts'],'rootFontPx':32,'viewport':stats['viewport'],'scrollWidth':stats['scrollWidth'],'overflow':stats['overflow'],'scope':'CSS text enlargement stress, not physical zoom'}
           def contrast(p):
               def lin(x):
                   x=x/255
@@ -262,7 +268,7 @@ jobs:
                   report['browserVersion']=browser.version
                   try:
                       for lang in locales:
-                          for name,fn in [('ERROR_FOCUS',errors),('SEMANTICS',lambda p:semantics(p,lang)),('TEXT_200',enlarged)]:
+                          for name,fn in [('ERROR_FOCUS',errors),('SEMANTICS',lambda p:semantics(p,lang)),('TEXT_200',enlarged),('PREPARED_PDF_TEXT_200',lambda p:enlarged(p,'prepared-pdf'))]:
                               ctx=browser.new_context(viewport={'width':320,'height':568},has_touch=True)
                               rec={'id':f'O12-{lang}-{name}','locale':lang,'status':'FAIL'}
                               try:
@@ -289,7 +295,7 @@ jobs:
           print('WORKNELY_O12_ACCESSIBILITY_BEGIN')
           print(json.dumps(report,indent=2))
           print('WORKNELY_O12_ACCESSIBILITY_END')
-          sys.exit(0 if len(report['cases'])==19 and all(r['status']=='PASS' for r in report['cases']) else 2)
+          sys.exit(0 if len(report['cases'])==25 and all(r['status']=='PASS' for r in report['cases']) else 2)
           PY
       - name: Remove temporary candidate and output
         if: always()
