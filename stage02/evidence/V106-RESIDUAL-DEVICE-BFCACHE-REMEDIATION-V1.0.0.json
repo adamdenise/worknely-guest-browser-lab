@@ -1,0 +1,117 @@
+{
+  "schema": "worknely.stage02.residual-physical-device-bfcache-remediation.v1.0.0",
+  "date": "2026-12-09",
+  "candidate": "V1.0.6-O06",
+  "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+  "source": {
+    "priorCommit": "d4bff4605782ae82b829767354387d4c03d65abe",
+    "priorPath": "stage02/evidence/V106-PHYSICAL-EVIDENCE-CONSOLIDATION-V1.0.0.json",
+    "priorBlob": "135c4a7c05a4ffe22a84c41f70a567326f71aff1",
+    "acceptance": {
+      "commit": "54a02c741716b3d741b5c3f820055dd415ed41b1",
+      "blob": "646bd2452b4f2a1c5b8e3a5b791dfa5344db169a",
+      "run": 48404786338,
+      "directPassed": 138
+    },
+    "httpsAdmission": {
+      "run": 48408250645,
+      "job": 148676382843,
+      "gate": "SUCCESS_HTTPS_ADMISSION",
+      "requiredChecks": 14,
+      "legacyDiagnostic403Retained": true,
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      }
+    },
+    "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55"
+  },
+  "priorCounts": {
+    "total": 10,
+    "positiveFunctional": 6,
+    "visualPass": 1,
+    "ownerReportedPass": 5,
+    "partial": 1,
+    "blocked": 1,
+    "notRun": 2,
+    "strictUnconditionalPhysicalAcceptance": 0
+  },
+  "assessment": {
+    "candidateSourceInspection": "Verified local exact site ZIP SHA-256, inspected index.html, app.js, pdf-ui.js, coordinator.js. Candidate clears CV/ATS on pagehide/pageshow and PDF on pagehide, persisted pageshow and visibilitychange hidden; the share sheet can therefore perturb prepared state. Arm before loading sample or preparing PDF, not after. Do not remove visibility security handler.",
+    "screenshotHashRecheck": "All four prior SHA-256 values recomputed and match.",
+    "browserIdentity": "UNCONFIRMED; no reclassification. Explicitly open Safari rather than in-app or other browser; record model family and iOS version without serial or account identifiers. Prior positive owner evidence retained.",
+    "residualDevice": "No new physical tests observed. VoiceOver remains blocked after prior freeze; do not activate on owner's phone. Android and independent review remain open."
+  },
+  "observer": {
+    "commit": "5be9e759c35d3b9aa11f2257f60591c5651a5dbc",
+    "path": "stage02/tools/physical-bfcache-observer-v1.0.0.js",
+    "gitBlob": "f25daae93088878dae1177167db299c2551eafe5",
+    "sha256": "1d7057c9b0bb7079e64e28b91da4cec37c48bd4abe2f55aa7a44dcc113e0924d",
+    "localChecks": [
+      "node --check PASS",
+      "mock VM PASS: arm/read, untrusted click exclusion, prepared state, trusted/persisted event field capture, origin rejection; mock only, not a browser run"
+    ],
+    "runtime": "Experimental Apple Shortcuts Run JavaScript on Web Page action, Safari share sheet. Reuse shortcut to read existing in-memory state; do not use on any other origin; no network, persistent storage, UI mutation, raw CV content, security setting changes in candidate, or deployed asset change. Requires permission to run script on exact synthetic lab only. Observer adds event listeners, mutation observer and transient window symbol; may affect BFCache eligibility or run in isolated world. Not yet calibrated.",
+    "docs": [
+      "https://support.apple.com/en-gb/guide/shortcuts/apdb71a01d93/9.0/ios/26",
+      "https://support.apple.com/en-gb/guide/shortcuts/apd218e2187d/9.0/ios/26",
+      "https://developer.apple.com/documentation/safari-developer-tools/inspecting-ios",
+      "https://webkit.org/blog/516/webkit-page-cache-ii-the-unload-event/"
+    ],
+    "status": "PREPARED_NOT_RUN_ON_DEVICE"
+  },
+  "protocol": {
+    "preconditions": [
+      "Confirm Safari app and iOS version; use only synthetic lab root on unchanged deployment.",
+      "Create user-owned shortcut with Run JavaScript on Web Page plus Show Result, visible in Share Sheet; use exact reviewed script. If unavailable, permission denied, or device unstable, stop. Do not weaken CSP or disable security features.",
+      "Use clean session. For each trial start with fresh document and arm before preparing any data. Save ARMED JSON with documentId and timeOrigin."
+    ],
+    "calibration": [
+      "On clean lab root arm, invoke shortcut again without navigating; require READ with matching ID, sameDocumentObject and sameTimeOrigin true, no overflow. A new ARMED means state not accessible and method BLOCKED.",
+      "Then in same tab navigate via address bar to canonical /away and browser Back (no reload). Read again; require trusted pagehide then pageshow, both persisted true, matching identity/timeOrigin. If missing, false, new ID or overflow: no strict BFCache pass. Repeat one fresh trial if safe; otherwise use external Mac-based Web Inspector or a qualified physical-device tester; calibrate there too."
+    ],
+    "prepared": [
+      "Fresh document, arm observer while clean, Load sample, Build CV, Analyze, Prepare PDF; visually confirm download enabled. Do not invoke share sheet at this point. In same tab navigate to /away and Back. Read observer only on return. Require preparedObserved=true, trusted pdf-prepare action, no conflicting preview/download/cancel/clear actions after prepare, matching ID and timeOrigin, trusted persisted hide/show in order, final fieldsEmpty/cvEmpty/atsEmpty/pdfPreviewEmpty/downloadDisabled true, overflow=false."
+    ],
+    "preview": [
+      "Repeat with fresh document and new ID, arm, sample/build/analyze, Preview PDF content without Prepare PDF. Require previewObserved=true, trusted preview action, no prepare/download/cancel/clear after preview, same strict event and state conditions."
+    ],
+    "limits": [
+      "If visibilitychange clears before pagehide, disclose and distinguish pre-navigation visibility invalidation from pagehide behavior; record observed state history. Do not infer persistence from navigation.type or from screenshots alone.",
+      "Owner-run diagnostic evidence is not independent external attestation; even successful calibrated observation is pending independent review under original gate. No production telemetry. No actual physical device observations from assistant. No proof of event authenticity from pasted JSON alone.",
+      "When leaving lab, close/reload test tab to discard observer; remove shortcut or revoke permissions if no longer needed."
+    ]
+  },
+  "residual": {
+    "PHYS01": "OPEN: live CV preview + browser identity",
+    "PHYS02": "PASS_VISUAL_RETAINED",
+    "PHYS03": "PASS_OWNER_REPORTED_RETAINED; strict separate",
+    "PHYS04": "PASS_OWNER_REPORTED_RETAINED; strict separate",
+    "PHYS05": "PASS_OWNER_REPORTED_RETAINED",
+    "PHYS06": "PASS_OWNER_REPORTED_RETAINED; actual zoom unknown",
+    "PHYS07": "PASS_OWNER_REPORTED_RETAINED",
+    "PHYS08": "BLOCKED_PRIOR_FREEZE",
+    "PHYS09": "NOT_RUN",
+    "PHYS10": "NOT_RUN"
+  },
+  "decision": {
+    "observerPreparation": "SUCCESS",
+    "deviceCalibration": "NOT_RUN",
+    "strictPhysicalBFCache": "NOT_RUN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain",
+    "stage03": "HOLD"
+  }
+}
