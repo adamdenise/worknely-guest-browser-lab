@@ -1,0 +1,96 @@
+{
+  "schema": "worknely.stage02.physical-bfcache-observer-precision-lifecycle-remediation.v1.0.1",
+  "date": "2026-12-10",
+  "candidate": "V1.0.6-O06",
+  "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+  "scope": "Observer and evidence only. No application, deployment, hosting, CSP, cache policy or security change.",
+  "sources": {
+    "previousReportCommit": "aa21cd9783589882b3b8cc35b65073f40a946201",
+    "previousReportBlob": "2df5a5aa443717d9b628d6a16e17c52584ab3919",
+    "safariOwnerConfirmationCommit": "08494d3dae3a0d1d3132090bab00d6fcb2f148ce",
+    "webKitIncident": "https://bugs.webkit.org/show_bug.cgi?id=258572",
+    "lifecycleReference": "https://web.dev/articles/bfcache"
+  },
+  "physicalV100Evidence": [
+    {
+      "file": "IMG_4927.png / IMG_4928.webp",
+      "observation": "Conversion error Text to Safari Web Page; second screenshot shows Firefox return indicator. This attempt was not a successful Safari observation; previous general browser claim remains owner reported, not independent."
+    },
+    {
+      "file": "IMG_4929.webp",
+      "observation": "Safari native UI; ARMED, documentId 256b5d90-e83d-49b2-8e1f-33aa75d89c90, timeOrigin 1796853707634; five initial predicates true."
+    },
+    {
+      "file": "IMG_4930.webp",
+      "observation": "READ on same ID, sameDocumentObject true, sameTimeOrigin true, two trusted visibilitychange events, overflow false; not BFCache."
+    },
+    {
+      "source": "Owner statement: Tot armed a apărut și acum",
+      "observation": "After requested navigation trial, owner reported ARMED again. No full post-navigation initial ARMED JSON captured."
+    },
+    {
+      "file": "IMG_4931.webp",
+      "observation": "READ for different ID 217f00ee-b528-4d8e-8961-047a11ac295f, baseline timeOrigin 1796853827476, sameDocumentObject true, sameTimeOrigin false, visible event timeOrigin 1796853827475. Two visible trusted visibilitychange records, no pagehide/pageshow pair visible, overflow false. Screenshot truncates bottom."
+    }
+  ],
+  "diagnosis": {
+    "observed": "Same-document clock reading differs by 1 ms; exact clock equality is inappropriate as decisive identity evidence. Original observer state not available after the reported history traversal.",
+    "unknown": "Cannot distinguish page reload, BFCache ineligibility, eviction, or loss of Shortcuts execution world; prior Firefox context does not invalidate this later actual Safari run. Do not infer WebKit bug root cause or candidate failure from observer loss. No strict BFCache result."
+  },
+  "implementation": {
+    "observer": {
+      "path": "stage02/tools/physical-bfcache-observer-v1.0.1.js",
+      "commit": "76057d0979d3ec85185052f1ce7feb9baf49148d",
+      "gitBlob": "bb3c4a7332614fc49d00767f1d06676e87307b64",
+      "sha256": "89ef7db5f5ef23ef0083b6a1808c6e4fdaeb16ba8b140e8f55df100b7d636908"
+    },
+    "regression": {
+      "path": "stage02/tools/test-observer-v1.0.1.cjs",
+      "commit": "af98bd66fd497d5813063a3bbb95d98122ea5684",
+      "gitBlob": "bd9add09b572e98865077443f11c62c72ef0134a",
+      "sha256": "024435686f05fc5de45019e7107f0c7dc4a1872a74b9d76661aad7151818bab2",
+      "runtime": "Node v22.16.0",
+      "syntax": "PASS",
+      "passed": 22,
+      "total": 22,
+      "method": "Local Node VM with mock DOM/events; not an actual browser or independent physical run.",
+      "stdoutSHA256": "43670da9b065304d7cb8615442f7dd0fdd8c2f0d03b43544eee7e5195de0c61e"
+    },
+    "changes": [
+      "timeOrigin raw baseline/current/delta retained as advisory only; no tolerance substitutes for identity",
+      "unique new version key; reject coexisting V1.0.0; fresh page before baseline",
+      "ARMED_NEW is baseline only, including navigationType back_forward",
+      "READ preserves document reference; lifecycle pair must be exactly ordered trusted persisted pagehide then pageshow, no overflow",
+      "separate visibility events and ordered sequence numbers, do not claim visibilitychange is BFCache",
+      "read-only booleans for fields, outputs and download; no network, storage or raw CV data",
+      "RESTORE_OBSERVED means lifecycle evidence only, not PDF security acceptance"
+    ]
+  },
+  "nextProtocol": {
+    "setup": "Replace code only in existing shortcut, rename V1.0.1; Safari Web Pages input only, JavaScript Result shown, synthetic lab only. Close or refresh old lab document before first baseline, not during traversal.",
+    "calibration": [
+      "ARMED_NEW: capture baseline ID and initial all-true predicates.",
+      "Second invocation same tab, no navigation: READ, same ID and sameDocument true, SAME_DOCUMENT_NO_TRANSITION, no overflow. Clock drift advisory.",
+      "Same-tab canonical /away and Back without reload; then invoke same shortcut. Capture full output including lifecycle and verdict. Compare with saved baseline ID. Require matching ID, sameDocument true, exactly one trusted persisted pagehide then pageshow, no overflow, RESTORE_OBSERVED. All state predicates must also be true in the clean calibration.",
+      "If ARMED_NEW appears again, preserve evidence and stop this method; do not loop or alter host/cache security. If READ but no qualifying pair, INCONCLUSIVE. Seek independent physical device / external inspector with calibrated eligibility; no assumed availability."
+    ],
+    "physicalPreparedAndPreview": "Only after successful clean calibration; fresh independent trial per state; arm before data entry; trusted sample/build/analyze and correct mode action; visual proof of prepared/preview state; no conflicting actions or share sheet before navigation. Require baseline identity, trusted persisted pair, relevant observed flag, final all predicates true, no overflow. Evaluate visibility versus pagehide order separately. Owner evidence not independent.",
+    "safety": "Do not enable VoiceOver on owner device after prior freeze. Revoke general script permission after tests; use no real CV data."
+  },
+  "decision": {
+    "implementation": "SUCCESS",
+    "simulatedRegression": "22_OF_22_PASS",
+    "physicalV101Calibration": "NOT_RUN",
+    "physicalStrictBFCache": "INCONCLUSIVE_PREVIOUS; V101_NOT_RUN",
+    "physicalFunctionalPositiveRetained": 6,
+    "physicalTotal": 10,
+    "physicalAndroid": "OPEN",
+    "voiceOver": "BLOCKED",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
