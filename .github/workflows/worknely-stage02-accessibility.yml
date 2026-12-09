@@ -104,6 +104,41 @@ jobs:
           PY
           cp overlay/extended_browser.py tools/extended_browser.py
           for p in core app profile-guard pdf-ui; do node --check "app/$p.js"; done
+      - name: Derive bounded CSS reflow candidate V1.0.5-O12 in temporary fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib
+          assert __debug__
+          root=pathlib.Path('app')
+          old=json.loads(pathlib.Path('overlay/candidate-pins.json').read_text())['after']
+          digest=lambda b:hashlib.sha256(b).hexdigest()
+          def verify(pins):
+              assert len(pins)==11 and {p.name for p in root.iterdir()}==set(pins)
+              assert all(p.is_file() and not p.is_symlink() and digest(p.read_bytes())==pins[p.name] for p in root.iterdir())
+          verify(old)
+          css=(root/'style.css').read_bytes()
+          html=(root/'index.html').read_bytes()
+          assert digest(css)=='595e16d69b01ccf27a9ca379cd41642b90fde58f2f4f8702cb652adb12073a4e'
+          assert digest(html)=='daf95946d75870a5c16a9eff47262399d23498a0aa04d752b7acec2882f54494'
+          addition=b'\n.actions>button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}\n'
+          newcss=css+addition
+          old_sri=base64.b64encode(hashlib.sha256(css).digest())
+          new_sri=base64.b64encode(hashlib.sha256(newcss).digest())
+          assert html.count(old_sri)==1
+          newhtml=html.replace(old_sri,new_sri)
+          assert digest(newcss)=='d25cdeb1a6adc756c030094171a130717dbad86e2868bf1e0e49cf9a640b4ec7'
+          assert digest(newhtml)=='8c4c09ccc45f09ccc5aa51c328589185e14dbd942834b4994540afdc69630f71'
+          assert newhtml.replace(new_sri,old_sri)==html and newcss[:-len(addition)]==css
+          (root/'style.css').write_bytes(newcss);(root/'index.html').write_bytes(newhtml)
+          after=dict(old,**{'style.css':digest(newcss),'index.html':digest(newhtml)})
+          assert {n for n in old if old[n]!=after[n]}=={'style.css','index.html'}
+          verify(after)
+          pathlib.Path('o12-derived-pins.json').write_text(json.dumps(after,sort_keys=True))
+          print('O12_DERIVED_CANDIDATE_11_PINS_PASS_9_UNCHANGED')
+          PY
       - name: Install version-pinned browser test dependencies
         shell: bash
         run: |
@@ -125,10 +160,14 @@ jobs:
           assert __debug__
           ext.check_policy()
           app=pathlib.Path('app').resolve()
-          pins=ext.verify_app(app)
-          assert len(pins)==11
+          pins=json.loads(pathlib.Path('o12-derived-pins.json').read_text())
+          def verify_derived():
+              assert len(pins)==11 and {x.name for x in app.iterdir()}==set(pins)
+              assert all(x.is_file() and not x.is_symlink() and hashlib.sha256(x.read_bytes()).hexdigest()==pins[x.name] for x in app.iterdir())
+              return pins
+          verify_derived()
           engine=os.environ['ENGINE']
-          report={'schema':'worknely.o12.accessibility.v1','run':os.environ['GITHUB_RUN_ID'],'engine':engine,'candidatePins':pins,'physicalDevices':0,'screenReaderExecuted':False,'release':'HOLD','cases':[]}
+          report={'schema':'worknely.o12.accessibility.v1.1','run':os.environ['GITHUB_RUN_ID'],'engine':engine,'candidatePins':pins,'physicalDevices':0,'screenReaderExecuted':False,'release':'HOLD','cases':[]}
           server=ext.start(ext.make_server(app))
           origin=ext.base(server)
           locales=('en','ro','it','de','fr','es')
@@ -183,13 +222,17 @@ jobs:
               assert p.locator('#preview').get_attribute('lang')==('fr' if lang!='fr' else 'de')
               return {'associatedLabels':len(ids),'buttonNames':8,'landmarks':True,'documentLanguageIndependent':True}
           def enlarged(p):
+              normal=p.evaluate("""()=>{let w=document.documentElement.clientWidth;return {viewport:w,scrollWidth:document.documentElement.scrollWidth,bad:[...document.querySelectorAll('input,textarea,select,button')].filter(e=>{let r=e.getBoundingClientRect();return r.width>0&&(r.height<44||r.left<-1||r.right>w+1)}).map(e=>e.id)}}""")
+              assert normal['scrollWidth']<=normal['viewport']+1 and not normal['bad'],json.dumps(normal)
               p.evaluate("()=>document.documentElement.style.fontSize='32px'")
               assert p.evaluate("()=>getComputedStyle(document.documentElement).fontSize")== '32px'
               key_activate(p,'sample');key_activate(p,'build');key_activate(p,'analyze')
               key_activate(p,'pdf-preview-btn')
               stats=p.evaluate("""()=>{let w=document.documentElement.clientWidth;let bad=[...document.querySelectorAll('input,textarea,select,button,pre,.panel')].filter(e=>{let r=e.getBoundingClientRect();return r.width>0&&(r.left<-1||r.right>w+1)}).map(e=>e.id||e.className);return {viewport:w,scrollWidth:document.documentElement.scrollWidth,overflow:bad}}""")
               assert stats['scrollWidth']<=stats['viewport']+1 and not stats['overflow'],json.dumps(stats)
-              return {'rootFontPx':32,'viewport':stats['viewport'],'scrollWidth':stats['scrollWidth'],'overflow':stats['overflow'],'scope':'CSS text enlargement stress, not physical zoom'}
+              buttons=p.evaluate("""()=>[...document.querySelectorAll('.actions>button')].map(e=>({id:e.id,within:e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1,height:e.getBoundingClientRect().height,wrap:getComputedStyle(e).overflowWrap}))""")
+              assert all(b['within'] and b['height']>=44 and b['wrap']=='anywhere' for b in buttons),json.dumps(buttons)
+              return {'normalScale':normal,'buttonsAt200Percent':buttons,'rootFontPx':32,'viewport':stats['viewport'],'scrollWidth':stats['scrollWidth'],'overflow':stats['overflow'],'scope':'CSS text enlargement stress, not physical zoom'}
           def contrast(p):
               def lin(x):
                   x=x/255
@@ -228,7 +271,7 @@ jobs:
                       finally:ctx.close()
                       report['cases'].append(rec)
                   finally:browser.close()
-              assert ext.verify_app(app)==pins
+              assert verify_derived()==pins
           finally:ext.stop(server)
           print('WORKNELY_O12_ACCESSIBILITY_BEGIN')
           print(json.dumps(report,indent=2))
