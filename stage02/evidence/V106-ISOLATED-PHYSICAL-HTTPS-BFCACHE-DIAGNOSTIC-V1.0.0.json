@@ -1,0 +1,207 @@
+{
+  "schema": "worknely.stage02.isolated-physical-https-bfcache-diagnostic.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Separate static synthetic diagnostic only, never candidate or production acceptance.",
+  "source": {
+    "priorNativeReportCommit": "ecb49d7d473ba832adb6e73795d8e1d68079a310",
+    "priorNativeReportBlob": "c9c545969bfca62466450b1de5eaa006d33648d5",
+    "priorNativeRun": 48421649272,
+    "priorRestores": 16,
+    "candidateArchiveSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55"
+  },
+  "implementation": {
+    "generator": {
+      "path": "stage02/diagnostics/physical-https-bfcache-v1.0.0/build.py",
+      "blob": "7d72d81f71b50ba2800c8c94902613b13732166a",
+      "sha256": "cd75bead5b24eed1834b697e1afb9827862f50f2b2a3d0cbfd3a137accc9d6db"
+    },
+    "mockTests": {
+      "path": "stage02/diagnostics/physical-https-bfcache-v1.0.0/test_probe.cjs",
+      "blob": "3ed9868d08f373f8dd2f891ebbfc93ec6846a445",
+      "sha256": "13e415f0c6361689e6f55bb30344a7213bcdbe2b6f7af1910e1ead20c59d54ce"
+    },
+    "manifest": {
+      "path": "stage02/diagnostics/physical-https-bfcache-v1.0.0/manifest.json",
+      "blob": "6713c93b75933153c620a5931ce5dfe99838a8ef",
+      "content": {
+        "version": "1.0.0",
+        "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+        "scope": "synthetic diagnostic only; not candidate",
+        "assets": {
+          "404.html": {
+            "sha256": "4bc5f12b8864a9b28e74b6219852c7ee09e92159e80f82ab9e717ef6bd4ef27a",
+            "bytes": 325
+          },
+          "_headers": {
+            "sha256": "0270b20640f52a4a05db16d10436fe4c8d0dd2cad94d64387191b1fed3226f3d",
+            "bytes": 683
+          },
+          "away.html": {
+            "sha256": "7c39d1eee77e1e1a3e52864153af89fe7b11877217ccf12d2205348a792d4bcc",
+            "bytes": 393
+          },
+          "d01.html": {
+            "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+            "bytes": 951
+          },
+          "d02.html": {
+            "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+            "bytes": 951
+          },
+          "d03.html": {
+            "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+            "bytes": 951
+          },
+          "d04.html": {
+            "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+            "bytes": 951
+          },
+          "index.html": {
+            "sha256": "620e855a48ec03a7149d1b4b0f7ae7107da63879b69bd5e7b58c94de571db5cc",
+            "bytes": 743
+          },
+          "probe.js": {
+            "sha256": "e2cab62458eeccc714ac32c22bfe1751de20bb9332e8c8c0f195db57d7e5d542",
+            "bytes": 2539
+          },
+          "style.css": {
+            "sha256": "837da9e9c12abbf5f13303023ee00e1860f8e7eecff53f5572a99697cd09c414",
+            "bytes": 519
+          }
+        },
+        "routes": {
+          "/": "index.html",
+          "/away": "away.html",
+          "/probe.js": "probe.js",
+          "/style.css": "style.css",
+          "/d01": "d01.html",
+          "/d02": "d02.html",
+          "/d03": "d03.html",
+          "/d04": "d04.html"
+        },
+        "cachePolicies": {
+          "/": "no-store",
+          "/away": "no-store",
+          "/probe.js": "no-store",
+          "/style.css": "no-store",
+          "/d01": "no-store",
+          "/d02": "no-store",
+          "/d03": "private, max-age=60",
+          "/d04": "private, max-age=60"
+        },
+        "zipSHA256": "dfede54f7e285e40bbe82b042d763f538828a2085bf70f007490ec71cce364a5"
+      }
+    },
+    "admission": {
+      "path": "stage02/diagnostics/physical-https-bfcache-v1.0.0/admit.py",
+      "blob": "4584c1993c3f4b3d810f06d74a249a42f83d697a",
+      "status": "PREPARED_NOT_EXECUTED",
+      "routes": 8
+    },
+    "package": {
+      "name": "Worknely_Physical_HTTPS_BFCache_Diagnostic_V1.0.0.zip",
+      "bytes": 6260,
+      "sha256": "dfede54f7e285e40bbe82b042d763f538828a2085bf70f007490ec71cce364a5",
+      "gitBlobOfLocalZIP": "0628a8c899559ee3c69c3ef8410336bcd6ee1ebc",
+      "delivery": "Local downloadable archive; generator and manifest persisted in GitHub; ZIP itself not committed."
+    }
+  },
+  "verification": {
+    "static": {
+      "passed": 19,
+      "total": 19,
+      "checks": [
+        "ZIP file inventory",
+        "all 10 asset hashes and sizes",
+        "ZIP hash",
+        "four case pages byte identical",
+        "no external URLs or forms",
+        "SRI links match exact bytes",
+        "CSP no connections",
+        "no app or deployment files",
+        "global no-store fallback",
+        "d01 cache rule",
+        "d02 cache rule",
+        "d03 cache rule",
+        "d04 cache rule",
+        "JS syntax",
+        "no network/persistent storage APIs",
+        "exact diagnostic origin guard",
+        "canonical routes in manifest",
+        "reproducible ZIP",
+        "candidate archive unchanged"
+      ]
+    },
+    "vm": {
+      "passed": 18,
+      "total": 18,
+      "runtime": "Node 22.16.0",
+      "stdoutSHA256": "cd0b966c4d2cc61c50efdd877540ca8ac9c1a06a4e77e3591d14b6fd4b693f5a",
+      "checks": [
+        "correct origin baseline",
+        "deny candidate host",
+        "deny HTTP",
+        "deny unknown path",
+        "deny query and fragment",
+        "reject untrusted marker click",
+        "trusted marker arms navigation",
+        "strict trusted restore",
+        "reject nonpersisted show",
+        "reject nonpersisted hide",
+        "reject untrusted lifecycle",
+        "reject wrong order",
+        "reject missing marker",
+        "new document on history is baseline only",
+        "extended observation",
+        "minimal has no extended listeners",
+        "overflow fails closed",
+        "repeated navigation requires fresh trial"
+      ]
+    },
+    "total": 37,
+    "liveHTTPSChecks": 0,
+    "physicalTrials": 0,
+    "previousFilesChanged": 0
+  },
+  "deployment": {
+    "projectName": "worknely-bfcache-diag-20261210",
+    "expectedOrigin": "https://worknely-bfcache-diag-20261210.pages.dev",
+    "status": "NOT_DEPLOYED",
+    "instruction": "Use separate Cloudflare Pages Direct Upload project. Do not overwrite candidate or any existing project. If hostname is unavailable or changed, stop and re-pin exact origin; do not broaden guard. No real data, credentials, analytics or paid services added. Confirm actual origin before read-only admission.",
+    "references": [
+      "https://developers.cloudflare.com/pages/get-started/direct-upload/",
+      "https://developers.cloudflare.com/pages/configuration/headers/",
+      "https://developers.cloudflare.com/pages/configuration/serving-pages/"
+    ]
+  },
+  "protocol": {
+    "precondition": "Require live canonical HTTPS admission 8/8 on pinned bytes and exact policies, then physical Safari (normal browsing, no Shortcuts, no Web Inspector). Record device model family/iOS version without personal identifiers.",
+    "positive": "Start D03 cacheable minimal. New document before marker; tap marker and capture complete BASELINE_MARKED JSON; tap neutral page, use native Back without refresh; capture complete JSON before any new action. Compare baseline and return IDs and event order. Require same ID, marker true, trusted initial nonpersisted show, trusted persisted hide/show in order, overflow false, RESTORE_OBSERVED. If new ID + NEW_BASELINE + back_forward + marker false, record new document; if incomplete, INCONCLUSIVE. Repeat at most once if needed for positive control; do not force PASS.",
+    "matrix": "After D03 positive control, compare D01 then D02/D04; two fresh independent trials per cell when feasible; no claim that minimal is uninstrumented. Negative reload on fresh D03 baseline must create new ID and reset marker; no cached document verdict.",
+    "evidence": "Owner-operated screenshots are owner evidence, not independent review. Capture before/after, route, time, full events. No telemetry or persistent marker storage; do not infer actual cache header from UI policy label alone; admission report required. Separate from exact-candidate PHYS-09/10."
+  },
+  "limitations": [
+    "Local checks static and simulated only; no live deployment or actual physical lifecycle run.",
+    "Dedicated hostname chosen without confirmation of availability; deployment must be owner-approved on separate project, actual URL verified before test.",
+    "Admission verifier prepared, not executed or counted in 37 tests.",
+    "Different fixture and HTTPS transport; cannot establish exact candidate behavior or Shortcuts causal mechanism. In-page observer intentionally retains synthetic marker; not a confidentiality implementation.",
+    "No independent tester provisioned."
+  ],
+  "decision": {
+    "implementation": "SUCCESS",
+    "localVerification": "37_OF_37_PASS",
+    "deployment": "NOT_DEPLOYED",
+    "httpsAdmission": "NOT_RUN",
+    "physicalDiagnostic": "NOT_RUN",
+    "physicalStrictBFCache": "NOT_RUN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
