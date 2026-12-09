@@ -1,0 +1,138 @@
+{
+  "schema": "worknely.stage02.physical-bfcache-observer-recalibration.v1.0.0",
+  "date": "2026-12-10",
+  "candidate": "V1.0.6-O06",
+  "observerVersion": "1.0.1",
+  "source": {
+    "commit": "e2ebc03170aa9b5f35de8ebfc423fb7621576f14",
+    "reportBlob": "45ee69576c53189e7850bef3bd8b0c015c89f74c",
+    "observerBlob": "bb3c4a7332614fc49d00767f1d06676e87307b64"
+  },
+  "evidence": [
+    {
+      "file": "IMG_4932.png",
+      "observation": "DENIED_WRONG_LAB_PAGE; exact mismatching URL component not observed. Subsequent owner execution on canonical root succeeded."
+    },
+    {
+      "file": "IMG_4933.webp",
+      "status": "ARMED_NEW",
+      "documentId": "035d62b6-9da9-4af3-b00d-14ba341268bc",
+      "timing": {
+        "initial": 1796854568135,
+        "current": 1796854568135,
+        "deltaMs": 0
+      },
+      "navigationType": "navigate",
+      "initial": {
+        "fieldsEmpty": true,
+        "cvEmpty": true,
+        "atsEmpty": true,
+        "pdfPreviewEmpty": true,
+        "downloadDisabled": true
+      },
+      "verdict": "BASELINE_ONLY_NO_RESTORE_PROOF"
+    },
+    {
+      "file": "IMG_4934.webp",
+      "status": "READ",
+      "documentId": "035d62b6-9da9-4af3-b00d-14ba341268bc",
+      "sameDocument": true,
+      "timing": {
+        "initial": 1796854568135,
+        "current": 1796854568135,
+        "deltaMs": 0
+      },
+      "navigationType": "navigate",
+      "lifecycle": [],
+      "visibility": [
+        {
+          "seq": 1,
+          "trusted": true,
+          "visible": "hidden",
+          "state": {
+            "fieldsEmpty": true,
+            "cvEmpty": true,
+            "atsEmpty": true,
+            "pdfPreviewEmpty": true,
+            "downloadDisabled": true
+          }
+        },
+        {
+          "seq": 2,
+          "trusted": true,
+          "visible": "visible",
+          "state": {
+            "fieldsEmpty": true,
+            "cvEmpty": true,
+            "atsEmpty": true,
+            "pdfPreviewEmpty": true,
+            "downloadDisabled": true
+          }
+        }
+      ],
+      "actions": [],
+      "preparedObserved": false,
+      "previewObserved": false,
+      "overflow": false,
+      "final": {
+        "fieldsEmpty": true,
+        "cvEmpty": true,
+        "atsEmpty": true,
+        "pdfPreviewEmpty": true,
+        "downloadDisabled": true
+      },
+      "verdict": "SAME_DOCUMENT_NO_TRANSITION"
+    },
+    {
+      "file": "IMG_4935.webp",
+      "sha256": "8d0e82855e6b4c43e26618a2026d6ff87ab013e99c8f2af5edc49fb9ecc530f8",
+      "status": "ARMED_NEW",
+      "documentId": "dd1044e6-66fe-42d2-bd51-25d0a5b0f075",
+      "timing": {
+        "initial": 1796854667815,
+        "current": 1796854667815,
+        "deltaMs": 0
+      },
+      "navigationType": "back_forward",
+      "initial": {
+        "fieldsEmpty": true,
+        "cvEmpty": true,
+        "atsEmpty": true,
+        "pdfPreviewEmpty": true,
+        "downloadDisabled": true
+      },
+      "verdict": "BASELINE_ONLY_NO_RESTORE_PROOF"
+    }
+  ],
+  "assessment": {
+    "baseline": "PASS_VISUAL",
+    "sameDocumentCalibration": "PASS_VISUAL",
+    "historyTraversal": "OBSERVED_BACK_FORWARD_NAVIGATION_TYPE",
+    "observerContinuity": "FAIL_REQUIRED_CONTINUITY",
+    "strictBFCache": "INCONCLUSIVE",
+    "reason": "New observer ID and new timing baseline after history traversal; no qualifying trusted persisted pagehide/pageshow pair linked to original document. back_forward does not establish a cache hit. Could reflect document reconstruction, cache ineligibility/eviction, or observer execution context loss. Exact cause unproven.",
+    "securityState": "Five clean-state predicates true at baseline and return; no populated CV/PDF test conducted in this calibration. Prior owner-reported functional tests preserved.",
+    "evidenceLevel": "Owner-operated Safari, screenshots visually reviewed; final image bytes hashed, prior screenshot observations transcribed, no screenshot uploads to repo; not independent device instrumentation."
+  },
+  "next": {
+    "shortcuts": "STOP further repetition per V1.0.1 protocol. Disable general script permission after closing test tab.",
+    "alternative": "Independent real-device Safari inspection with calibrated external instrumentation on exact candidate; availability not established. Separate clean fixture calibration may investigate method limitations but cannot replace exact candidate evidence. No weakening CSP/cache policies or release criteria.",
+    "preparedAndPreview": "PHYS-09/10 not executed; blocked on reliable calibration. No claim of product defect."
+  },
+  "decision": {
+    "evidenceConsolidation": "SUCCESS",
+    "physicalV101Calibration": "PARTIAL_CONTINUITY_FAIL",
+    "shortcutsMethod": "BLOCKED_INCONCLUSIVE",
+    "strictPhysicalBFCache": "NOT_DEMONSTRATED",
+    "physicalFunctionalPositiveRetained": 6,
+    "physicalTotal": 10,
+    "voiceOver": "BLOCKED",
+    "physicalAndroid": "OPEN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
