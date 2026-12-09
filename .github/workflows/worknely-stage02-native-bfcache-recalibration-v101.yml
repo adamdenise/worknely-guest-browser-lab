@@ -1,0 +1,60 @@
+name: Worknely Stage 02 Native BFCache Recalibration V1.0.1
+'on':
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/worknely-stage02-native-bfcache-recalibration-v101.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: worknely-stage02-native-bfcache-recalibration-v101
+  cancel-in-progress: false
+jobs:
+  recalibrate:
+    if: ${{ github.repository == 'adamdenise/worknely-guest-browser-lab' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, native-webkitgtk]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout isolated lab
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Admit pinned diagnostic sources
+        working-directory: stage02/diagnostics/bfcache-eligibility-v1.0.0
+        run: |
+          set -euo pipefail
+          test "$(git hash-object diagnostic.py)" = 'd9e85b9980f41c17502895f59db50c0669d5767b'
+          test "$(git hash-object test_local.py)" = 'abbef58519ee7666cbd666479597a43455aa8bcc'
+          test "$(git hash-object recalibrate_v101.py)" = '6ed294c5fad06597b0f387bd5cdbc865964167b8'
+          python3 -m py_compile diagnostic.py test_local.py recalibrate_v101.py
+          python3 test_local.py
+      - name: Install headful Chromium runtime
+        if: matrix.engine == 'chromium'
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/wn-native-cal"
+          "$RUNNER_TEMP/wn-native-cal/bin/python" -m pip install --disable-pip-version-check 'playwright==1.57.0'
+          "$RUNNER_TEMP/wn-native-cal/bin/python" -m playwright install --with-deps chromium
+          command -v xvfb-run
+      - name: Install native WebKitGTK runtime
+        if: matrix.engine == 'native-webkitgtk'
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 xvfb xauth
+          dpkg-query -W libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1 python3-gi
+      - name: Execute calibrated synthetic matrix
+        working-directory: stage02/diagnostics/bfcache-eligibility-v1.0.0
+        run: |
+          set -euo pipefail
+          py=/usr/bin/python3
+          if [[ "$ENGINE" == chromium ]]; then py="$RUNNER_TEMP/wn-native-cal/bin/python"; fi
+          timeout 720 xvfb-run -a "$py" -B recalibrate_v101.py --engine "$ENGINE"
