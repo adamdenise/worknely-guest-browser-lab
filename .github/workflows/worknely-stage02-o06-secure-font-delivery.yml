@@ -161,7 +161,7 @@ jobs:
           old=json.loads(pathlib.Path('o12-derived-pins.json').read_text())
           assert len(old)==11 and {p.name for p in app.iterdir()}==set(old)
           assert all(p.is_file() and not p.is_symlink() and sha(p.read_bytes())==old[p.name] for p in app.iterdir())
-          assert old['native-renderer.js']=='1a4268f927eeeeb4f1c113550b31ae0966e54a419a4fc900'
+          assert old['native-renderer.js']=='1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900'
           assert old['index.html']=='0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433'
           expected={'NotoSans-Regular.ttf':(569208,'b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5'),'NotoSans-Bold.ttf':(575740,'c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a')}
           encoded={}
