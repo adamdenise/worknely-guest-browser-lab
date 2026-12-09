@@ -83,7 +83,7 @@ def run(server, engine, executable, repeats):
         if engine=='chromium': opts['ignore_default_args']=['--disable-back-forward-cache']
         browser = getattr(pw, engine).launch(**opts)
         def read(p):
-            p.wait_for_function("JSON.parse(document.getElementById('evidence')?.textContent || '{}').events?.length > 0")
+            p.wait_for_function("JSON.parse(document.getElementById('evidence')?.textContent || '{}').events?.at(-1)?.kind === 'pageshow'")
             return json.loads(p.locator('#evidence').inner_text())
         rows=[]
         try:
@@ -97,7 +97,7 @@ def run(server, engine, executable, repeats):
                             read(p);p.locator('#mark').click();before=read(p)
                             assert before['marker'] and len(before['events'])==1 and before['events'][0]['trusted'] and before['events'][0]['persisted'] is False
                             p.locator('#away').click();p.wait_for_url(base+'/away')
-                            p.go_back(wait_until='commit');after=read(p)
+                            p.go_back(wait_until='commit');p.wait_for_url(f'{base}/case/{policy}/{mode}');after=read(p)
                             rows.append({'policy':policy,'mode':mode,'trial':trial,'before':before,'after':after,'verdict':classify(before,after)})
                         finally: ctx.close()
             ctx=browser.new_context()
