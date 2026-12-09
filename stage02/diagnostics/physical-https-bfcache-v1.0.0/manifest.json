@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+  "scope": "synthetic diagnostic only; not candidate",
+  "assets": {
+    "404.html": {
+      "sha256": "4bc5f12b8864a9b28e74b6219852c7ee09e92159e80f82ab9e717ef6bd4ef27a",
+      "bytes": 325
+    },
+    "_headers": {
+      "sha256": "0270b20640f52a4a05db16d10436fe4c8d0dd2cad94d64387191b1fed3226f3d",
+      "bytes": 683
+    },
+    "away.html": {
+      "sha256": "7c39d1eee77e1e1a3e52864153af89fe7b11877217ccf12d2205348a792d4bcc",
+      "bytes": 393
+    },
+    "d01.html": {
+      "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+      "bytes": 951
+    },
+    "d02.html": {
+      "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+      "bytes": 951
+    },
+    "d03.html": {
+      "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+      "bytes": 951
+    },
+    "d04.html": {
+      "sha256": "f78f236f2b2b60201a2596427d7022c4e76a8d28443508e5f13ad0760fe837c0",
+      "bytes": 951
+    },
+    "index.html": {
+      "sha256": "620e855a48ec03a7149d1b4b0f7ae7107da63879b69bd5e7b58c94de571db5cc",
+      "bytes": 743
+    },
+    "probe.js": {
+      "sha256": "e2cab62458eeccc714ac32c22bfe1751de20bb9332e8c8c0f195db57d7e5d542",
+      "bytes": 2539
+    },
+    "style.css": {
+      "sha256": "837da9e9c12abbf5f13303023ee00e1860f8e7eecff53f5572a99697cd09c414",
+      "bytes": 519
+    }
+  },
+  "routes": {
+    "/": "index.html",
+    "/away": "away.html",
+    "/probe.js": "probe.js",
+    "/style.css": "style.css",
+    "/d01": "d01.html",
+    "/d02": "d02.html",
+    "/d03": "d03.html",
+    "/d04": "d04.html"
+  },
+  "cachePolicies": {
+    "/": "no-store",
+    "/away": "no-store",
+    "/probe.js": "no-store",
+    "/style.css": "no-store",
+    "/d01": "no-store",
+    "/d02": "no-store",
+    "/d03": "private, max-age=60",
+    "/d04": "private, max-age=60"
+  },
+  "zipSHA256": "dfede54f7e285e40bbe82b042d763f538828a2085bf70f007490ec71cce364a5"
+}
