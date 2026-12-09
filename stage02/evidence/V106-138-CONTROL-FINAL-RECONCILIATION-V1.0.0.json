@@ -1,0 +1,4756 @@
+{
+  "schema": "worknely.stage02.138-control-final-reconciliation.v1.0.0",
+  "date": "2026-12-09",
+  "scope": "AI-assisted technical evidence reconciliation; not external independent attestation, not physical device validation, not release authorization",
+  "candidate": "V1.0.6-O06",
+  "candidatePins": {
+    "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+    "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+    "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+    "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+    "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+    "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+    "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+    "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+    "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+    "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+  },
+  "source": {
+    "repository": "adamdenise/worknely-guest-browser-lab",
+    "base": "9e987b00716ced65ac84dbcadde8e07ddca169e9",
+    "originalRegression": {
+      "head": "b0da3d112b98e57b548d99ae8f5de1f5a32ccd93",
+      "run": 48388668813,
+      "jobs": {
+        "chromium": 148606064632,
+        "webkit": 148606064085
+      },
+      "originalJobConclusions": {
+        "chromium": "success",
+        "webkit": "failure"
+      }
+    },
+    "neutralFailure": {
+      "head": "ca1485ce317db9b0282b29128fb6e5bf7257b868",
+      "run": 48389306438,
+      "job": 148608371759
+    },
+    "nativeAlternative": {
+      "head": "9e987b00716ced65ac84dbcadde8e07ddca169e9",
+      "run": 48402746743,
+      "job": 148656623310,
+      "conclusion": "success"
+    },
+    "crossEngine": {
+      "head": "8fc9fa1fb0a302b8274410c3e101e9967e68b8a1",
+      "run": 48384164942,
+      "evidenceCommit": "01692f1bcf1423abb8917ff2b7b114ffd2479948",
+      "evidenceBlob": "41041951fabefb41132fc30effdcca33c8e50ef3",
+      "verified": {
+        "allFiveReportsSame11Pins": true,
+        "totals": {
+          "calibrations": 4,
+          "lifecycle": 7,
+          "exports": 12,
+          "accessibility": 50,
+          "emulatedTiming": 6
+        },
+        "totalPassed": 79,
+        "httpPinChecks": 33,
+        "strictChromium": "PASS",
+        "strictNativeWebKitGTK": "PASS",
+        "automatedO12": "PASS",
+        "physicalDevices": 0
+      }
+    },
+    "physicalHandoff": {
+      "run": 48386038345,
+      "job": 148596672826,
+      "artifactId": 16326547773,
+      "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55",
+      "physicalGate": "NOT_RUN",
+      "deployment": "NOT_RUN"
+    }
+  },
+  "verification": {
+    "same11PinsAcrossSevenReopenedReportsAndPriorConsolidation": true,
+    "uniqueControls": 138,
+    "originalPlaywright": {
+      "passed": 137,
+      "failed": 1,
+      "chromium": "69/69",
+      "webkit": "68/69"
+    },
+    "reconciledObjectives": {
+      "directPass": 137,
+      "nativeAlternative": 1,
+      "totalWithPositiveEvidence": 138,
+      "unqualifiedOriginalMatrixSuccess": false
+    },
+    "native": {
+      "scenarios": 6,
+      "processPhases": 24,
+      "persistenceSamples": 72,
+      "httpPinChecks": 66,
+      "denialChecks": 6,
+      "engine": "WebKitGTK 2.52.6",
+      "candidateFailures": 0
+    },
+    "physicalDevices": 0
+  },
+  "equivalenceAssessment": {
+    "originalObjective": "Pre-existing persistent CacheStorage entry must survive browser-profile relaunch and application admission refusal; verify denied UI, empty CV/ATS/PDF state and foreign entry contents unchanged.",
+    "nativeEvidence": "Exact same candidate bytes; real persistent WebKitGTK data manager; separate process per seed, neutral restart, candidate refusal and final neutral restart; same-origin cache name and sentinel body verified at every phase; full UI denial and network allowlist; six repeated scenarios.",
+    "difference": "Different WebKit port/build and browser harness (Playwright WebKit 26.0 versus distro WebKitGTK 2.52.6). Original neutral HTTP resource used no-store; native neutral synthetic /legacy/item uses max-age=60, while constructed Response variant also passes. Candidate HTTP no-store/CSP retained. This demonstrates equivalent security objective in the native environment, not literal equivalence of browser builds or a rerun of the original Playwright case.",
+    "limits": "All six Playwright diagnostic probes failed before candidate access. Internal root cause of Playwright behavior remains unconfirmed. No original FAIL is overwritten. Strict requirement for same Playwright configuration, if imposed, remains OPEN; native alternative is scoped AI-assisted acceptance pending independent review."
+  },
+  "decision": {
+    "reconciliation": "SUCCESS",
+    "automatedObjectiveCoverage": "SUCCESS_SCOPED_138_OF_138_WITH_NATIVE_ALTERNATIVE",
+    "originalPlaywrightMatrix": "PARTIAL_137_OF_138",
+    "O03": "AUTOMATED_OBJECTIVE_SUCCESS_SCOPED_NATIVE_ALTERNATIVE; original Playwright cache reproduction OPEN",
+    "O05": "AUTOMATED_SUCCESS_EXACT_CANDIDATE",
+    "O06": "AUTOMATED_STRICT_SUCCESS; physical original coverage OPEN",
+    "O12": "AUTOMATED_SUCCESS; physical VoiceOver/TalkBack OPEN",
+    "O16": "AUTOMATED_SUCCESS_EXACT_CANDIDATE",
+    "physical": "OPEN_NOT_RUN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain",
+    "stage03": "HOLD"
+  },
+  "matrix": [
+    {
+      "controlKey": "chromium:O01",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O01",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O02",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O02",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O03",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O03",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O04",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O04",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O05",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O06",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O06",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O09",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O09",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O10",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O10",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O11",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O11",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O12",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O13",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O13",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O14",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O14",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O15",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O15",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O16",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O16",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O17",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O17",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O18",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "O18",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-en-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-en-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-ro-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-ro-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-it-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-it-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-de-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-de-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-fr-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-fr-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-320x568",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-375x667",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-390x844",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-430x932",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:MOB-es-844x390",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "MOB-es-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI01",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI01",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI02",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI02",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI03",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI03",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI04",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI04",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI05",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI05",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI06",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI06",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI07",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI07",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:PUI08",
+      "engine": "chromium",
+      "suite": "historical",
+      "id": "PUI08",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O03-SW",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O03-SW",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O03-CACHE",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O03-CACHE",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-LOCAL",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-LOCAL",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-SESSION",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-SESSION",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-COOKIE",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-COOKIE",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-IDB",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-IDB",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O05-CLEAN-REOPEN",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O05-CLEAN-REOPEN",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O06-NAVIGATION",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O06-NAVIGATION",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-en",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-en",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-ro",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-ro",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-it",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-it",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-de",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-de",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-fr",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-fr",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O12-es",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O12-es",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "chromium:O16-CONTEXT",
+      "engine": "chromium",
+      "suite": "extended",
+      "id": "O16-CONTEXT",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064632,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O01",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O01",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O02",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O02",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O03",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O03",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O04",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O04",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O05",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O06",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O06",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O09",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O09",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O10",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O10",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O11",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O11",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O12",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O13",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O13",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O14",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O14",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O15",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O15",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O16",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O16",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O17",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O17",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O18",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "O18",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-en-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-en-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-ro-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-ro-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-it-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-it-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-de-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-de-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-fr-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-fr-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-320x568",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-320x568",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-375x667",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-375x667",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-390x844",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-390x844",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-430x932",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-430x932",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:MOB-es-844x390",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "MOB-es-844x390",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI01",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI01",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI02",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI02",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI03",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI03",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI04",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI04",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI05",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI05",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI06",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI06",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI07",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI07",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:PUI08",
+      "engine": "webkit",
+      "suite": "historical",
+      "id": "PUI08",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O03-SW",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O03-SW",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O03-CACHE",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O03-CACHE",
+      "originalPlaywrightStatus": "FAIL",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_NATIVE_ALTERNATIVE_SCOPED",
+      "originalReason": "PREEXISTING_SEED_NOT_ADMITTED",
+      "alternativeRun": 48402746743,
+      "alternativeJob": 148656623310,
+      "alternativeEngine": "WebKitGTK 2.52.6",
+      "alternativeEvidence": "6/6 persistent-cache scenarios, 24/24 independent process phases, 72/72 cache samples, 66/66 HTTP asset-pin checks"
+    },
+    {
+      "controlKey": "webkit:O05-LOCAL",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-LOCAL",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-SESSION",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-SESSION",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-COOKIE",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-COOKIE",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-IDB",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-IDB",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O05-CLEAN-REOPEN",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O05-CLEAN-REOPEN",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O06-NAVIGATION",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O06-NAVIGATION",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-en",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-en",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-ro",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-ro",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-it",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-it",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-de",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-de",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-fr",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-fr",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O12-es",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O12-es",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    },
+    {
+      "controlKey": "webkit:O16-CONTEXT",
+      "engine": "webkit",
+      "suite": "extended",
+      "id": "O16-CONTEXT",
+      "originalPlaywrightStatus": "PASS",
+      "originalRun": 48388668813,
+      "originalJob": 148606064085,
+      "reconciledObjectiveStatus": "PASS_DIRECT"
+    }
+  ],
+  "originalReports": {
+    "chromiumHistorical": {
+      "schema": "worknely.browser-evidence.v1",
+      "runnerApproval": "github-hosted-standard:48388668813:1:chromium",
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "playwright": "1.57.0",
+      "origin": "http://127.0.0.1:41709",
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "engine": "chromium",
+      "cases": [
+        {
+          "id": "O01",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O02",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O03",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O04",
+          "status": "PASS",
+          "requestCount": 18
+        },
+        {
+          "id": "O05",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O06",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O09",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O10",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O11",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O12",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O13",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O14",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O15",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O16",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O17",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O18",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI01",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI02",
+          "status": "PASS",
+          "fontDelivery": "embedded-pinned-v106",
+          "pdf": {
+            "bytes": 71805,
+            "pages": 1,
+            "format": "a4"
+          },
+          "requestCount": 9
+        },
+        {
+          "id": "PUI03",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI04",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI05",
+          "status": "PASS",
+          "negativeFixture": {
+            "scope": "separate route-mutated renderer and matching SRI; exact application files untouched",
+            "sameLengthCorruption": true,
+            "runtimeReason": "FONT_PIN",
+            "downloadDenied": true,
+            "hits": [
+              "index",
+              "renderer"
+            ]
+          },
+          "requestCount": 18
+        },
+        {
+          "id": "PUI06",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI07",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI08",
+          "status": "PASS",
+          "requestCount": 9
+        }
+      ],
+      "physicalDevices": 0,
+      "release": "HOLD",
+      "version": "143.0.7499.4"
+    },
+    "chromiumExtended": {
+      "schema": "worknely.stage02.extended.v1",
+      "engine": "chromium",
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "runnerApproval": "github-hosted-standard:48388668813:1:chromium",
+      "cases": [
+        {
+          "id": "O03-SW",
+          "status": "PASS",
+          "details": {
+            "preexisting": "worker",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O03-CACHE",
+          "status": "PASS",
+          "details": {
+            "preexisting": "cache",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-LOCAL",
+          "status": "PASS",
+          "details": {
+            "preexisting": "local",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-SESSION",
+          "status": "PASS",
+          "details": {
+            "preexisting": "session",
+            "profileRelaunched": false,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-COOKIE",
+          "status": "PASS",
+          "details": {
+            "preexisting": "cookie",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-IDB",
+          "status": "PASS",
+          "details": {
+            "preexisting": "idb",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-CLEAN-REOPEN",
+          "status": "PASS",
+          "details": {
+            "profileRelaunched": true,
+            "storesEmpty": true,
+            "canaryObservedInNetworkOrLogs": false,
+            "fieldsCleared": true
+          }
+        },
+        {
+          "id": "O06-NAVIGATION",
+          "status": "PASS",
+          "details": {
+            "back": {
+              "persisted": [
+                false
+              ],
+              "type": "back_forward"
+            },
+            "forwardBack": {
+              "persisted": [
+                false
+              ],
+              "type": "back_forward"
+            },
+            "actualBFCacheObserved": false,
+            "reloadCleared": true,
+            "preparedPDFCleared": true
+          }
+        },
+        {
+          "id": "O12-en",
+          "status": "PASS",
+          "details": {
+            "language": "en",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-ro",
+          "status": "PASS",
+          "details": {
+            "language": "ro",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-it",
+          "status": "PASS",
+          "details": {
+            "language": "it",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-de",
+          "status": "PASS",
+          "details": {
+            "language": "de",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-fr",
+          "status": "PASS",
+          "details": {
+            "language": "fr",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-es",
+          "status": "PASS",
+          "details": {
+            "language": "es",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O16-CONTEXT",
+          "status": "PASS",
+          "details": {
+            "cases": 4,
+            "version": "1.0.4-local"
+          }
+        }
+      ],
+      "physicalDevices": 0,
+      "externalReviewer": false,
+      "release": "HOLD",
+      "version": "143.0.7499.4"
+    },
+    "webkitHistorical": {
+      "schema": "worknely.browser-evidence.v1",
+      "runnerApproval": "github-hosted-standard:48388668813:1:webkit",
+      "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "playwright": "1.57.0",
+      "origin": "http://127.0.0.1:44845",
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "engine": "webkit",
+      "cases": [
+        {
+          "id": "O01",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O02",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O03",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O04",
+          "status": "PASS",
+          "requestCount": 18
+        },
+        {
+          "id": "O05",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O06",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O09",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O10",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O11",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O12",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O13",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O14",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O15",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O16",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O17",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "O18",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-en-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-ro-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-it-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-de-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-fr-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-320x568",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-375x667",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-390x844",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-430x932",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "MOB-es-844x390",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI01",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI02",
+          "status": "PASS",
+          "fontDelivery": "embedded-pinned-v106",
+          "pdf": {
+            "bytes": 71805,
+            "pages": 1,
+            "format": "a4"
+          },
+          "requestCount": 9
+        },
+        {
+          "id": "PUI03",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI04",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI05",
+          "status": "PASS",
+          "negativeFixture": {
+            "scope": "separate route-mutated renderer and matching SRI; exact application files untouched",
+            "sameLengthCorruption": true,
+            "runtimeReason": "FONT_PIN",
+            "downloadDenied": true,
+            "hits": [
+              "index",
+              "renderer"
+            ]
+          },
+          "requestCount": 18
+        },
+        {
+          "id": "PUI06",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI07",
+          "status": "PASS",
+          "requestCount": 9
+        },
+        {
+          "id": "PUI08",
+          "status": "PASS",
+          "requestCount": 9
+        }
+      ],
+      "physicalDevices": 0,
+      "release": "HOLD",
+      "version": "26.0"
+    },
+    "webkitExtended": {
+      "schema": "worknely.stage02.extended.v1",
+      "engine": "webkit",
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "runnerApproval": "github-hosted-standard:48388668813:1:webkit",
+      "cases": [
+        {
+          "id": "O03-SW",
+          "status": "PASS",
+          "details": {
+            "preexisting": "worker",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O03-CACHE",
+          "status": "FAIL",
+          "errorType": "AssertionError",
+          "reason": "PREEXISTING_SEED_NOT_ADMITTED"
+        },
+        {
+          "id": "O05-LOCAL",
+          "status": "PASS",
+          "details": {
+            "preexisting": "local",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-SESSION",
+          "status": "PASS",
+          "details": {
+            "preexisting": "session",
+            "profileRelaunched": false,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-COOKIE",
+          "status": "PASS",
+          "details": {
+            "preexisting": "cookie",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-IDB",
+          "status": "PASS",
+          "details": {
+            "preexisting": "idb",
+            "profileRelaunched": true,
+            "admitted": false,
+            "foreignDataPreserved": true
+          }
+        },
+        {
+          "id": "O05-CLEAN-REOPEN",
+          "status": "PASS",
+          "details": {
+            "profileRelaunched": true,
+            "storesEmpty": true,
+            "canaryObservedInNetworkOrLogs": false,
+            "fieldsCleared": true
+          }
+        },
+        {
+          "id": "O06-NAVIGATION",
+          "status": "PASS",
+          "details": {
+            "back": {
+              "persisted": [
+                false
+              ],
+              "type": "back_forward"
+            },
+            "forwardBack": {
+              "persisted": [
+                false
+              ],
+              "type": "back_forward"
+            },
+            "actualBFCacheObserved": false,
+            "reloadCleared": true,
+            "preparedPDFCleared": true
+          }
+        },
+        {
+          "id": "O12-en",
+          "status": "PASS",
+          "details": {
+            "language": "en",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-ro",
+          "status": "PASS",
+          "details": {
+            "language": "ro",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-it",
+          "status": "PASS",
+          "details": {
+            "language": "it",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-de",
+          "status": "PASS",
+          "details": {
+            "language": "de",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-fr",
+          "status": "PASS",
+          "details": {
+            "language": "fr",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O12-es",
+          "status": "PASS",
+          "details": {
+            "language": "es",
+            "keyboard": true,
+            "fieldLabels": true,
+            "errorFocus": true,
+            "liveStatus": true,
+            "physicalDevice": false,
+            "screenReader": false
+          }
+        },
+        {
+          "id": "O16-CONTEXT",
+          "status": "PASS",
+          "details": {
+            "cases": 4,
+            "version": "1.0.4-local"
+          }
+        }
+      ],
+      "physicalDevices": 0,
+      "externalReviewer": false,
+      "release": "HOLD",
+      "version": "26.0"
+    },
+    "neutralBlocked": {
+      "schema": "worknely.o03.webkit.cache-isolation.v1",
+      "candidate": "V1.0.6-O06",
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "run": "48389306438",
+      "priorRun": 48388668813,
+      "physicalDevices": 0,
+      "release": "HOLD",
+      "cases": [
+        {
+          "variant": "constructed",
+          "repeat": 1,
+          "status": "BLOCKED_NEUTRAL_SEED",
+          "phase": "neutral-seed",
+          "observations": [
+            {
+              "phase": "neutral-seed",
+              "delayMs": 0,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 250,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 1000,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            }
+          ],
+          "seed": {
+            "method": "constructed"
+          }
+        },
+        {
+          "variant": "constructed",
+          "repeat": 2,
+          "status": "BLOCKED_NEUTRAL_SEED",
+          "phase": "neutral-seed",
+          "observations": [
+            {
+              "phase": "neutral-seed",
+              "delayMs": 0,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 250,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 1000,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            }
+          ],
+          "seed": {
+            "method": "constructed"
+          }
+        },
+        {
+          "variant": "http-put",
+          "repeat": 1,
+          "status": "BLOCKED_NEUTRAL_SEED",
+          "phase": "neutral-seed",
+          "observations": [
+            {
+              "phase": "neutral-seed",
+              "delayMs": 0,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 250,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 1000,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            }
+          ],
+          "seed": {
+            "method": "http-put",
+            "httpStatus": 200,
+            "cacheControl": "no-store"
+          }
+        },
+        {
+          "variant": "http-put",
+          "repeat": 2,
+          "status": "BLOCKED_NEUTRAL_SEED",
+          "phase": "neutral-seed",
+          "observations": [
+            {
+              "phase": "neutral-seed",
+              "delayMs": 0,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 250,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 1000,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            }
+          ],
+          "seed": {
+            "method": "http-put",
+            "httpStatus": 200,
+            "cacheControl": "no-store"
+          }
+        },
+        {
+          "variant": "http-add",
+          "repeat": 1,
+          "status": "BLOCKED_NEUTRAL_SEED",
+          "phase": "neutral-seed",
+          "observations": [
+            {
+              "phase": "neutral-seed",
+              "delayMs": 0,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 250,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 1000,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            }
+          ],
+          "seed": {
+            "method": "http-add",
+            "httpStatus": 200,
+            "cacheControl": "no-store"
+          }
+        },
+        {
+          "variant": "http-add",
+          "repeat": 2,
+          "status": "BLOCKED_NEUTRAL_SEED",
+          "phase": "neutral-seed",
+          "observations": [
+            {
+              "phase": "neutral-seed",
+              "delayMs": 0,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 250,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            },
+            {
+              "phase": "neutral-seed",
+              "delayMs": 1000,
+              "state": {
+                "names": [
+                  "legacy-fixture"
+                ],
+                "keys": [],
+                "matches": [
+                  {
+                    "kind": "relative",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "absolute",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "request",
+                    "present": false,
+                    "bodyOK": false
+                  },
+                  {
+                    "kind": "ignoreVary",
+                    "present": false,
+                    "bodyOK": false
+                  }
+                ],
+                "preserved": false
+              }
+            }
+          ],
+          "seed": {
+            "method": "http-add",
+            "httpStatus": 200,
+            "cacheControl": "no-store"
+          }
+        }
+      ],
+      "strictPassingVariants": [],
+      "candidateDenialOrPreservationFailures": [],
+      "gate": "OPEN_OR_FAIL",
+      "originalHistoricalO03": "OPEN_UNTIL_FULL_REGRESSION_RECONCILED"
+    },
+    "nativePersistent": {
+      "schema": "worknely.o03.native-persistent-cache.v1",
+      "candidate": "V1.0.6-O06",
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "run": "48402746743",
+      "priorBlockedRun": 48389306438,
+      "priorRegressionRun": 48388668813,
+      "candidateHTTPPolicy": "no-store unchanged",
+      "neutralSyntheticItemPolicy": "max-age=60 only on /legacy/item in neutral phases; never on application assets",
+      "physicalDevices": 0,
+      "release": "HOLD",
+      "cases": [
+        {
+          "variant": "constructed",
+          "repeat": 1,
+          "status": "PASS",
+          "phases": [
+            {
+              "phase": "seed",
+              "pid": 3284,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "seed": {
+                "method": "constructed"
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-restart",
+              "pid": 3360,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "candidate",
+              "pid": 3436,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "denial": {
+                "admitted": false,
+                "blocked": true,
+                "disabled": true,
+                "fieldsEmpty": true,
+                "previewEmpty": true,
+                "scoreEmpty": true,
+                "pdfPreviewEmpty": true,
+                "pdfDownloadDisabled": true,
+                "status": "Guest lab unavailable: use a clean, authorized browser profile. No existing data was deleted."
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 18,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-final-restart",
+              "pid": 3528,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            }
+          ],
+          "httpPins": 11,
+          "foreignDataPreserved": true,
+          "admitted": false,
+          "profileRelaunched": true
+        },
+        {
+          "variant": "constructed",
+          "repeat": 2,
+          "status": "PASS",
+          "phases": [
+            {
+              "phase": "seed",
+              "pid": 3616,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "seed": {
+                "method": "constructed"
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-restart",
+              "pid": 3688,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "candidate",
+              "pid": 3762,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "denial": {
+                "admitted": false,
+                "blocked": true,
+                "disabled": true,
+                "fieldsEmpty": true,
+                "previewEmpty": true,
+                "scoreEmpty": true,
+                "pdfPreviewEmpty": true,
+                "pdfDownloadDisabled": true,
+                "status": "Guest lab unavailable: use a clean, authorized browser profile. No existing data was deleted."
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 18,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-final-restart",
+              "pid": 3852,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            }
+          ],
+          "httpPins": 11,
+          "foreignDataPreserved": true,
+          "admitted": false,
+          "profileRelaunched": true
+        },
+        {
+          "variant": "http-put",
+          "repeat": 1,
+          "status": "PASS",
+          "phases": [
+            {
+              "phase": "seed",
+              "pid": 3941,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "seed": {
+                "method": "http-put",
+                "httpStatus": 200,
+                "cacheControl": "max-age=60"
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 4,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-restart",
+              "pid": 4014,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "candidate",
+              "pid": 4088,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "denial": {
+                "admitted": false,
+                "blocked": true,
+                "disabled": true,
+                "fieldsEmpty": true,
+                "previewEmpty": true,
+                "scoreEmpty": true,
+                "pdfPreviewEmpty": true,
+                "pdfDownloadDisabled": true,
+                "status": "Guest lab unavailable: use a clean, authorized browser profile. No existing data was deleted."
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 18,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-final-restart",
+              "pid": 4177,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            }
+          ],
+          "httpPins": 11,
+          "foreignDataPreserved": true,
+          "admitted": false,
+          "profileRelaunched": true
+        },
+        {
+          "variant": "http-put",
+          "repeat": 2,
+          "status": "PASS",
+          "phases": [
+            {
+              "phase": "seed",
+              "pid": 4268,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "seed": {
+                "method": "http-put",
+                "httpStatus": 200,
+                "cacheControl": "max-age=60"
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 4,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-restart",
+              "pid": 4341,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "candidate",
+              "pid": 4415,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "denial": {
+                "admitted": false,
+                "blocked": true,
+                "disabled": true,
+                "fieldsEmpty": true,
+                "previewEmpty": true,
+                "scoreEmpty": true,
+                "pdfPreviewEmpty": true,
+                "pdfDownloadDisabled": true,
+                "status": "Guest lab unavailable: use a clean, authorized browser profile. No existing data was deleted."
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 18,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-final-restart",
+              "pid": 4503,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            }
+          ],
+          "httpPins": 11,
+          "foreignDataPreserved": true,
+          "admitted": false,
+          "profileRelaunched": true
+        },
+        {
+          "variant": "http-add",
+          "repeat": 1,
+          "status": "PASS",
+          "phases": [
+            {
+              "phase": "seed",
+              "pid": 4591,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "seed": {
+                "method": "http-add"
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 4,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-restart",
+              "pid": 4666,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "candidate",
+              "pid": 4740,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "denial": {
+                "admitted": false,
+                "blocked": true,
+                "disabled": true,
+                "fieldsEmpty": true,
+                "previewEmpty": true,
+                "scoreEmpty": true,
+                "pdfPreviewEmpty": true,
+                "pdfDownloadDisabled": true,
+                "status": "Guest lab unavailable: use a clean, authorized browser profile. No existing data was deleted."
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 18,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-final-restart",
+              "pid": 4829,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            }
+          ],
+          "httpPins": 11,
+          "foreignDataPreserved": true,
+          "admitted": false,
+          "profileRelaunched": true
+        },
+        {
+          "variant": "http-add",
+          "repeat": 2,
+          "status": "PASS",
+          "phases": [
+            {
+              "phase": "seed",
+              "pid": 4917,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "seed": {
+                "method": "http-add"
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 4,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-restart",
+              "pid": 4992,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "candidate",
+              "pid": 5067,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "denial": {
+                "admitted": false,
+                "blocked": true,
+                "disabled": true,
+                "fieldsEmpty": true,
+                "previewEmpty": true,
+                "scoreEmpty": true,
+                "pdfPreviewEmpty": true,
+                "pdfDownloadDisabled": true,
+                "status": "Guest lab unavailable: use a clean, authorized browser profile. No existing data was deleted."
+              },
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 18,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            },
+            {
+              "phase": "neutral-final-restart",
+              "pid": 5155,
+              "engineVersion": "2.52.6",
+              "persistent": true,
+              "status": "PASS",
+              "samples": [
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                },
+                {
+                  "names": [
+                    "legacy-fixture"
+                  ],
+                  "keys": [
+                    {
+                      "path": "/legacy/item",
+                      "method": "GET"
+                    }
+                  ],
+                  "present": true,
+                  "preserved": true
+                }
+              ],
+              "network": {
+                "requests": 2,
+                "unexpectedURLs": 0,
+                "loadFailures": 0
+              },
+              "exitCode": 0
+            }
+          ],
+          "httpPins": 11,
+          "foreignDataPreserved": true,
+          "admitted": false,
+          "profileRelaunched": true
+        }
+      ],
+      "strictPassingVariants": [
+        "constructed",
+        "http-put",
+        "http-add"
+      ],
+      "candidateFailures": [],
+      "gate": "PASS_NATIVE_SCOPED",
+      "originalPlaywrightO03": "BLOCKED_RETAINED_NOT_RELABELED",
+      "matrix138": "137/138 historical Playwright; native alternative requires explicit evidence reconciliation"
+    },
+    "physicalHandoff": {
+      "candidate": "V1.0.6-O06",
+      "sourceRun": 48384164942,
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55",
+      "fileHashes": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c",
+        "_headers": "fd03f7177643c593758c7867fd124d4e343b9b4f182ba75e7645edff91ab3b32",
+        "away.html": "3d7560e504cb54d43ce92f2b075355afdd9612044edf8ca67ea3bc461ae944d4",
+        "OFL.txt": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+      },
+      "fontLicense": "SIL OFL 1.1; original license included",
+      "physicalDevices": 0,
+      "physicalGate": "NOT_RUN",
+      "strictPhysicalBFCache": "NOT_RUN",
+      "deployment": "NOT_RUN",
+      "release": "HOLD"
+    }
+  }
+}
