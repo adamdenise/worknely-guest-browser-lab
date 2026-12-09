@@ -1,0 +1,62 @@
+name: Worknely Stage 02 Isolated BFCache Diagnostic V1.0.0
+'on':
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/worknely-stage02-isolated-bfcache-diagnostic-v100.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: worknely-stage02-isolated-bfcache-diagnostic-v100
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: ${{ github.repository == 'adamdenise/worknely-guest-browser-lab' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout isolated lab
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Admit exact diagnostic files
+        working-directory: stage02/diagnostics/bfcache-eligibility-v1.0.0
+        run: |
+          set -euo pipefail
+          echo '4557ab3f159f1f7dffb16f6300efe8e9ca5719ab1aa0613635f61aad405e3811  diagnostic.py' | sha256sum --check
+          echo 'e5b4674441deb8b21ec895821404c0371687c0535b7fb0aae0bb99c5029a501a  test_local.py' | sha256sum --check
+          python3 -m py_compile diagnostic.py test_local.py
+          python3 test_local.py
+      - name: Install pinned diagnostic browser runtime
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/wn-diagnostic-venv"
+          "$RUNNER_TEMP/wn-diagnostic-venv/bin/python" -m pip install --disable-pip-version-check 'playwright==1.57.0'
+          "$RUNNER_TEMP/wn-diagnostic-venv/bin/python" -m playwright install --with-deps "$ENGINE"
+      - name: Run isolated cache-policy matrix
+        working-directory: stage02/diagnostics/bfcache-eligibility-v1.0.0
+        run: |
+          set -euo pipefail
+          echo DIAGNOSTIC_REPORT_BEGIN
+          "$RUNNER_TEMP/wn-diagnostic-venv/bin/python" diagnostic.py --engine "$ENGINE" --repeats 2 | tee "$RUNNER_TEMP/wn-diagnostic.json"
+          echo DIAGNOSTIC_REPORT_END
+          python3 - <<'PY'
+          import json, os, pathlib
+          x=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'wn-diagnostic.json').read_text())
+          assert x['engine']==os.environ['ENGINE'] and x['physicalDevices']==0
+          assert len(x['headerChecks'])==4 and all(r['pass'] for r in x['headerChecks'])
+          assert len(x['rows'])==8
+          assert len({(r['policy'],r['mode'],r['trial']) for r in x['rows']})==8
+          assert x['negativeReload']['verdict']=='NEW_DOCUMENT_OBSERVED'
+          assert x['positiveCalibration'], 'No calibrated positive BFCache restore: diagnostic inconclusive'
+          assert all(r['verdict'] in ('RESTORE_OBSERVED','NEW_DOCUMENT_OBSERVED') for r in x['rows']), 'Inconclusive matrix cell'
+          print('DIAGNOSTIC_EXECUTION_COMPLETE; not physical iOS or candidate acceptance')
+          PY
