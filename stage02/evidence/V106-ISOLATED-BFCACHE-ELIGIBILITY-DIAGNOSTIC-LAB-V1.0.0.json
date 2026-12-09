@@ -1,0 +1,235 @@
+{
+  "schema": "worknely.stage02.isolated-bfcache-eligibility-cache-policy-diagnostic-lab.v1.0.0",
+  "date": "2026-12-10",
+  "candidate": "V1.0.6-O06",
+  "scope": "Synthetic loopback HTTP diagnostic only, never candidate or production evidence. No deployment, no device access, no changes to candidate security or host headers.",
+  "source": {
+    "strategyCommit": "8300579ce81d40166a2a7fd975039ee3133ac9ec",
+    "strategyBlob": "e28b8e669424de1e58aeb96d14271625f2fc7614",
+    "sourceCommit": "b4c8f793c4945628684c9ed8a68bbf8aa70b2be6",
+    "candidateZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55",
+    "candidateArchiveRecheckedPins": 11
+  },
+  "implementation": {
+    "fixture": {
+      "path": "stage02/diagnostics/bfcache-eligibility-v1.0.0/diagnostic.py",
+      "blob": "d9e85b9980f41c17502895f59db50c0669d5767b",
+      "sha256": "4557ab3f159f1f7dffb16f6300efe8e9ca5719ab1aa0613635f61aad405e3811"
+    },
+    "localTests": {
+      "path": "stage02/diagnostics/bfcache-eligibility-v1.0.0/test_local.py",
+      "blob": "abbef58519ee7666cbd666479597a43455aa8bcc",
+      "sha256": "e5b4674441deb8b21ec895821404c0371687c0535b7fb0aae0bb99c5029a501a"
+    },
+    "workflow": {
+      "path": ".github/workflows/worknely-stage02-isolated-bfcache-diagnostic-v100.yml",
+      "commit": "b1df05b5169a01104be8b3b9ab8dd0219182fdf9",
+      "blob": "4e38b76e3f1e8a29035056938161251abbf17ca0",
+      "runner": "standard ubuntu-24.04, public repository",
+      "runtime": "Python Playwright 1.57.0",
+      "permissions": "contents read; no stored checkout credentials; no secrets; no artifact/cache storage; 12 minute job timeout"
+    },
+    "design": {
+      "network": "bind 127.0.0.1 only; exact Host check; no candidate site or external browser requests from fixture; CSP connect-src none",
+      "cells": [
+        [
+          "D01",
+          "no-store",
+          "minimal"
+        ],
+        [
+          "D02",
+          "no-store",
+          "extended"
+        ],
+        [
+          "D03",
+          "private, max-age=60",
+          "minimal"
+        ],
+        [
+          "D04",
+          "private, max-age=60",
+          "extended"
+        ]
+      ],
+      "control": "Identical page bytes and probe script across four cell routes; synthetic button marker; same neutral page and script no-store; extended mode adds visibility, trusted click and mutation observation. Both modes use built-in pagehide/pageshow listeners; not an actual Shortcuts execution-world or detached-inspector comparison.",
+      "repeatsPerCell": 2,
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "scheduledHistoryTrials": 16,
+      "scheduledReloadControls": 2,
+      "strictClassifier": "Same generated ID, native trusted initial nonpersisted pageshow then persisted pagehide/pageshow with sameDocument, synthetic marker retained, no overflow. A new ID, a nonpersisted initial show and reset marker indicates new document; other results inconclusive. The marker is intentionally retained on restoration for diagnostic identity, not a model of CV confidentiality.",
+      "positiveCalibration": "At least one cacheable/minimal restoration per engine required for diagnostic execution gate.",
+      "negativeCalibration": "Explicit reload must create new document.",
+      "limitations": [
+        "Loopback HTTP is not candidate HTTPS and WebKit may apply transport-specific policy; cannot establish iOS no-store causality.",
+        "Headless Linux Playwright WebKit is not iOS Safari. Built-in observers may affect eligibility; minimal is not an uninstrumented control. Extended mode is not external Shortcuts or Web Inspector.",
+        "Exact-candidate PHYS-09/10 and independent accessibility gates remain open. No policy changes authorized."
+      ]
+    }
+  },
+  "local": {
+    "pythonSyntax": "PASS",
+    "javascriptSyntax": "PASS",
+    "httpAndIsolation": {
+      "passed": 11,
+      "total": 11
+    },
+    "classifierSimulated": {
+      "passed": 9,
+      "total": 9
+    },
+    "totalPassed": 20,
+    "total": 20,
+    "checks": [
+      "no-store/minimal",
+      "no-store/extended",
+      "cacheable/minimal",
+      "cacheable/extended",
+      "/away",
+      "/probe.js",
+      "reject /",
+      "reject /case/cacheable/minimal?x=1",
+      "reject /case/invalid/minimal",
+      "reject /unknown",
+      "foreign Host rejected",
+      "strict restoration",
+      "new document",
+      "overflow",
+      "untrusted",
+      "wrong identity",
+      "no persisted show",
+      "marker missing",
+      "missing events",
+      "order"
+    ],
+    "localResultsSHA256": "cf90858b93203e3693f5b760d4466415d62224230280c075e846d1c6b069d16c",
+    "browserAttempt": {
+      "engine": "Chromium 144.0.7559.96",
+      "runtime": "Playwright 1.57.0",
+      "result": "BLOCKED",
+      "error": "net::ERR_BLOCKED_BY_ADMINISTRATOR during first loopback navigation. No history trial completed. No bypass attempted."
+    }
+  },
+  "ci": {
+    "runId": 48420508845,
+    "jobs": [
+      {
+        "id": 148720167300,
+        "name": "diagnostic (webkit)",
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout isolated lab",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Admit exact diagnostic files",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned diagnostic browser runtime",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run isolated cache-policy matrix",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Post Checkout isolated lab",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 148720167844,
+        "name": "diagnostic (chromium)",
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout isolated lab",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Admit exact diagnostic files",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned diagnostic browser runtime",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run isolated cache-policy matrix",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Post Checkout isolated lab",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "status": "Snapshot at report creation; do not infer test pass from admission or installation. Read final raw reports before acceptance."
+  },
+  "references": [
+    "https://web.dev/articles/bfcache",
+    "https://webkit.org/blog/516/webkit-page-cache-ii-the-unload-event/",
+    "https://docs.github.com/en/actions/concepts/billing-and-usage"
+  ],
+  "verification": {
+    "existingFilesChanged": 0,
+    "addedFilesBeforeReport": 3,
+    "previousStrategyUnchanged": true,
+    "physicalDeviceRuns": 0,
+    "paidServicesProvisioned": 0
+  },
+  "decision": {
+    "implementation": "SUCCESS",
+    "localHTTPAndSimulatedClassifier": "20_OF_20_PASS",
+    "localRealBrowser": "BLOCKED",
+    "ciMatrix": "PENDING_FINAL_EVIDENCE",
+    "diagnostic": "PARTIAL",
+    "physicalStrictBFCache": "NOT_RUN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "stage03": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  }
+}
