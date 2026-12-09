@@ -1,0 +1,498 @@
+{
+  "schema": "worknely.stage02.physical-ios-safari-intake.v1.0.0",
+  "date": "2026-12-09",
+  "candidate": "V1.0.6-O06",
+  "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+  "canonicalAway": "https://worknely-stage02-safari-lab-7f42.pages.dev/away",
+  "acceptance": {
+    "commit": "54a02c741716b3d741b5c3f820055dd415ed41b1",
+    "blob": "646bd2452b4f2a1c5b8e3a5b791dfa5344db169a",
+    "run": 48404786338,
+    "directPassed": 138
+  },
+  "httpsAdmission": {
+    "commit": "ba4c949216b01d6c8d40295464c5555c815135ed",
+    "run": 48408250645,
+    "job": 148676382843,
+    "report": {
+      "schema": "worknely.stage02.physical-https-admission.v1.0.1",
+      "candidate": "V1.0.6-O06",
+      "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+      "run": "48408250645",
+      "acceptanceRun": 48404786338,
+      "candidatePins": {
+        "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+        "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+        "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+        "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+        "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+        "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+        "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+        "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+        "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+        "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+        "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+      },
+      "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55",
+      "httpChecks": [
+        {
+          "asset": "NotoSans-Bold.ttf",
+          "route": "/NotoSans-Bold.ttf",
+          "expectedSHA256": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "status": "PASS",
+          "actualSHA256": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "bytes": 575740,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "NotoSans-Regular.ttf",
+          "route": "/NotoSans-Regular.ttf",
+          "expectedSHA256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "status": "PASS",
+          "actualSHA256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "bytes": 569208,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "app.js",
+          "route": "/app.js",
+          "expectedSHA256": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "status": "PASS",
+          "actualSHA256": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "bytes": 14070,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "coordinator.js",
+          "route": "/coordinator.js",
+          "expectedSHA256": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "status": "PASS",
+          "actualSHA256": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "bytes": 4556,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "core.js",
+          "route": "/core.js",
+          "expectedSHA256": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "status": "PASS",
+          "actualSHA256": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "bytes": 24119,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "index.html",
+          "route": "/",
+          "expectedSHA256": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "status": "PASS",
+          "actualSHA256": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "bytes": 5567,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "jspdf-derived.js",
+          "route": "/jspdf-derived.js",
+          "expectedSHA256": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "status": "PASS",
+          "actualSHA256": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "bytes": 419797,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "native-renderer.js",
+          "route": "/native-renderer.js",
+          "expectedSHA256": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "status": "PASS",
+          "actualSHA256": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "bytes": 1544740,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "pdf-ui.js",
+          "route": "/pdf-ui.js",
+          "expectedSHA256": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "status": "PASS",
+          "actualSHA256": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "bytes": 7318,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "profile-guard.js",
+          "route": "/profile-guard.js",
+          "expectedSHA256": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "status": "PASS",
+          "actualSHA256": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "bytes": 2901,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "style.css",
+          "route": "/style.css",
+          "expectedSHA256": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c",
+          "status": "PASS",
+          "actualSHA256": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c",
+          "bytes": 2170,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "away.html",
+          "route": "/away",
+          "expectedSHA256": "3d7560e504cb54d43ce92f2b075355afdd9612044edf8ca67ea3bc461ae944d4",
+          "status": "PASS",
+          "actualSHA256": "3d7560e504cb54d43ce92f2b075355afdd9612044edf8ca67ea3bc461ae944d4",
+          "bytes": 212,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        },
+        {
+          "asset": "OFL.txt",
+          "route": "/OFL.txt",
+          "expectedSHA256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
+          "status": "PASS",
+          "actualSHA256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
+          "bytes": 4377,
+          "httpStatus": 200,
+          "gates": {
+            "http200": true,
+            "boundedBytes": true,
+            "hash": true,
+            "noStore": true,
+            "csp": true,
+            "nosniff": true,
+            "frameDeny": true,
+            "referrer": true,
+            "permissions": true,
+            "corp": true,
+            "noindex": true,
+            "noCookie": true,
+            "identityEncoding": true
+          }
+        }
+      ],
+      "awayAlias": {
+        "route": "/away.html",
+        "status": "PASS_CANONICAL_REDIRECT",
+        "httpStatus": 308,
+        "canonicalSameOrigin": true,
+        "gates": {
+          "allowedRedirect": true,
+          "singleExactSameOriginTarget": true,
+          "canonicalFullSecurityAndPinVerified": true,
+          "noCookie": true
+        },
+        "server": "cloudflare",
+        "cfMitigated": "",
+        "hasCfRay": true,
+        "historicalDefaultClientDiagnostic": {
+          "route": "/away.html",
+          "status": "FAIL",
+          "httpStatus": 403,
+          "canonicalSameOrigin": false,
+          "gates": {
+            "allowedRedirect": false,
+            "singleExactSameOriginTarget": false,
+            "canonicalFullSecurityAndPinVerified": true,
+            "noCookie": true
+          },
+          "server": "cloudflare",
+          "cfMitigated": "",
+          "hasCfRay": true
+        },
+        "requiredClient": "same request headers as all thirteen assets"
+      },
+      "priorFailedJob": 148674420100,
+      "passed": 13,
+      "total": 13,
+      "gate": "SUCCESS_HTTPS_ADMISSION",
+      "physicalDevices": 0,
+      "physicalEvidence": "NOT_RUN",
+      "independentReview": "OPEN",
+      "deployment": "NOT_RUN",
+      "release": "HOLD"
+    }
+  },
+  "executionRules": {
+    "syntheticOnly": true,
+    "ownerManualObservation": true,
+    "independentReviewRequired": true,
+    "noAppChanges": true,
+    "noDeployment": true,
+    "stopOnFailureOrDeviceFreeze": true,
+    "cleanTestOriginOnly": "Use a clean Safari session; if guard refuses admission, do not bypass; record refusal and resolve test-origin state only.",
+    "priorToSession": "Verify origin and exact deployment remain unchanged; re-admit if changed.",
+    "evidence": "Record model family, OS version, Safari version if obtainable, locale, date, case-specific observed outcome, screenshot/video reference if available; redact personal data. Mark owner-reported vs externally instrumented. No invented PASS."
+  },
+  "session": {
+    "deviceFamily": null,
+    "osVersion": null,
+    "browserVersion": null,
+    "locale": null,
+    "testDate": null,
+    "physicalDevices": 0
+  },
+  "cases": [
+    {
+      "id": "PHYS-01-SAMPLE-CV-ATS",
+      "procedure": "Use Safari, select English, Load sample, Build CV, Analyze. CV preview and ATS results populated using synthetic data.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-02-PDF-EXPORT",
+      "procedure": "Choose ATS Professional and A4, Prepare PDF, Download PDF, inspect generated PDF in Safari/Files, report openability, expected synthetic text, clipping or errors. Return to same tab.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-03-PREPARED-PDF-BACK-CLEAR",
+      "procedure": "Load sample, build/analyze, prepare PDF; confirm download enabled. Navigate same tab via address bar to canonical /away, use browser Back without refresh. Observe all CV/ATS/PDF fields/results empty and download disabled.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-04-PDF-PREVIEW-BACK-CLEAR",
+      "procedure": "Repeat from clean state with Preview PDF content instead of Prepare PDF; same-tab /away and Back; all fields and outputs clear and download disabled.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-05-ROTATION-KEYBOARD-TOUCH",
+      "procedure": "Portrait and landscape with rotation lock off if safe; synthetic field input, keyboard opens/closes, controls operable and no content lost unexpectedly.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-06-TEXT-ENLARGEMENT-REFLOW",
+      "procedure": "Safari Page Zoom if available; check larger text, button labels and horizontal overflow; restore original zoom. Record actual setting and observations.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-07-LOCALIZATION",
+      "procedure": "Inspect EN/RO/IT/DE/FR/ES interface and document heading selectors; record each checked locale; trigger synthetic empty-input error and check language.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-08-SCREEN-READER",
+      "procedure": "Only if safe and owner willing: VoiceOver spoken labels, focus, status and error announcement. Stop immediately on freezing or loss of control; NOT_RUN/BLOCKED if unavailable. Do not equate screenshots with spoken evidence.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-09-STRICT-BFCACHE-PREPARED-PDF",
+      "procedure": "Requires trusted persisted pagehide and pageshow events and unchanged document identity from independent external instrumentation on exact candidate; ordinary Back or screen capture alone cannot satisfy.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    },
+    {
+      "id": "PHYS-10-STRICT-BFCACHE-PREVIEW",
+      "procedure": "Same strict evidence for PDF preview; no modified candidate or injected production telemetry.",
+      "status": "NOT_RUN",
+      "observation": null,
+      "evidenceRef": null
+    }
+  ],
+  "decision": {
+    "httpsAdmission": "SUCCESS_14_OF_14_REQUIRED_CLIENT",
+    "diagnosticLegacyClient": "403_RETAINED",
+    "protocol": "SUCCESS",
+    "physicalIOS": "NOT_RUN",
+    "strictPhysicalBFCache": "NOT_RUN",
+    "physicalAndroid": "NOT_RUN",
+    "independentExternalReview": "OPEN",
+    "stage02": "PARTIAL",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain",
+    "stage03": "HOLD"
+  }
+}
