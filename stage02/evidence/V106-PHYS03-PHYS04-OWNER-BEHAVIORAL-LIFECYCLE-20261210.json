@@ -1,0 +1,110 @@
+{
+  "schema": "worknely.stage02.phys03-phys04.owner-behavioral-lifecycle.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-operated visible behavioral observations, not strict BFCache or independent acceptance",
+  "source": {
+    "protocolCommit": "5c714f04f0117e9e498fed5b0671c6f56371dce2",
+    "identityCommit": "452203c2c4424f3937b5f2612fcdbfd10b4aadbd",
+    "admissionCommit": "35d476d77eb0614162f85dab7ec97be6a1769925",
+    "admissionJob": 149420859507,
+    "candidate": "V1.0.6-O06",
+    "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55",
+    "origin": "https://worknely-stage02-safari-lab-7f42.pages.dev",
+    "neutralRoute": "/away"
+  },
+  "environment": {
+    "browser": "Firefox iOS",
+    "version": "161.1",
+    "build": "81395",
+    "os": "27.2.1",
+    "provenance": "previous owner identity evidence; not independent session attestation"
+  },
+  "screenshots": [
+    {
+      "name": "IMG_4986.png",
+      "sha256": "e49c9cc6eba9118d1ca8ead9fd28d08c109bd7bdc0de64ba22e2688066ce7425",
+      "observation": "21:04 prepared, download and cancel visually enabled, ATS Professional A4; CV fields and ATS scores not visible"
+    },
+    {
+      "name": "IMG_4988.png",
+      "sha256": "f0d2f779b2529ae61f5767a8b25bc8dac0f8d453b94a65dd75711d6591270591",
+      "observation": "21:06 Not prepared, download and cancel visually disabled, PDF preview empty; CV and ATS fields not visible"
+    },
+    {
+      "name": "IMG_4989.png",
+      "sha256": "2327b0614e12b7c6be8bbd68288fcc6b28e9f154f7fd816c00c4a76ad041207f",
+      "observation": "21:08 ATS score 82/100, skill coverage 67%, filled sections 100%, quantified achievement 100/100"
+    },
+    {
+      "name": "IMG_4990.png",
+      "sha256": "00319776bfcaabc416c76c0625879a8582998777e0f641d23832b743a5a8681d",
+      "observation": "21:08 synthetic populated PDF content preview, Not prepared, download visually disabled"
+    }
+  ],
+  "duplicateAttachment": {
+    "name": "IMG_4988(1).png",
+    "identicalTo": "IMG_4988.png",
+    "sha256": "f0d2f779b2529ae61f5767a8b25bc8dac0f8d453b94a65dd75711d6591270591"
+  },
+  "trials": [
+    {
+      "id": "PHYS03",
+      "ownerStatements": [
+        "Funcționează amândouă și navigarea neutră și lifecycle cleanup",
+        "Sunt curate și câmpuri CV și ATS"
+      ],
+      "observed": "Prepared PDF before, empty PDF preview and Not prepared after; download visually disabled",
+      "status": "SUCCESS_OWNER_REPORTED_VISIBLE_BEHAVIOR",
+      "missing": [
+        "pre-navigation populated CV and ATS screenshots",
+        "neutral page capture",
+        "post-return CV and ATS captures",
+        "immediate and delayed timing",
+        "native lifecycle events",
+        "proof PDF remained prepared immediately before navigation"
+      ],
+      "causalAttribution": "NOT_ESTABLISHED; background visibility cleanup and expiry may contribute"
+    },
+    {
+      "id": "PHYS04",
+      "ownerStatements": [
+        "A trecut testul și la preview cleanup"
+      ],
+      "observed": "Populated synthetic preview and ATS before; owner reports preview cleanup passed",
+      "status": "SUCCESS_OWNER_REPORTED_PREVIEW_CLEANUP",
+      "missing": [
+        "neutral page capture",
+        "all post-return screenshots",
+        "explicit per-field post-return CV and ATS and download status",
+        "immediate and delayed timing",
+        "native lifecycle events",
+        "proof preview remained populated immediately before navigation"
+      ],
+      "causalAttribution": "NOT_ESTABLISHED; visibility cleanup may precede navigation"
+    }
+  ],
+  "decision": {
+    "ownerReportedScenariosPassed": 2,
+    "ownerReportedScenariosTotal": 2,
+    "fullBehavioralEvidence": "PARTIAL",
+    "PHYS03": "OWNER_REPORTED_PASS_VISUAL_EVIDENCE_PARTIAL",
+    "PHYS04": "OWNER_REPORTED_PREVIEW_PASS_VISUAL_EVIDENCE_PARTIAL",
+    "P03": "BLOCKED_EXTERNAL_PHYSICAL_CALIBRATION",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Four distinct screenshot files hashed locally, not independently authenticated telemetry; duplicate not counted as new evidence. No images published.",
+    "No inference of full PHYS04 postconditions from general preview pass statement.",
+    "No storage, network, heap erasure, transient pre-paint, stale async or strict restoration verification from screenshot-only evidence.",
+    "Remote HTTPS admission is historical relative to these device observations; no device-side asset verification.",
+    "No candidate code, cache policy, device settings, workflow or deployment changes."
+  ],
+  "next": "Complete missing visible post-return evidence with a bounded targeted run, then separately pursue qualified external instrumentation and independent review. No forced BFCache eligibility."
+}
