@@ -1,0 +1,1568 @@
+{
+  "schema": "worknely.stage02.delegated-lifecycle.initial-run-review.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Initial automated runner evidence only; no physical candidate acceptance",
+  "source": {
+    "run": 48626135434,
+    "workflowCommit": "7b0511eec2e828983c8813d4ec8097654fef02f5",
+    "correctionCommit": "5d8358d34f45ffaaca187079be4ed990c739c0da",
+    "correctedRun": 48626761962,
+    "ownerEvidenceCommit": "d4d9256314d2ba6aaf1d022032173332e160cc7d",
+    "priorAcceptanceCommit": "54a02c741716b3d741b5c3f820055dd415ed41b1"
+  },
+  "candidate": "V1.0.6-O06",
+  "candidatePins": {
+    "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+    "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+    "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+    "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+    "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+    "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+    "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+    "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+    "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+    "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+  },
+  "verification": {
+    "jobReports": 2,
+    "exactPinsEach": 11,
+    "postRunPinsVerifiedBoth": true,
+    "casesTotal": 10,
+    "casesPassed": 6,
+    "runnerReportedFailed": 4,
+    "harnessKeyErrors": 4,
+    "historyCasesPassed": 4,
+    "strictAutomatedRestorations": 2,
+    "freshHistoryReturns": 2,
+    "postReturnSamplesPassed": 16,
+    "staleCoordinatorChecksPassed": 14
+  },
+  "decision": {
+    "initialRun": "FAIL_AS_RECORDED",
+    "B01": "AUTOMATED_PASS_BOTH",
+    "B02": "AUTOMATED_PASS_BOTH",
+    "B03": "AUTOMATED_PASS_16_SAMPLES_UP_TO_10S",
+    "B04": "RETEST_HARNESS_KEY_ERROR",
+    "B05ReadyCancel": "RETEST_HARNESS_KEY_ERROR",
+    "B05StaleCoordinator": "AUTOMATED_PASS_14_OF_14_STUB_ADAPTER_CHECKS",
+    "correctedRun": "IN_PROGRESS_AT_REVIEW",
+    "PHYS03_PHYS04": "OWNER_REPORTED_PARTIAL_VISUAL_EVIDENCE",
+    "PHYS09_PHYS10": "OPEN",
+    "P03": "BLOCKED_EXTERNAL_PHYSICAL_CALIBRATION",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "The four KeyErrors occur in assertion/report code; they do not prove product failure or product success for the affected cases.",
+    "Samples begin after return and readiness, not before first paint; no claim of heap zeroization or continuous absence of transient state.",
+    "Automated Chromium/WebKit on loopback, not physical Firefox iOS. Coordinator tests use deterministic adapters; no independent external review.",
+    "Original workflow and failed execution remain traceable; no changes to application assets, cache policy or deployment."
+  ],
+  "reports": {
+    "chromium": {
+      "job_id": 149437231846,
+      "report": {
+        "schema": "worknely.stage02.v106.delegated-lifecycle.v1.0.0",
+        "run": "48626135434",
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "httpPolicy": "no-store",
+        "transport": "HTTP loopback (secure context), not physical Safari HTTPS",
+        "engine": "chromium",
+        "candidate": "V1.0.6-O06",
+        "baselineCandidate": "V1.0.5.2-O12",
+        "baselinePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "pdfExports": [],
+        "physicalDevices": 0,
+        "release": "HOLD",
+        "originalStrictGate": "REPORTED_SEPARATELY_NOT_WAIVED",
+        "diagnostic": "headful Chromium strict lifecycle and cross-engine PDF exports; native WebKit lifecycle in separate job; no CDP or request routing; HTTP policy unmodified",
+        "calibrations": [],
+        "cases": [
+          {
+            "name": "B01_prepared_history",
+            "status": "PASS",
+            "before": {
+              "fieldsEmpty": false,
+              "previewEmpty": false,
+              "scoreEmpty": false,
+              "pdfPreviewEmpty": true,
+              "pdfDownloadDisabled": false,
+              "counts": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cookiePresent": false,
+              "controller": false,
+              "admitted": true,
+              "events": [
+                {
+                  "type": "pageshow",
+                  "persisted": false
+                }
+              ],
+              "documentId": "9ea8ccc88a1710ee1d36ca8bc658d53d",
+              "navigationType": "navigate"
+            },
+            "samples": [
+              {
+                "elapsedMs": 8,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "9ea8ccc88a1710ee1d36ca8bc658d53d",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 259,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "9ea8ccc88a1710ee1d36ca8bc658d53d",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 1009,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "9ea8ccc88a1710ee1d36ca8bc658d53d",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 10009,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "9ea8ccc88a1710ee1d36ca8bc658d53d",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "actualBFCacheObserved": true,
+            "freshHistoryObserved": false,
+            "network": {
+              "observedRequests": 10,
+              "unexpectedURLs": 0,
+              "failedRequests": 0,
+              "pageErrors": 0,
+              "consoleErrors": 0
+            },
+            "scope": "B01/B02/B03 automated only; sampling begins after trusted return and readiness, not before first paint"
+          },
+          {
+            "name": "B02_preview_history",
+            "status": "PASS",
+            "before": {
+              "fieldsEmpty": false,
+              "previewEmpty": false,
+              "scoreEmpty": false,
+              "pdfPreviewEmpty": false,
+              "pdfDownloadDisabled": true,
+              "counts": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cookiePresent": false,
+              "controller": false,
+              "admitted": true,
+              "events": [
+                {
+                  "type": "pageshow",
+                  "persisted": false
+                }
+              ],
+              "documentId": "d42f1a37d3c17fe38cf61ce22583c846",
+              "navigationType": "navigate"
+            },
+            "samples": [
+              {
+                "elapsedMs": 8,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "d42f1a37d3c17fe38cf61ce22583c846",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 258,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "d42f1a37d3c17fe38cf61ce22583c846",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 1009,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "d42f1a37d3c17fe38cf61ce22583c846",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 10008,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    },
+                    {
+                      "type": "pagehide",
+                      "persisted": true
+                    },
+                    {
+                      "type": "pageshow",
+                      "persisted": true
+                    }
+                  ],
+                  "documentId": "d42f1a37d3c17fe38cf61ce22583c846",
+                  "navigationType": "navigate",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Cancelled or expired.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "actualBFCacheObserved": true,
+            "freshHistoryObserved": false,
+            "network": {
+              "observedRequests": 10,
+              "unexpectedURLs": 0,
+              "failedRequests": 0,
+              "pageErrors": 0,
+              "consoleErrors": 0
+            },
+            "scope": "B01/B02/B03 automated only; sampling begins after trusted return and readiness, not before first paint"
+          },
+          {
+            "name": "B04_real_expiry",
+            "status": "FAIL",
+            "errorType": "KeyError",
+            "reason": "'pdfEmpty'"
+          },
+          {
+            "name": "B05_ready_cancel",
+            "status": "FAIL",
+            "errorType": "KeyError",
+            "reason": "'pdfEmpty'"
+          },
+          {
+            "name": "B05_stale_coordinator",
+            "status": "PASS",
+            "checks": {
+              "renderPending": true,
+              "renderAborted": true,
+              "renderCancelled": true,
+              "overlapDenied": true,
+              "lateRenderRejected": true,
+              "inspectCancelled": true,
+              "lateInspectRejected": true
+            },
+            "network": {
+              "observedRequests": 9,
+              "unexpectedURLs": 0,
+              "failedRequests": 0,
+              "pageErrors": 0,
+              "consoleErrors": 0
+            },
+            "scope": "B05 exact coordinator with injected deterministic test adapters, not real renderer delay or physical device"
+          }
+        ],
+        "scope": "Automated loopback browser evidence only; not owner iPhone physical acceptance",
+        "sourceWorkflow": "8fc9fa1fb0a302b8274410c3e101e9967e68b8a1",
+        "ownerEvidenceCommit": "d4d9256314d2ba6aaf1d022032173332e160cc7d",
+        "PHYS03_PHYS04": "OWNER_REPORTED_PARTIAL_VISUAL_EVIDENCE",
+        "PHYS09_PHYS10": "OPEN",
+        "stage02": "PARTIAL",
+        "stage03": "HOLD",
+        "securityLock": "retain",
+        "remediationLock": "retain",
+        "httpAssetIntegrity": 11,
+        "browserVersion": "143.0.7499.4",
+        "postRunPinsVerified": true,
+        "automatedGate": "FAIL"
+      }
+    },
+    "webkit": {
+      "job_id": 149437232394,
+      "report": {
+        "schema": "worknely.stage02.v106.delegated-lifecycle.v1.0.0",
+        "run": "48626135434",
+        "candidatePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "httpPolicy": "no-store",
+        "transport": "HTTP loopback (secure context), not physical Safari HTTPS",
+        "engine": "webkit",
+        "candidate": "V1.0.6-O06",
+        "baselineCandidate": "V1.0.5.2-O12",
+        "baselinePins": {
+          "NotoSans-Bold.ttf": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a",
+          "NotoSans-Regular.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+          "app.js": "357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6",
+          "coordinator.js": "88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac",
+          "core.js": "db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760",
+          "index.html": "0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433",
+          "jspdf-derived.js": "6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091",
+          "native-renderer.js": "1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900",
+          "pdf-ui.js": "bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f",
+          "profile-guard.js": "3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08",
+          "style.css": "c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"
+        },
+        "pdfExports": [],
+        "physicalDevices": 0,
+        "release": "HOLD",
+        "originalStrictGate": "REPORTED_SEPARATELY_NOT_WAIVED",
+        "diagnostic": "headful Chromium strict lifecycle and cross-engine PDF exports; native WebKit lifecycle in separate job; no CDP or request routing; HTTP policy unmodified",
+        "calibrations": [],
+        "cases": [
+          {
+            "name": "B01_prepared_history",
+            "status": "PASS",
+            "before": {
+              "fieldsEmpty": false,
+              "previewEmpty": false,
+              "scoreEmpty": false,
+              "pdfPreviewEmpty": true,
+              "pdfDownloadDisabled": false,
+              "counts": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cookiePresent": false,
+              "controller": false,
+              "admitted": true,
+              "events": [
+                {
+                  "type": "pageshow",
+                  "persisted": false
+                }
+              ],
+              "documentId": "6c058489e478057cdec2f21a6884a36f",
+              "navigationType": "navigate"
+            },
+            "samples": [
+              {
+                "elapsedMs": 8,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "316ede403eeea3ca39137531d0b7491f",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 259,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "316ede403eeea3ca39137531d0b7491f",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 1008,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "316ede403eeea3ca39137531d0b7491f",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 10009,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "316ede403eeea3ca39137531d0b7491f",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "actualBFCacheObserved": false,
+            "freshHistoryObserved": true,
+            "network": {
+              "observedRequests": 19,
+              "unexpectedURLs": 0,
+              "failedRequests": 0,
+              "pageErrors": 0,
+              "consoleErrors": 0
+            },
+            "scope": "B01/B02/B03 automated only; sampling begins after trusted return and readiness, not before first paint"
+          },
+          {
+            "name": "B02_preview_history",
+            "status": "PASS",
+            "before": {
+              "fieldsEmpty": false,
+              "previewEmpty": false,
+              "scoreEmpty": false,
+              "pdfPreviewEmpty": false,
+              "pdfDownloadDisabled": true,
+              "counts": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "cookiePresent": false,
+              "controller": false,
+              "admitted": true,
+              "events": [
+                {
+                  "type": "pageshow",
+                  "persisted": false
+                }
+              ],
+              "documentId": "4af2fafd9035f03a2bc330a295076e2e",
+              "navigationType": "navigate"
+            },
+            "samples": [
+              {
+                "elapsedMs": 7,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "85e4803703229474aa1027f60b6bbdcd",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 259,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "85e4803703229474aa1027f60b6bbdcd",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 1008,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "85e4803703229474aa1027f60b6bbdcd",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              },
+              {
+                "elapsedMs": 10008,
+                "state": {
+                  "fieldsEmpty": true,
+                  "previewEmpty": true,
+                  "scoreEmpty": true,
+                  "pdfPreviewEmpty": true,
+                  "pdfDownloadDisabled": true,
+                  "counts": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "cookiePresent": false,
+                  "controller": false,
+                  "admitted": true,
+                  "events": [
+                    {
+                      "type": "pageshow",
+                      "persisted": false
+                    }
+                  ],
+                  "documentId": "85e4803703229474aa1027f60b6bbdcd",
+                  "navigationType": "back_forward",
+                  "cancelDisabled": true,
+                  "pdfStatus": "Not prepared.",
+                  "individualFields": [
+                    {
+                      "id": "fullName",
+                      "empty": true
+                    },
+                    {
+                      "id": "professionalTitle",
+                      "empty": true
+                    },
+                    {
+                      "id": "contact",
+                      "empty": true
+                    },
+                    {
+                      "id": "summary",
+                      "empty": true
+                    },
+                    {
+                      "id": "experience",
+                      "empty": true
+                    },
+                    {
+                      "id": "education",
+                      "empty": true
+                    },
+                    {
+                      "id": "skills",
+                      "empty": true
+                    },
+                    {
+                      "id": "resume",
+                      "empty": true
+                    },
+                    {
+                      "id": "job",
+                      "empty": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "actualBFCacheObserved": false,
+            "freshHistoryObserved": true,
+            "network": {
+              "observedRequests": 19,
+              "unexpectedURLs": 0,
+              "failedRequests": 0,
+              "pageErrors": 0,
+              "consoleErrors": 0
+            },
+            "scope": "B01/B02/B03 automated only; sampling begins after trusted return and readiness, not before first paint"
+          },
+          {
+            "name": "B04_real_expiry",
+            "status": "FAIL",
+            "errorType": "KeyError",
+            "reason": "'pdfEmpty'"
+          },
+          {
+            "name": "B05_ready_cancel",
+            "status": "FAIL",
+            "errorType": "KeyError",
+            "reason": "'pdfEmpty'"
+          },
+          {
+            "name": "B05_stale_coordinator",
+            "status": "PASS",
+            "checks": {
+              "renderPending": true,
+              "renderAborted": true,
+              "renderCancelled": true,
+              "overlapDenied": true,
+              "lateRenderRejected": true,
+              "inspectCancelled": true,
+              "lateInspectRejected": true
+            },
+            "network": {
+              "observedRequests": 9,
+              "unexpectedURLs": 0,
+              "failedRequests": 0,
+              "pageErrors": 0,
+              "consoleErrors": 0
+            },
+            "scope": "B05 exact coordinator with injected deterministic test adapters, not real renderer delay or physical device"
+          }
+        ],
+        "scope": "Automated loopback browser evidence only; not owner iPhone physical acceptance",
+        "sourceWorkflow": "8fc9fa1fb0a302b8274410c3e101e9967e68b8a1",
+        "ownerEvidenceCommit": "d4d9256314d2ba6aaf1d022032173332e160cc7d",
+        "PHYS03_PHYS04": "OWNER_REPORTED_PARTIAL_VISUAL_EVIDENCE",
+        "PHYS09_PHYS10": "OPEN",
+        "stage02": "PARTIAL",
+        "stage03": "HOLD",
+        "securityLock": "retain",
+        "remediationLock": "retain",
+        "httpAssetIntegrity": 11,
+        "browserVersion": "26.0",
+        "postRunPinsVerified": true,
+        "automatedGate": "FAIL"
+      }
+    }
+  }
+}
