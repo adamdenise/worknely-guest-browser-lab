@@ -1,0 +1,229 @@
+{
+  "schema": "worknely.stage02.physical-https-positive-repeatability.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-operated synthetic diagnostic; not exact candidate physical or independent acceptance",
+  "source": {
+    "admissionCommit": "a5d3cbd19d604af038b98900f561a6a703c6191e",
+    "D03Commit": "13105f586d9794f16c22b4744814523685e50c36",
+    "D01Commit": "b30f32a27c48fa52264c20c00e303b16125cd2d1",
+    "D02Commit": "a75e463644625f6bd369ffbc26a06f2b7cc11136",
+    "D04Commit": "97f9ff822c027f963cbea63aa3f7ab874a1a0eb4",
+    "negativeReloadCommit": "93bcb4afb5a9a0f9e52016d4a8e01a51c65bf78a",
+    "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+    "version": "1.0.0"
+  },
+  "device": {
+    "family": "iPhone, owner operated",
+    "browser": "UNCONFIRMED_EXACT_IDENTITY",
+    "osVersion": "NOT_VERIFIED",
+    "independentObserver": false
+  },
+  "trials": [
+    {
+      "case": "d03",
+      "policy": "private, max-age=60",
+      "mode": "minimal",
+      "baseline": {
+        "documentId": "c7d785d8-4bb0-4e66-8b55-ccb6ab8fbd4b",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "navigate",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "cf939aa526149e05f48222b4e5b6b66259e8d5cd1ded0c589efebdfb3bb9f862"
+      },
+      "returned": {
+        "documentId": "c7d785d8-4bb0-4e66-8b55-ccb6ab8fbd4b",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          },
+          {
+            "seq": 2,
+            "kind": "pagehide",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          },
+          {
+            "seq": 3,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "navigate",
+        "verdict": "RESTORE_OBSERVED",
+        "screenshotSHA256": "92a20491a56006e76f64ca551e62d9097e90bf786ceff098b0adb47c7b4f98b0"
+      },
+      "classification": "STRICT_POSITIVE_OWNER_OBSERVATION"
+    },
+    {
+      "case": "d04",
+      "policy": "private, max-age=60",
+      "mode": "extended",
+      "baseline": {
+        "documentId": "367c1cf4-5df6-4eab-bb3f-737a30d8ebdf",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [
+          {
+            "seq": 2,
+            "trusted": true,
+            "visible": "visible"
+          }
+        ],
+        "overflow": false,
+        "trustedClicks": 1,
+        "mutations": 1,
+        "navigationType": "navigate",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "1fe4e132dc72fe2606ecf02d2cc22bd669a5cea029fd1be73af4efe3488da517"
+      },
+      "returned": {
+        "documentId": "367c1cf4-5df6-4eab-bb3f-737a30d8ebdf",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          },
+          {
+            "seq": 4,
+            "kind": "pagehide",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          },
+          {
+            "seq": 7,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [
+          {
+            "seq": 2,
+            "trusted": true,
+            "visible": "visible"
+          },
+          {
+            "seq": 3,
+            "trusted": true,
+            "visible": "visible"
+          },
+          {
+            "seq": 5,
+            "trusted": true,
+            "visible": "hidden"
+          },
+          {
+            "seq": 6,
+            "trusted": true,
+            "visible": "visible"
+          }
+        ],
+        "overflow": false,
+        "trustedClicks": 2,
+        "mutations": 1,
+        "navigationType": "navigate",
+        "verdict": "RESTORE_OBSERVED",
+        "screenshotSHA256": [
+          "757a26ade468424badf4a9f70b3af28447873db0d34bf18acb8eb59474c956a1",
+          "ab578c68c79b4f9749bb56a8dc8df6820e32b14e1a1a27e25ff14ad4227c583a"
+        ]
+      },
+      "classification": "STRICT_POSITIVE_OWNER_OBSERVATION"
+    }
+  ],
+  "matrix": {
+    "D01": {
+      "restored": 0,
+      "newDocuments": 2,
+      "inconclusive": 0
+    },
+    "D02": {
+      "restored": 0,
+      "newDocuments": 2,
+      "inconclusive": 0
+    },
+    "D03": {
+      "restored": 2,
+      "newDocuments": 0,
+      "inconclusive": 1
+    },
+    "D04": {
+      "restored": 2,
+      "newDocuments": 0,
+      "inconclusive": 0
+    }
+  },
+  "totals": {
+    "configurationCoverage": 4,
+    "conclusiveHistoryTrials": 8,
+    "strictRestorations": 4,
+    "newDocuments": 4,
+    "inconclusiveHistoryTrials": 1,
+    "negativeReloadTrials": 1,
+    "negativeReloadChecksPassed": 7
+  },
+  "decision": {
+    "positiveRepeatability": "SUCCESS_4_OF_4_TARGETED_POSITIVE_OBSERVATIONS",
+    "fourCellCoverage": "SUCCESS_4_OF_4",
+    "negativeReload": "SUCCESS_7_OF_7_ONE_TRIAL",
+    "D01StrictRestoration": "FAIL_0_OF_2",
+    "D02StrictRestoration": "FAIL_0_OF_2",
+    "browserIdentity": "OPEN",
+    "exactCandidatePhysicalBFCache": "OPEN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Five screenshot hashes calculated from mounted conversation attachments; images not published. Prior reports' screenshot hashes also rechecked against available mounted files and match the previously recorded values.",
+    "Supplementary trials have distinct document IDs but are in one owner session, not independent browser sessions. No separate neutral-page screenshot for either supplementary trial; trusted lifecycle events and before/after screenshots provide the restoration evidence.",
+    "Browser identity/version and iOS version unverified; no independent attestation.",
+    "Association with policy in this session is not sole causality or a universal browser rule. Synthetic marker retention/reset is not product confidentiality evidence.",
+    "No changes to candidate, fixture, security policies or deployment."
+  ]
+}
