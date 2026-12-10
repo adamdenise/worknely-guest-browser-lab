@@ -421,7 +421,7 @@ jobs:
                   expect(p.locator('#pdf-download')).to_be_disabled(timeout=15000)
                   after=detailed(p)
                   elapsed=round((time.monotonic()-t)*1000)
-                  assert after['cancelDisabled'] and after['pdfEmpty'] and clean(after) and 'expired' in after['pdfStatus'].lower()
+                  assert after['cancelDisabled'] and after['pdfPreviewEmpty'] and clean(after) and 'expired' in after['pdfStatus'].lower()
                   assert 110000<=elapsed<=126000
                   return {'status':'PASS','before':before,'near110s':near,'after':after,'elapsedMsFromPreparedObservation':elapsed,'network':network_check(obs),'scope':'B04 real elapsed runner time, no virtual clock; not iOS'}
               finally:ctx.close()
@@ -433,7 +433,7 @@ jobs:
                   expect(p.locator('#pdf-download')).to_be_disabled()
                   p.wait_for_timeout(1000)
                   after=detailed(p)
-                  assert after['cancelDisabled'] and after['pdfEmpty'] and clean(after)
+                  assert after['cancelDisabled'] and after['pdfPreviewEmpty'] and clean(after)
                   return {'status':'PASS','before':before,'after':after,'network':network_check(obs),'scope':'B05 ready UI cancellation, not in-flight'}
               finally:ctx.close()
           def stale_case(browser):
