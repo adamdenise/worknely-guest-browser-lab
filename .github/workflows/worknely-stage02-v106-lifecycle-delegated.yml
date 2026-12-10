@@ -1,0 +1,499 @@
+# Stage 02 authorized standard-runner execution; exact overlay and baseline retained.
+name: Worknely Stage 02 V1.0.6 Delegated Lifecycle Evidence
+'on':
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/worknely-stage02-v106-lifecycle-delegated.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: worknely-stage02-v106-lifecycle-delegated
+  cancel-in-progress: false
+jobs:
+  browser:
+    if: ${{ github.repository == 'adamdenise/worknely-guest-browser-lab' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      PYTHONUNBUFFERED: '1'
+      BUNDLE_SHA: 356e75ae7de1e372d06ed667ff781f1c072fced55d0ba63a67437ca6c47ca65b
+      SOURCE_REF: 04e19540259e8b51cb9832c2e01fc4a852bc952a
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Checkout isolated lab
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Admit exact synthetic bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$BUNDLE_SHA  browser-lab-input.zip" | sha256sum --check
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'worknely-evidence'
+          root.mkdir(mode=0o700, exist_ok=False)
+          with zipfile.ZipFile('browser-lab-input.zip') as z:
+              m = json.loads(z.read('bundle-manifest.json'))
+              names = z.namelist()
+              assert len(names) == len(set(names)) == 17
+              assert set(names) == {'bundle-manifest.json'} | {x['path'] for x in m['files']}
+              for x in m['files']:
+                  n = x['path']
+                  p = pathlib.PurePosixPath(n)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in n
+                  b = z.read(n)
+                  assert len(b) == x['bytes'] and hashlib.sha256(b).hexdigest() == x['sha256']
+                  q = root / n
+                  q.parent.mkdir(parents=True, exist_ok=True)
+                  q.write_bytes(b)
+          print('BUNDLE_ADMISSION_PASS 16/16')
+          PY
+      - name: Retrieve pinned public font dependencies inside runner only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence/app"
+          base="https://raw.githubusercontent.com/adamdenise/resume-optimization-toolkit/$SOURCE_REF/assets/pdf-export/fonts/noto-sans"
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 "$base/NotoSans-Regular.ttf" -o NotoSans-Regular.ttf
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location --max-time 60 "$base/NotoSans-Bold.ttf" -o NotoSans-Bold.ttf
+          echo 'b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5  NotoSans-Regular.ttf' | sha256sum --check
+          echo 'c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a  NotoSans-Bold.ttf' | sha256sum --check
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          p=pathlib.Path('.')
+          pins=json.loads(pathlib.Path('../app-pins.json').read_text())
+          assert set(x.name for x in p.iterdir())==set(pins)
+          assert all(x.is_file() and not x.is_symlink() and hashlib.sha256(x.read_bytes()).hexdigest()==pins[x.name] for x in p.iterdir())
+          print('CANDIDATE_ASSET_PINS_PASS 10/10')
+          PY
+      - name: Apply exact V1.0.4 remediation overlay in temporary fixture only
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '60d69572eb34fb4a67800f39eacfbf7ac340356f59905411d39b98347ae38e8b  stage02/stage02-overlay.zip' | sha256sum --check
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'worknely-evidence' / 'overlay'
+          root.mkdir(mode=0o700, exist_ok=False)
+          with zipfile.ZipFile('stage02/stage02-overlay.zip') as z:
+              allowed = {'candidate-pins.json','extended_browser.py','profile-guard.js','remediate.py'}
+              assert len(z.namelist()) == len(set(z.namelist())) == 4 and set(z.namelist()) == allowed
+              for n in allowed:
+                  (root/n).write_bytes(z.read(n))
+          PY
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 overlay/remediate.py . > "$RUNNER_TEMP/wn-derived.json"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          expected = json.loads(pathlib.Path('overlay/candidate-pins.json').read_text())
+          actual = json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'wn-derived.json').read_text())
+          assert expected == actual
+          pins = actual['after']
+          root = pathlib.Path('app')
+          assert len(pins) == 11 and {p.name for p in root.iterdir()} == set(pins)
+          assert all(p.is_file() and not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest() == pins[p.name] for p in root.iterdir())
+          print('STAGE02_V104_DERIVATION_PASS 11/11')
+          PY
+          cp overlay/extended_browser.py tools/extended_browser.py
+          for p in core app profile-guard pdf-ui; do node --check "app/$p.js"; done
+      - name: Derive bounded CSS reflow candidate V1.0.5.2-O12 in temporary fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib
+          assert __debug__
+          root=pathlib.Path('app')
+          old=json.loads(pathlib.Path('overlay/candidate-pins.json').read_text())['after']
+          digest=lambda b:hashlib.sha256(b).hexdigest()
+          def verify(pins):
+              assert len(pins)==11 and {p.name for p in root.iterdir()}==set(pins)
+              assert all(p.is_file() and not p.is_symlink() and digest(p.read_bytes())==pins[p.name] for p in root.iterdir())
+          verify(old)
+          css=(root/'style.css').read_bytes()
+          html=(root/'index.html').read_bytes()
+          assert digest(css)=='595e16d69b01ccf27a9ca379cd41642b90fde58f2f4f8702cb652adb12073a4e'
+          assert digest(html)=='daf95946d75870a5c16a9eff47262399d23498a0aa04d752b7acec2882f54494'
+          addition=b'\n/* O12: narrow-screen text reflow; no clipping or font reduction. */\nbody{overflow-wrap:anywhere}\n.actions>button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word}\nselect{max-width:min(220px,100%);min-width:0}\n@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}.actions>button{display:block;flex:0 1 100%;width:100%}}\n'
+          newcss=css+addition
+          old_sri=base64.b64encode(hashlib.sha256(css).digest())
+          new_sri=base64.b64encode(hashlib.sha256(newcss).digest())
+          assert html.count(old_sri)==1
+          newhtml=html.replace(old_sri,new_sri)
+          assert digest(newcss)=='c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c'
+          assert digest(newhtml)=='0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433'
+          assert newhtml.replace(new_sri,old_sri)==html and newcss[:-len(addition)]==css
+          (root/'style.css').write_bytes(newcss);(root/'index.html').write_bytes(newhtml)
+          after=dict(old,**{'style.css':digest(newcss),'index.html':digest(newhtml)})
+          assert {n for n in old if old[n]!=after[n]}=={'style.css','index.html'}
+          verify(after)
+          # Synchronize only temporary derived manifests after admission against the exact V1.0.4 pins.
+          a=pathlib.Path('app-pins.json')
+          b=pathlib.Path('evidence/build.json')
+          j=json.loads(b.read_text())
+          assert json.loads(a.read_text())==j['derived']==old
+          assert {n for n in old if old[n]!=after[n]}=={'style.css','index.html'}
+          verify(after)
+          a.write_text(json.dumps(after,indent=2)+'\n')
+          j['derived']=after
+          j['o12Reflow']='V1.0.5.2-O12'
+          b.write_text(json.dumps(j,indent=2)+'\n')
+          assert json.loads(a.read_text())==json.loads(b.read_text())['derived']==after
+          print('O12_SERVER_AND_HARNESS_MANIFEST_SYNC_PASS')
+          pathlib.Path('o12-derived-pins.json').write_text(json.dumps(after,sort_keys=True))
+          print('O12_DERIVED_CANDIDATE_11_PINS_PASS_9_UNCHANGED')
+          PY
+      - name: Derive secure offline font delivery candidate V1.0.6-O06
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          python3 - <<'PY'
+          import base64,hashlib,json,pathlib,re
+          assert __debug__
+          app=pathlib.Path('app')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          old=json.loads(pathlib.Path('o12-derived-pins.json').read_text())
+          assert len(old)==11 and {p.name for p in app.iterdir()}==set(old)
+          assert all(p.is_file() and not p.is_symlink() and sha(p.read_bytes())==old[p.name] for p in app.iterdir())
+          assert old['native-renderer.js']=='1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900'
+          assert old['index.html']=='0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433'
+          expected={'NotoSans-Regular.ttf':(569208,'b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5'),'NotoSans-Bold.ttf':(575740,'c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a')}
+          encoded={}
+          for n,(size,digest) in expected.items():
+              b=(app/n).read_bytes()
+              assert len(b)==size and sha(b)==digest==old[n]
+              encoded[n]=base64.b64encode(b).decode('ascii')
+              assert base64.b64decode(encoded[n],validate=True)==b
+          oldfn="""async function loadFont(name,signal){
+           const pin=FONT_PINS[name],url=new URL('/'+name,location.href);if(url.origin!==location.origin)throw Error('FONT_ORIGIN');
+           const r=await fetch(url.href,{mode:'same-origin',credentials:'omit',redirect:'error',cache:'no-store',signal});if(!r.ok||r.redirected)throw Error('FONT_FETCH');
+           const b=new Uint8Array(await r.arrayBuffer());if(b.length!==pin.bytes)throw Error('FONT_SIZE');
+           const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==pin.sha256)throw Error('FONT_PIN');
+           let str='';for(let i=0;i<b.length;i+=8192)str+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(str);
+          }"""
+          newfn='// Build-derived public font payloads only; no CV data, persistence or network fallback.\nconst INLINE_FONT_BYTES=Object.freeze('+json.dumps(encoded,separators=(',',':'))+');\n'+"""async function loadFont(name,signal){
+           if(signal.aborted)throw Error('CANCELLED');
+           const pin=FONT_PINS[name],encoded=Object.hasOwn(INLINE_FONT_BYTES,name)?INLINE_FONT_BYTES[name]:null;
+           if(!pin||typeof encoded!=='string')throw Error('FONT_MISSING');
+           const b=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));if(b.length!==pin.bytes)throw Error('FONT_SIZE');
+           const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==pin.sha256)throw Error('FONT_PIN');
+           if(signal.aborted)throw Error('CANCELLED');
+           return encoded;
+          }"""
+          renderer=(app/'native-renderer.js').read_bytes()
+          assert renderer.count(oldfn.encode())==1,'EXACT_FONT_FUNCTION_NOT_FOUND'
+          changed=renderer.replace(oldfn.encode(),newfn.encode())
+          assert changed.replace(newfn.encode(),oldfn.encode())==renderer
+          assert not re.search(rb'\bfetch\s*\(',changed),'UNEXPECTED_RENDERER_FETCH'
+          html=(app/'index.html').read_bytes()
+          old_sri=base64.b64encode(hashlib.sha256(renderer).digest())
+          new_sri=base64.b64encode(hashlib.sha256(changed).digest())
+          old_tag=b'src="/native-renderer.js" integrity="sha256-'+old_sri+b'"'
+          new_tag=b'src="/native-renderer.js" integrity="sha256-'+new_sri+b'"'
+          assert html.count(old_tag)==1,'EXACT_RENDERER_SRI_NOT_FOUND'
+          newhtml=html.replace(old_tag,new_tag)
+          assert newhtml.replace(new_tag,old_tag)==html
+          (app/'native-renderer.js').write_bytes(changed);(app/'index.html').write_bytes(newhtml)
+          after=dict(old,**{'native-renderer.js':sha(changed),'index.html':sha(newhtml)})
+          assert {n for n in old if old[n]!=after[n]}=={'index.html','native-renderer.js'}
+          assert all(p.is_file() and not p.is_symlink() and sha(p.read_bytes())==after[p.name] for p in app.iterdir())
+          for m in re.finditer(rb'(?:href|src)="/([^"/]+)" integrity="sha256-([^"]+)"',newhtml):
+              assert base64.b64encode(hashlib.sha256((app/m[1].decode()).read_bytes()).digest())==m[2]
+          a=pathlib.Path('app-pins.json');b=pathlib.Path('evidence/build.json')
+          j=json.loads(b.read_text());assert json.loads(a.read_text())==j['derived']==old
+          a.write_text(json.dumps(after,indent=2)+'\n');j['derived']=after;j['o06FontDelivery']='V1.0.6-O06';b.write_text(json.dumps(j,indent=2)+'\n')
+          pathlib.Path('o06-derived-pins.json').write_text(json.dumps(after,sort_keys=True))
+          print('FONT_DELIVERY_DERIVATION_PASS',json.dumps({'baseline':old,'derived':after,'changed':['native-renderer.js','index.html'],'unchanged':9,'rendererBytesBefore':len(renderer),'rendererBytesAfter':len(changed),'fontBytes':{n:v[0] for n,v in expected.items()}},sort_keys=True))
+          PY
+          node --check app/native-renderer.js
+      - name: Install version-pinned browser test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/wn-venv"
+          "$RUNNER_TEMP/wn-venv/bin/python" -m pip install --only-binary=:all: playwright==1.57.0 PyMuPDF==1.26.7 pyee==13.0.1 greenlet==3.5.1 typing-extensions==4.16.0
+          "$RUNNER_TEMP/wn-venv/bin/python" -m pip check
+          "$RUNNER_TEMP/wn-venv/bin/python" -m playwright install --with-deps "$ENGINE"
+          command -v xvfb-run
+          command -v xauth
+      - name: Test delegated behavioral lifecycle, expiry and cancellation on exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/worknely-evidence"
+          xvfb-run -a "$RUNNER_TEMP/wn-venv/bin/python" -B - <<'PY'
+          import hashlib, json, os, pathlib, sys, time, urllib.request, threading
+          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+          from playwright.sync_api import sync_playwright, expect
+          sys.path.insert(0,str(pathlib.Path('tools').resolve()))
+          import extended_browser as ext
+          assert __debug__
+          ext.check_policy()
+          app=pathlib.Path('app').resolve()
+          pins=json.loads(pathlib.Path('o06-derived-pins.json').read_text())
+          baseline_expected=json.loads('{"NotoSans-Bold.ttf":"c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a","NotoSans-Regular.ttf":"b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5","app.js":"357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6","coordinator.js":"88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac","core.js":"db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760","index.html":"0fb8d9b701cd81cbe9f8ebfdbfdb66ea810be9ffb177696431dc7245e7f0d433","jspdf-derived.js":"6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091","native-renderer.js":"1a4268f927eeeeb4f1c113550b31ae0966e54bffe4716407c7f94a419a4fc900","pdf-ui.js":"bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f","profile-guard.js":"3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08","style.css":"c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"}')
+          assert json.loads(pathlib.Path('o12-derived-pins.json').read_text())==baseline_expected
+          assert len(pins)==11 and set(pins)==set(baseline_expected)
+          assert {n for n in pins if pins[n]!=baseline_expected[n]}=={'index.html','native-renderer.js'}
+          assert pins==json.loads('{"NotoSans-Bold.ttf":"c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a","NotoSans-Regular.ttf":"b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5","app.js":"357c94b3004fa987dd46193f87729efa049e0a69e8795923762c66595f96fab6","coordinator.js":"88da8c55830f46dacec56ee13e7d57e3531f4ee6c18b14ae91beb75e8ccb1fac","core.js":"db4f8aa2410eb85fb58f3d2600652330a7bf898e0b0631980fa8834c9289d760","index.html":"5f84068f28b4a23b1c8fe377da60dddc22effb84cb30cc0f5b6ed87028da32f8","jspdf-derived.js":"6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091","native-renderer.js":"b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93","pdf-ui.js":"bf742e62aa28720c9cd99dc7cf7b496cbf610738d70a3a73e192875fb693b74f","profile-guard.js":"3062e4a4addcb5227f657f0ef0a29a089bd7e191799812dfd3d3c6e66596dd08","style.css":"c3c7bf56b70ebc0ffd435c63333b4103c3c8158890f9ab2b1cf4e7a9ffa6962c"}'),'EXACT_V106_PINS_REQUIRED'
+          expected=dict(pins)
+          def verify_derived():
+              assert len(pins)==11 and {x.name for x in app.iterdir()}==set(pins)
+              assert all(x.is_file() and not x.is_symlink() and hashlib.sha256(x.read_bytes()).hexdigest()==expected[x.name] for x in app.iterdir())
+              return pins
+          verify_derived()
+          engine=os.environ['ENGINE']
+          assert engine in ('chromium','webkit')
+          report={'schema':'worknely.stage02.v106.cross-engine.v1','run':os.environ['GITHUB_RUN_ID'],'candidatePins':pins,'httpPolicy':'no-store','transport':'HTTP loopback (secure context), not physical Safari HTTPS','engine':engine,'candidate':'V1.0.6-O06','baselineCandidate':'V1.0.5.2-O12','baselinePins':baseline_expected,'pdfExports':[],'physicalDevices':0,'release':'HOLD','originalStrictGate':'REPORTED_SEPARATELY_NOT_WAIVED','diagnostic':'headful Chromium strict lifecycle and cross-engine PDF exports; native WebKit lifecycle in separate job; no CDP or request routing; HTTP policy unmodified','calibrations':[],'cases':[]}
+          server=ext.make_server(app)
+          # Only the neutral destination is new; exact candidate routes and response policy remain unchanged.
+          Base=server.RequestHandlerClass
+          class Handler(Base):
+              def handle_request(self,head=False):
+                  if self.path=='/away':
+                      if self.headers.get_all('Host')!=[f'127.0.0.1:{self.server.server_port}']:
+                          return self.respond(400,head=head)
+                      return self.respond(200,b'<!doctype html><meta charset="utf-8"><title>Synthetic destination</title>','text/html; charset=utf-8',head)
+                  return super().handle_request(head)
+          server.RequestHandlerClass=Handler
+          ext.start(server)
+          origin=ext.base(server)
+          assert origin.startswith('http://127.0.0.1:')
+          class NeutralHandler(BaseHTTPRequestHandler):
+              def log_message(self,*a): pass
+              def do_GET(self):
+                  if self.path not in ('/a','/b','/favicon.ico'):
+                      self.send_error(404);return
+                  if self.headers.get_all('Host') not in ([f'localhost:{self.server.server_port}'],[f'127.0.0.1:{self.server.server_port}']):
+                      self.send_error(400);return
+                  body=b'<!doctype html><meta charset="utf-8"><title>Neutral BFCache calibration</title><p>No application or user data</p>'
+                  self.send_response(200)
+                  self.send_header('Content-Type','text/html; charset=utf-8')
+                  self.send_header('Content-Length',str(len(body)))
+                  self.send_header('Cache-Control','max-age=60')
+                  self.send_header('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+                  self.send_header('X-Content-Type-Options','nosniff')
+                  self.send_header('Referrer-Policy','no-referrer')
+                  self.end_headers();self.wfile.write(body)
+          neutral=ThreadingHTTPServer(('127.0.0.1',0),NeutralHandler)
+          threading.Thread(target=neutral.serve_forever,daemon=True).start()
+          away=f'http://localhost:{neutral.server_port}/b'
+          calibration=f'http://127.0.0.1:{neutral.server_port}/a'
+          allowed={origin+'/away',origin+'/',origin+'/favicon.ico',away,f'http://localhost:{neutral.server_port}/favicon.ico',calibration,f'http://127.0.0.1:{neutral.server_port}/favicon.ico'}|{origin+'/'+name for name in pins}
+          def observe(ctx,p):
+              seen=[]; failed=[]; errors=[]; console=[]
+              ctx.on('request',lambda r:seen.append(r.url))
+              ctx.on('requestfailed',lambda r:failed.append({'url':r.url,'failure':r.failure}))
+              p.on('pageerror',lambda e:errors.append(str(e)))
+              p.on('console',lambda m:console.append({'type':m.type,'text':m.text}))
+              return seen,failed,errors,console
+          def network_check(obs):
+              seen,failed,errors,console=obs
+              unexpected=[u for u in seen if u not in allowed]
+              assert seen and not unexpected and not failed and not errors, 'NETWORK_OR_RUNTIME_FAILURE'
+              assert not any(m['type']=='error' for m in console),'CONSOLE_ERROR'
+              return {'observedRequests':len(seen),'unexpectedURLs':len(unexpected),'failedRequests':len(failed),'pageErrors':len(errors),'consoleErrors':sum(m['type']=='error' for m in console)}
+          OBS="""(()=>{const q={id:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),events:[]};Object.defineProperty(window,'__wnBF',{value:q});for(const t of ['pagehide','pageshow'])addEventListener(t,e=>{if(e.isTrusted)q.events.push({type:t,persisted:e.persisted===true});});})()"""
+          def calibration_case(browser,enabled):
+              ctx=browser.new_context()
+              try:
+                  ctx.add_init_script(OBS)
+                  p=ctx.new_page()
+                  obs=observe(ctx,p)
+                  p.goto(calibration,wait_until='load')
+                  await_show(p)
+                  state=lambda: p.evaluate("()=>({documentId:window.__wnBF.id,events:window.__wnBF.events.slice(),navigationType:performance.getEntriesByType('navigation')[0]?.type})")
+                  before=state()
+                  p.goto(away,wait_until='load')
+                  assert p.url==away
+                  p.evaluate('history.back()')
+                  p.wait_for_url(calibration,wait_until='commit',timeout=15000)
+                  await_show(p,before)
+                  after=state()
+                  actual=after['documentId']==before['documentId'] and all(any(e['type']==t and e['persisted'] for e in after['events']) for t in ('pagehide','pageshow'))
+                  fresh=after['documentId']!=before['documentId'] and after['navigationType']=='back_forward' and any(e['type']=='pageshow' and not e['persisted'] for e in after['events'])
+                  return {'enabled':enabled,'actualBFCacheObserved':actual,'freshHistoryReturn':fresh,'before':before,'after':after,'network':network_check(obs),'status':'PASS_CALIBRATION' if (actual if enabled else fresh and not actual) else 'OPEN_CALIBRATION'}
+              finally:ctx.close()
+          def snap(p):
+              return p.evaluate("""async()=>({fieldsEmpty:[...document.querySelectorAll('input,textarea')].every(x=>!x.value),previewEmpty:!document.getElementById('preview').textContent,scoreEmpty:!document.getElementById('results').textContent,pdfPreviewEmpty:!document.getElementById('pdf-preview').textContent,pdfDownloadDisabled:document.getElementById('pdf-download').disabled,counts:[localStorage.length,sessionStorage.length,(await caches.keys()).length,(await indexedDB.databases()).length,(await navigator.serviceWorker.getRegistrations()).length],cookiePresent:!!document.cookie,controller:!!navigator.serviceWorker.controller,admitted:await WorknelyGuestProfileReady===true&&!WorknelyGuestProfileBlocked,events:window.__wnBF.events.slice(),documentId:window.__wnBF.id,navigationType:performance.getEntriesByType('navigation')[0]?.type})""")
+          def clean(s):
+              return s['admitted'] and s['counts']==[0,0,0,0,0] and not s['cookiePresent'] and not s['controller']
+          def cleared(s):
+              return clean(s) and all(s[k] is True for k in ('fieldsEmpty','previewEmpty','scoreEmpty','pdfPreviewEmpty','pdfDownloadDisabled'))
+          def prepared(s,mode):
+              return clean(s) and all(s[k] is False for k in ('fieldsEmpty','previewEmpty','scoreEmpty')) and ((mode=='prepared-pdf' and not s['pdfDownloadDisabled'] and s['pdfPreviewEmpty']) or (mode=='pdf-preview' and s['pdfDownloadDisabled'] and not s['pdfPreviewEmpty']))
+          def await_show(p,before=None):
+              deadline=time.monotonic()+15
+              while time.monotonic()<deadline:
+                  try:
+                      state=p.evaluate("()=>({id:window.__wnBF.id,events:window.__wnBF.events.slice(),nav:performance.getEntriesByType('navigation')[0]?.type})")
+                      shows=[e for e in state['events'] if e['type']=='pageshow']
+                      if shows and (before is None or (state['id']!=before['documentId'] and state['nav']=='back_forward') or (state['id']==before['documentId'] and any(e['persisted'] for e in shows))):
+                          return
+                  except Exception as e:
+                      if 'Execution context was destroyed' not in str(e) and 'Cannot read properties of undefined' not in str(e):raise
+                  p.wait_for_timeout(100)
+              raise AssertionError('TRUSTED_RETURN_PAGESHOW_NOT_OBSERVED')
+          report['schema']='worknely.stage02.v106.delegated-lifecycle.v1.0.0'
+          report['scope']='Automated loopback browser evidence only; not owner iPhone physical acceptance'
+          report['sourceWorkflow']='8fc9fa1fb0a302b8274410c3e101e9967e68b8a1'
+          report['ownerEvidenceCommit']='d4d9256314d2ba6aaf1d022032173332e160cc7d'
+          report['physicalDevices']=0
+          report['PHYS03_PHYS04']='OWNER_REPORTED_PARTIAL_VISUAL_EVIDENCE'
+          report['PHYS09_PHYS10']='OPEN'
+          report['stage02']='PARTIAL'
+          report['stage03']='HOLD'
+          report['securityLock']='retain'
+          report['remediationLock']='retain'
+          report['calibrations']=[]
+          report['cases']=[]
+          def context(browser):
+              ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,accept_downloads=False)
+              ctx.add_init_script(OBS)
+              p=ctx.new_page()
+              obs=observe(ctx,p)
+              p.goto(origin+'/',wait_until='load')
+              ext.check_ready(p)
+              await_show(p)
+              assert cleared(snap(p))
+              return ctx,p,obs
+          def populate(p,mode):
+              for id in ('sample','build','analyze'):p.locator('#'+id).click()
+              if mode=='prepared-pdf':
+                  p.locator('#pdf-prepare').click()
+                  expect(p.locator('#pdf-download')).to_be_enabled(timeout=25000)
+              else:
+                  p.locator('#pdf-preview-btn').click()
+                  expect(p.locator('#pdf-preview')).not_to_be_empty()
+              s=snap(p)
+              assert prepared(s,mode),'BEFORE_STATE_NOT_PROVEN'
+              assert p.evaluate("()=>[...document.querySelectorAll('input,textarea')].every(e=>!!e.value)"),'POPULATED_FIELDS_REQUIRED'
+              return s
+          def detailed(p):
+              s=snap(p)
+              s['cancelDisabled']=p.locator('#pdf-cancel').is_disabled()
+              s['pdfStatus']=p.locator('#pdf-status').text_content()
+              s['individualFields']=p.evaluate("()=>[...document.querySelectorAll('input,textarea')].map(e=>({id:e.id,empty:!e.value}))")
+              return s
+          def history_case(browser,mode):
+              ctx,p,obs=context(browser)
+              try:
+                  before=populate(p,mode)
+                  p.goto(origin+'/away',wait_until='load')
+                  assert p.url==origin+'/away'
+                  p.evaluate('history.back()')
+                  p.wait_for_url(origin+'/',wait_until='commit',timeout=15000)
+                  await_show(p,before)
+                  ext.check_ready(p)
+                  t=time.monotonic()
+                  samples=[]
+                  for ms in (0,250,1000,10000):
+                      remaining=ms-(time.monotonic()-t)*1000
+                      if remaining>0:p.wait_for_timeout(remaining)
+                      s=detailed(p)
+                      samples.append({'elapsedMs':round((time.monotonic()-t)*1000),'state':s})
+                  last=samples[-1]['state']
+                  actual=all(x['state']['documentId']==before['documentId'] and x['state']['events']==[{'type':'pageshow','persisted':False},{'type':'pagehide','persisted':True},{'type':'pageshow','persisted':True}] for x in samples)
+                  fresh=all(x['state']['documentId']!=before['documentId'] and x['state']['navigationType']=='back_forward' and x['state']['events']==[{'type':'pageshow','persisted':False}] for x in samples)
+                  safe=all(cleared(x['state']) and x['state']['cancelDisabled'] for x in samples)
+                  net=network_check(obs)
+                  assert not ctx.cookies()
+                  return {'status':'PASS' if safe and (actual or fresh) else 'FAIL','before':before,'samples':samples,'actualBFCacheObserved':actual,'freshHistoryObserved':fresh,'network':net,'scope':'B01/B02/B03 automated only; sampling begins after trusted return and readiness, not before first paint'}
+              finally:ctx.close()
+          def expiry_case(browser):
+              ctx,p,obs=context(browser)
+              try:
+                  before=populate(p,'prepared-pdf')
+                  t=time.monotonic()
+                  p.wait_for_timeout(110000)
+                  near=detailed(p)
+                  assert not near['pdfDownloadDisabled'],'EARLY_EXPIRATION'
+                  expect(p.locator('#pdf-download')).to_be_disabled(timeout=15000)
+                  after=detailed(p)
+                  elapsed=round((time.monotonic()-t)*1000)
+                  assert after['cancelDisabled'] and after['pdfEmpty'] and clean(after) and 'expired' in after['pdfStatus'].lower()
+                  assert 110000<=elapsed<=126000
+                  return {'status':'PASS','before':before,'near110s':near,'after':after,'elapsedMsFromPreparedObservation':elapsed,'network':network_check(obs),'scope':'B04 real elapsed runner time, no virtual clock; not iOS'}
+              finally:ctx.close()
+          def cancel_case(browser):
+              ctx,p,obs=context(browser)
+              try:
+                  before=populate(p,'prepared-pdf')
+                  p.locator('#pdf-cancel').click()
+                  expect(p.locator('#pdf-download')).to_be_disabled()
+                  p.wait_for_timeout(1000)
+                  after=detailed(p)
+                  assert after['cancelDisabled'] and after['pdfEmpty'] and clean(after)
+                  return {'status':'PASS','before':before,'after':after,'network':network_check(obs),'scope':'B05 ready UI cancellation, not in-flight'}
+              finally:ctx.close()
+          def stale_case(browser):
+              ctx,p,obs=context(browser)
+              try:
+                  checks=p.evaluate("""async()=>{
+                    const out={};const C=WorknelyPDFCoordinator;
+                    const fields={fullName:'Alex Example',professionalTitle:'',contact:'',summary:'',experience:'',education:'',skills:''};
+                    const settings={templateId:'ats',paperFormat:'a4',documentLanguage:'en'};
+                    const bytes=new Uint8Array(120);bytes.set([37,80,68,70,45]);
+                    const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
+                    const tick=()=>new Promise(r=>setTimeout(r,0));
+                    let r=deferred(), signal;
+                    const a=C.createCoordinator({render:(_q,s)=>{signal=s;return r.promise},inspect:async()=>({ok:true,pages:1})});
+                    let pending=a.prepare(fields,settings);
+                    out.renderPending=a.state().busy;
+                    a.clear();out.renderAborted=signal.aborted;out.renderCancelled=(await pending).reason==='CANCELLED';
+                    out.overlapDenied=(await a.prepare(fields,settings)).reason==='BUSY';
+                    r.resolve(bytes);await tick();out.lateRenderRejected=!a.state().ready&&!a.state().busy&&!a.take({explicit:true}).ok;
+                    const inspect=deferred();let started=deferred();
+                    const b=C.createCoordinator({render:async()=>bytes,inspect:()=>{started.resolve();return inspect.promise}});
+                    pending=b.prepare(fields,settings);await started.promise;b.clear();out.inspectCancelled=(await pending).reason==='CANCELLED';
+                    inspect.resolve({ok:true,pages:1});await tick();out.lateInspectRejected=!b.state().ready&&!b.state().busy&&!b.take({explicit:true}).ok;
+                    return out;
+                  }""")
+                  return {'status':'PASS' if len(checks)==7 and all(checks.values()) else 'FAIL','checks':checks,'network':network_check(obs),'scope':'B05 exact coordinator with injected deterministic test adapters, not real renderer delay or physical device'}
+              finally:ctx.close()
+          try:
+              for name,digest in pins.items():
+                  route='/' if name=='index.html' else '/'+name
+                  with urllib.request.urlopen(origin+route,timeout=5) as r:
+                      assert r.headers.get('Cache-Control')=='no-store'
+                      assert hashlib.sha256(r.read()).hexdigest()==digest
+              report['httpAssetIntegrity']=11
+              with sync_playwright() as pw:
+                  opts={'headless':False}
+                  if engine=='chromium':opts.update(channel='chromium',ignore_default_args=['--disable-back-forward-cache'])
+                  browser=getattr(pw,engine).launch(**opts)
+                  report['browserVersion']=browser.version
+                  try:
+                      for name,fn in [('B01_prepared_history',lambda:history_case(browser,'prepared-pdf')),('B02_preview_history',lambda:history_case(browser,'pdf-preview')),('B04_real_expiry',lambda:expiry_case(browser)),('B05_ready_cancel',lambda:cancel_case(browser)),('B05_stale_coordinator',lambda:stale_case(browser))]:
+                          try:record=fn()
+                          except Exception as e:record={'status':'FAIL','errorType':type(e).__name__,'reason':str(e)[:1200]}
+                          report['cases'].append(dict(name=name,**record))
+                          print('DELEGATED_CASE',name,record['status'],flush=True)
+                  finally:browser.close()
+              assert verify_derived()==pins
+              report['postRunPinsVerified']=True
+          finally:
+              neutral.shutdown();neutral.server_close();ext.stop(server)
+          report['automatedGate']='PASS' if len(report['cases'])==5 and all(c['status']=='PASS' for c in report['cases']) else 'FAIL'
+          print('WORKNELY_V106_DELEGATED_LIFECYCLE_BEGIN')
+          print(json.dumps(report,indent=2))
+          print('WORKNELY_V106_DELEGATED_LIFECYCLE_END')
+          sys.exit(0 if report['automatedGate']=='PASS' else 2)
+          PY
+      - name: Remove temporary candidate and output
+        if: always()
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/worknely-evidence" "$RUNNER_TEMP/wn-result.json" "$RUNNER_TEMP/wn-extended.json" "$RUNNER_TEMP/wn-derived.json" "$RUNNER_TEMP/wn-venv"
+          echo 'Release authorization: NOT GRANTED. Physical devices: NOT RUN.'
+
