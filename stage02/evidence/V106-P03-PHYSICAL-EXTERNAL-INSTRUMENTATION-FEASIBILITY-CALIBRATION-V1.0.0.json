@@ -1,0 +1,273 @@
+{
+  "schema": "worknely.stage02.p03.external-instrumentation-feasibility.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Read-only source review, external tooling feasibility, offline replay of existing owner observations and classifier negative input checks. No external physical calibration performed.",
+  "source": {
+    "architectureCommit": "3ba804a8af75ed9c753a151063fc4752af38ec66",
+    "identityCommit": "452203c2c4424f3937b5f2612fcdbfd10b4aadbd",
+    "readmissionCommit": "35d476d77eb0614162f85dab7ec97be6a1769925",
+    "admissionRun": 48408250645,
+    "admissionJob": 149420859507,
+    "diagnosticSourceCommit": "a5d3cbd19d604af038b98900f561a6a703c6191e",
+    "diagnosticSourceBlob": "7d72d81f71b50ba2800c8c94902613b13732166a",
+    "candidate": "V1.0.6-O06",
+    "siteZipSHA256": "745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55"
+  },
+  "environment": {
+    "deviceFamily": "iPhone",
+    "osVersion": "27.2.1",
+    "browser": "Firefox iOS",
+    "version": "161.1",
+    "build": "81395",
+    "engine": "UNVERIFIED",
+    "identityProvenance": "owner statement and subsequent settings screenshots",
+    "budgetEUR": 0
+  },
+  "feasibility": [
+    {
+      "method": "Apple Web Inspector",
+      "status": "BLOCKED_NO_MAC_AND_UNCONFIRMED_APP_INSPECTABILITY",
+      "sources": [
+        "https://developer.apple.com/documentation/safari-developer-tools/inspecting-ios",
+        "https://webkit.org/blog/13936/enabling-the-inspection-of-web-content-in-apps/"
+      ]
+    },
+    {
+      "method": "Appium XCUITest",
+      "status": "BLOCKED_NO_MAC_XCODE_OR_DEVICE_AGENT",
+      "sources": [
+        "https://appium.github.io/appium-xcuitest-driver/latest/installation/requirements/",
+        "https://appium.github.io/appium-xcuitest-driver/latest/device-preparation/"
+      ]
+    },
+    {
+      "method": "Apple Shortcuts JavaScript",
+      "status": "NOT_ADMITTED_FOR_FIREFOX_OR_DOCUMENT_START",
+      "sources": [
+        "https://support.apple.com/en-gb/guide/shortcuts/apd218e2187d/9.0/ios/26"
+      ]
+    },
+    {
+      "method": "Bookmarklet",
+      "status": "NOT_ADMITTED_DOCUMENT_START_AND_NEUTRALITY_UNPROVEN",
+      "sources": [
+        "https://bugzilla.mozilla.org/show_bug.cgi?id=2044046"
+      ]
+    },
+    {
+      "method": "Cloud real device",
+      "status": "UNVERIFIED_EXACT_CONFIGURATION_FREE_ACCESS_AND_EXTERNAL_TELEMETRY",
+      "sources": [
+        "https://docs.saucelabs.com/web-apps/live-testing/live-cross-browser-testing/",
+        "https://www.browserstack.com/real-device-cloud"
+      ]
+    },
+    {
+      "method": "GitHub Actions",
+      "status": "AUTOMATED_REMOTE_ONLY_NOT_OWNER_PHONE"
+    },
+    {
+      "method": "Manual owner physical observations",
+      "status": "AVAILABLE_BEHAVIORAL_ONLY_NOT_STRICT_EXTERNAL"
+    }
+  ],
+  "offlineReplay": {
+    "implementation": "function classify(t){const a=t.baseline,b=t.returned;if(!a||!b||!a.documentId||!b.documentId||a.marker!==true||a.overflow!==false||b.overflow!==false)return \"INCONCLUSIVE\";const matches=(es,k,p)=>Array.isArray(es)&&es.length===k.length&&es.every((e,i)=>e.kind===k[i]&&e.persisted===p[i]&&e.trusted===true&&e.sameDocument===true&&Number.isInteger(e.seq)&&e.seq>0&&(i===0||e.seq>es[i-1].seq));if(!matches(a.events,[\"pageshow\"],[false]))return \"INCONCLUSIVE\";if(a.documentId===b.documentId&&b.marker===true&&a.navigationType===b.navigationType&&matches(b.events,[\"pageshow\",\"pagehide\",\"pageshow\"],[false,true,true]))return \"STRICT_RESTORE\";if(a.documentId!==b.documentId&&b.marker===false&&matches(b.events,[\"pageshow\"],[false])){if(b.navigationType===\"back_forward\")return \"FRESH_HISTORY\";if(b.navigationType===\"reload\")return \"RELOAD\"}return \"INCONCLUSIVE\"}",
+    "results": [
+      {
+        "source": "D01",
+        "trial": 1,
+        "case": "D01",
+        "commit": "b30f32a27c48fa52264c20c00e303b16125cd2d1",
+        "blob": "0494b504500f0912f53cd2221f9f26795fe41840",
+        "expected": "FRESH_HISTORY",
+        "actual": "FRESH_HISTORY",
+        "pass": true
+      },
+      {
+        "source": "D01",
+        "trial": 2,
+        "case": "D01",
+        "commit": "b30f32a27c48fa52264c20c00e303b16125cd2d1",
+        "blob": "0494b504500f0912f53cd2221f9f26795fe41840",
+        "expected": "FRESH_HISTORY",
+        "actual": "FRESH_HISTORY",
+        "pass": true
+      },
+      {
+        "source": "D02",
+        "trial": 1,
+        "case": "D02",
+        "commit": "a75e463644625f6bd369ffbc26a06f2b7cc11136",
+        "blob": "3429b9398bd8cbd1c25c75fd055b5ed59018321c",
+        "expected": "FRESH_HISTORY",
+        "actual": "FRESH_HISTORY",
+        "pass": true
+      },
+      {
+        "source": "D02",
+        "trial": 2,
+        "case": "D02",
+        "commit": "a75e463644625f6bd369ffbc26a06f2b7cc11136",
+        "blob": "3429b9398bd8cbd1c25c75fd055b5ed59018321c",
+        "expected": "FRESH_HISTORY",
+        "actual": "FRESH_HISTORY",
+        "pass": true
+      },
+      {
+        "source": "D03",
+        "trial": 1,
+        "case": "D03",
+        "commit": "13105f586d9794f16c22b4744814523685e50c36",
+        "blob": "8b74b904de75cb01f077b495c4aac81101163776",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "source": "D03",
+        "trial": 2,
+        "case": "D03",
+        "commit": "13105f586d9794f16c22b4744814523685e50c36",
+        "blob": "8b74b904de75cb01f077b495c4aac81101163776",
+        "expected": "STRICT_RESTORE",
+        "actual": "STRICT_RESTORE",
+        "pass": true
+      },
+      {
+        "source": "D04",
+        "trial": 1,
+        "case": "D04",
+        "commit": "97f9ff822c027f963cbea63aa3f7ab874a1a0eb4",
+        "blob": "18da57a6da84ee085f8826400b785a888651eeda",
+        "expected": "STRICT_RESTORE",
+        "actual": "STRICT_RESTORE",
+        "pass": true
+      },
+      {
+        "source": "RELOAD",
+        "trial": 1,
+        "case": "RELOAD",
+        "commit": "93bcb4afb5a9a0f9e52016d4a8e01a51c65bf78a",
+        "blob": "136f7c7e1be63610edc7ffa1e18dda6f839e61da",
+        "expected": "RELOAD",
+        "actual": "RELOAD",
+        "pass": true
+      },
+      {
+        "source": "REPEAT",
+        "trial": 1,
+        "case": "d03",
+        "commit": "177d0f6fc9ea28e4979adf101cbc6f8ef199421f",
+        "blob": "f717ab1264bcc6b5007912c845b52b46807e9b84",
+        "expected": "STRICT_RESTORE",
+        "actual": "STRICT_RESTORE",
+        "pass": true
+      },
+      {
+        "source": "REPEAT",
+        "trial": 2,
+        "case": "d04",
+        "commit": "177d0f6fc9ea28e4979adf101cbc6f8ef199421f",
+        "blob": "f717ab1264bcc6b5007912c845b52b46807e9b84",
+        "expected": "STRICT_RESTORE",
+        "actual": "STRICT_RESTORE",
+        "pass": true
+      }
+    ],
+    "passed": 10,
+    "total": 10,
+    "negativeInputChecks": [
+      {
+        "name": "untrusted pageshow",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "name": "missing pagehide",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "name": "changed document",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "name": "marker lost",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "name": "overflow",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "name": "reordered events",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "name": "nonpersisted return",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      },
+      {
+        "name": "missing initial observation",
+        "expected": "INCONCLUSIVE",
+        "actual": "INCONCLUSIVE",
+        "pass": true
+      }
+    ],
+    "negativePassed": 8,
+    "negativeTotal": 8,
+    "limitations": "Retrospective check of transcribed existing diagnostic evidence, not native instrumentation, independent observation, candidate telemetry or fresh physical trials. Mutated fixtures test rejection logic only."
+  },
+  "calibrationContract": {
+    "required": [
+      "Authorized exact physical browser/OS identity and fresh isolated synthetic session",
+      "Attach external observer before candidate page lifecycle; no page/response rewriting, network routing, storage writes, forced cache settings or fake events",
+      "Record ephemeral per-document identity and ordered trusted native pageshow/pagehide events, persisted flags, navigation type, bounded output and overflow",
+      "Compare D03 and D01 in same environment with and without observer; include manual reload negative and separate untrusted-event rejection; no assumption that no-store always prevents BFCache",
+      "Validate no observer-induced eligibility change in bounded trials; if discrepancy or missing provenance, stop and retain BLOCKED",
+      "Only after calibration, acquire PHYS09/10 strict candidate evidence; marker retention in diagnostic does not establish candidate privacy"
+    ],
+    "physicalCalibrationExecuted": 0,
+    "externalObserverConnected": false,
+    "strictGate": "BLOCKED_NO_QUALIFIED_EXTERNAL_INSTRUMENTATION"
+  },
+  "nextStage": {
+    "name": "Exact Candidate Physical HTTPS — Behavioral Lifecycle Evidence PHYS03/PHYS04",
+    "status": "RECOMMENDED_SEPARATE_FROM_STRICT",
+    "protocol": [
+      "Use Firefox already identified, admitted exact origin, isolated profile and synthetic sample only. Stop if profile guard blocks.",
+      "PHYS03: load sample, build CV, analyze ATS, prepare PDF; capture proof of enabled download, without downloading. Navigate by address bar in same tab to https://worknely-stage02-safari-lab-7f42.pages.dev/away, native Back. Capture immediate and delayed cleared fields, CV, ATS, PDF preview and disabled download.",
+      "PHYS04: repeat with populated PDF preview, without preparing/downloading. Capture same cleared postconditions.",
+      "Do not infer BFCache or absence of hidden storage/network/heap data from screenshot-only observations. Record visible behavior separately; PHYS09/10 remain open.",
+      "If a Mac or independently accessible physical device becomes available, calibrate external instrumentation before strict candidate testing. No purchase, account creation or paid trial authorized here."
+    ]
+  },
+  "decision": {
+    "feasibilityReview": "SUCCESS",
+    "offlineReplay": "SUCCESS",
+    "P03": "PARTIAL_BLOCKED_EXTERNAL_PHYSICAL_CALIBRATION",
+    "PHYS03": "OPEN",
+    "PHYS04": "OPEN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "changes": "One evidence document only; no candidate, cache policy, deployment, workflow, device settings or production changes."
+}
