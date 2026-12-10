@@ -1,0 +1,197 @@
+{
+  "schema": "worknely.stage02.physical-https-d04-owner-observation.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-operated synthetic D04 diagnostic and descriptive four-cell comparison; not exact candidate acceptance or independent review",
+  "source": {
+    "admissionCommit": "a5d3cbd19d604af038b98900f561a6a703c6191e",
+    "D03PositiveObservationCommit": "13105f586d9794f16c22b4744814523685e50c36",
+    "D01ObservationCommit": "b30f32a27c48fa52264c20c00e303b16125cd2d1",
+    "D02ObservationCommit": "a75e463644625f6bd369ffbc26a06f2b7cc11136",
+    "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+    "route": "/d04",
+    "version": "1.0.0",
+    "policy": "private, max-age=60",
+    "mode": "extended"
+  },
+  "device": {
+    "family": "iPhone, owner operated",
+    "browser": "UNCONFIRMED_EXACT_IDENTITY",
+    "osVersion": "NOT_VERIFIED",
+    "independentObserver": false
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "initial": {
+        "documentId": "1d3cbb31-c659-4318-8946-73a3b39bdd8c",
+        "marker": false,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "navigate",
+        "verdict": "NEW_BASELINE",
+        "screenshotSHA256": "77765dbf1748452ba0953cc6343b794f652cd63d8313e88e04fb985a6c340fcd"
+      },
+      "baseline": {
+        "documentId": "1d3cbb31-c659-4318-8946-73a3b39bdd8c",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [
+          {
+            "seq": 2,
+            "trusted": true,
+            "visible": "visible"
+          }
+        ],
+        "overflow": false,
+        "trustedClicks": 1,
+        "mutations": 1,
+        "navigationType": "navigate",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "2f38e56bfed9aabef910321b89c7a6fa7837d500734627376afcb6f8cdb20a74"
+      },
+      "away": {
+        "observation": "Neutral page visible",
+        "screenshotSHA256": "4805ae941bdfdf83dff1fef1838348f836799d778e693ddb3ff56c5260d55fe0"
+      },
+      "returned": {
+        "documentId": "1d3cbb31-c659-4318-8946-73a3b39bdd8c",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          },
+          {
+            "seq": 4,
+            "kind": "pagehide",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          },
+          {
+            "seq": 7,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [
+          {
+            "seq": 2,
+            "trusted": true,
+            "visible": "visible"
+          },
+          {
+            "seq": 3,
+            "trusted": true,
+            "visible": "visible"
+          },
+          {
+            "seq": 5,
+            "trusted": true,
+            "visible": "hidden"
+          },
+          {
+            "seq": 6,
+            "trusted": true,
+            "visible": "visible"
+          }
+        ],
+        "overflow": false,
+        "trustedClicks": 2,
+        "mutations": 1,
+        "navigationType": "navigate",
+        "verdict": "RESTORE_OBSERVED",
+        "screenshotSHA256": [
+          "97fa7fe2081bd8e386b0d0e87a96770c9169f19514b498e6dc1688a6a2fdd93b",
+          "3beea8538470048a2ff04d1bb4efc7eb07f5d20a1b3f5c93df7d87f38a31820b"
+        ]
+      },
+      "classification": "STRICT_POSITIVE_OWNER_OBSERVATION"
+    }
+  ],
+  "matrix": {
+    "D01": {
+      "policy": "no-store",
+      "mode": "minimal",
+      "restored": 0,
+      "newDocuments": 2,
+      "inconclusive": 0
+    },
+    "D02": {
+      "policy": "no-store",
+      "mode": "extended",
+      "restored": 0,
+      "newDocuments": 2,
+      "inconclusive": 0
+    },
+    "D03": {
+      "policy": "private, max-age=60",
+      "mode": "minimal",
+      "restored": 1,
+      "newDocuments": 0,
+      "inconclusive": 1
+    },
+    "D04": {
+      "policy": "private, max-age=60",
+      "mode": "extended",
+      "restored": 1,
+      "newDocuments": 0,
+      "inconclusive": 0
+    },
+    "totals": {
+      "configurationsObserved": 4,
+      "conclusiveTrials": 6,
+      "strictRestorations": 2,
+      "newDocuments": 4,
+      "inconclusive": 1
+    }
+  },
+  "decision": {
+    "D04PositiveRestoration": "SUCCESS_ONE_OBSERVED_RESTORE",
+    "D04Repeatability": "NOT_ESTABLISHED",
+    "fourCellObservationCoverage": "SUCCESS_4_OF_4_CONFIGURATIONS",
+    "fullProtocol": "OPEN_REPEATABILITY_AND_NEGATIVE_RELOAD",
+    "negativeReload": "NOT_RUN",
+    "exactCandidatePhysicalBFCache": "OPEN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Five screenshot hashes computed from mounted conversation attachments; images not published. Screenshot transcriptions are not independently attested native events.",
+    "D04 return spans two overlapping screenshots.",
+    "Browser identity/version and iOS version unconfirmed. Single owner session; sequential D01/D02 trials not independent clean sessions. Only one conclusive positive per cacheable cell.",
+    "Observed association with policy across both instrumentation modes does not establish sole causality or a universal browser rule.",
+    "No changes to candidate, fixture, security policies or deployment. Synthetic marker retention/reset is not product confidentiality evidence."
+  ]
+}
