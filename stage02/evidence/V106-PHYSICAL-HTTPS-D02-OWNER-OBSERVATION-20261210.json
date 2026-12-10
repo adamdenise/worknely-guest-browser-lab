@@ -1,0 +1,184 @@
+{
+  "schema": "worknely.stage02.physical-https-d02-owner-observation.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-operated synthetic D02 diagnostic only; not exact candidate acceptance",
+  "source": {
+    "admissionCommit": "a5d3cbd19d604af038b98900f561a6a703c6191e",
+    "D03PositiveObservationCommit": "13105f586d9794f16c22b4744814523685e50c36",
+    "D01ObservationCommit": "b30f32a27c48fa52264c20c00e303b16125cd2d1",
+    "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+    "route": "/d02",
+    "version": "1.0.0",
+    "policy": "no-store",
+    "mode": "extended"
+  },
+  "device": {
+    "family": "iPhone, owner operated",
+    "browser": "UNCONFIRMED_EXACT_IDENTITY",
+    "osVersion": "NOT_VERIFIED",
+    "independentObserver": false
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "initial": {
+        "documentId": "86150710-27b5-4f97-8f96-be7e046c6a1f",
+        "marker": false,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "navigate",
+        "verdict": "NEW_BASELINE",
+        "screenshotSHA256": "1b0df93a9fdbe7596d682ae78fb27261876adf1970853647ef8b1793f365e857"
+      },
+      "baseline": {
+        "documentId": "86150710-27b5-4f97-8f96-be7e046c6a1f",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [
+          {
+            "seq": 2,
+            "trusted": true,
+            "visible": "visible"
+          }
+        ],
+        "overflow": false,
+        "trustedClicks": 1,
+        "mutations": 1,
+        "navigationType": "navigate",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "17c76630406624c4d7a9b0965e49659e3324b7386c436e8278228f858aa11641"
+      },
+      "away": {
+        "observation": "Neutral page visible",
+        "screenshotSHA256": "222c46ef8ca6923b7579929e2804c91e8c02b573ffe8f5f58788dc773ca141f0"
+      },
+      "returned": {
+        "documentId": "9f92ec9c-1007-4b5c-9750-8006db4d39d0",
+        "marker": false,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "back_forward",
+        "verdict": "NEW_BASELINE",
+        "screenshotSHA256": "044a7df242519460ac519073fcc3b74909ef59bdfbdeb734f779ee90fd2bb283"
+      },
+      "classification": "NEW_DOCUMENT_NO_BFCACHE"
+    },
+    {
+      "trial": 2,
+      "baseline": {
+        "documentId": "9f92ec9c-1007-4b5c-9750-8006db4d39d0",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [
+          {
+            "seq": 2,
+            "trusted": true,
+            "visible": "visible"
+          }
+        ],
+        "overflow": false,
+        "trustedClicks": 1,
+        "mutations": 1,
+        "navigationType": "back_forward",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "ff9e2efa1fdab37be0e168076b9c87a60e8a307809788098bfb7ff99f0dc328c"
+      },
+      "away": {
+        "observation": "Neutral page visible",
+        "screenshotSHA256": "e79f358eabd69a50c6ef629c4f4af3574071f6a314f3a0025ba218ad1011621e"
+      },
+      "returned": {
+        "documentId": "f0be6688-7f36-4717-8f60-7745ef1ac88c",
+        "marker": false,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "back_forward",
+        "verdict": "NEW_BASELINE",
+        "screenshotSHA256": "48d43eb6513ded2716243770d75529f35da2e98c66e24790b8443ff99c3f2249"
+      },
+      "classification": "NEW_DOCUMENT_NO_BFCACHE"
+    }
+  ],
+  "counts": {
+    "trials": 2,
+    "strictRestorations": 0,
+    "newDocuments": 2,
+    "markerReset": 2,
+    "extendedCountersReset": 2
+  },
+  "decision": {
+    "D02DiagnosticObservation": "SUCCESS_CLASSIFIED_TWO_RETURNS",
+    "D02StrictRestoration": "FAIL_0_OF_2",
+    "D02Reproducibility": "TWO_CONCORDANT_SEQUENTIAL_OBSERVATIONS",
+    "D01StrictRestoration": "FAIL_0_OF_2",
+    "D03PositiveCalibration": "SUCCESS_ONE_OBSERVED_RESTORE",
+    "D04": "NOT_RUN",
+    "negativeReload": "NOT_RUN",
+    "exactCandidatePhysicalBFCache": "OPEN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Trial 2 started from a newly created document after trial 1 history navigation; not independent clean browser sessions.",
+    "Exact browser identity and OS not verified. Screenshot transcriptions and SHA-256 hashes calculated from mounted attachments, not independently attested native events.",
+    "No pagehide evidence survives in a new document. sameDocument true on initial pageshow does not imply identity with previous document.",
+    "Cache policy is a plausible contributor, not established sole cause. D04 comparison remains open. Synthetic marker reset does not establish app confidentiality.",
+    "No changes to candidate, fixture, security policies or deployment."
+  ]
+}
