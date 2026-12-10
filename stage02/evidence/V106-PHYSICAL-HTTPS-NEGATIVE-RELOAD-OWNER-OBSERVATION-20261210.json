@@ -1,0 +1,122 @@
+{
+  "schema": "worknely.stage02.physical-https-negative-reload-owner-observation.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-operated synthetic D03 negative reload control only; not candidate or independent physical acceptance",
+  "source": {
+    "admissionCommit": "a5d3cbd19d604af038b98900f561a6a703c6191e",
+    "D03PositiveObservationCommit": "13105f586d9794f16c22b4744814523685e50c36",
+    "D01ObservationCommit": "b30f32a27c48fa52264c20c00e303b16125cd2d1",
+    "D02ObservationCommit": "a75e463644625f6bd369ffbc26a06f2b7cc11136",
+    "D04ObservationCommit": "97f9ff822c027f963cbea63aa3f7ab874a1a0eb4",
+    "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+    "route": "/d03",
+    "version": "1.0.0",
+    "policy": "private, max-age=60",
+    "mode": "minimal"
+  },
+  "device": {
+    "family": "iPhone, owner operated",
+    "browser": "UNCONFIRMED_EXACT_IDENTITY",
+    "osVersion": "NOT_VERIFIED",
+    "independentObserver": false
+  },
+  "trial": {
+    "initial": {
+      "documentId": "07f05db4-2657-42fa-a2d7-eb9a0f7d2d9d",
+      "marker": false,
+      "events": [
+        {
+          "seq": 1,
+          "kind": "pageshow",
+          "trusted": true,
+          "persisted": false,
+          "sameDocument": true
+        }
+      ],
+      "visibility": [],
+      "overflow": false,
+      "trustedClicks": 0,
+      "mutations": 0,
+      "navigationType": "navigate",
+      "verdict": "NEW_BASELINE",
+      "screenshotSHA256": "a510a41aa41939afb7c48e00fd45e2f291a7c7ee382c7102ea1435892d3f4448"
+    },
+    "baseline": {
+      "documentId": "07f05db4-2657-42fa-a2d7-eb9a0f7d2d9d",
+      "marker": true,
+      "events": [
+        {
+          "seq": 1,
+          "kind": "pageshow",
+          "trusted": true,
+          "persisted": false,
+          "sameDocument": true
+        }
+      ],
+      "visibility": [],
+      "overflow": false,
+      "trustedClicks": 0,
+      "mutations": 0,
+      "navigationType": "navigate",
+      "verdict": "BASELINE_MARKED",
+      "screenshotSHA256": "990f89e4d27b1418ad57ab97e1a2fa3f6b0071eccd0b9b113188391bc4bb5feb"
+    },
+    "returned": {
+      "documentId": "00933dc3-a4ed-42da-876c-1255079e5996",
+      "marker": false,
+      "events": [
+        {
+          "seq": 1,
+          "kind": "pageshow",
+          "trusted": true,
+          "persisted": false,
+          "sameDocument": true
+        }
+      ],
+      "visibility": [],
+      "overflow": false,
+      "trustedClicks": 0,
+      "mutations": 0,
+      "navigationType": "reload",
+      "verdict": "NEW_BASELINE",
+      "screenshotSHA256": "c207fedae475ca61014c0e16fe964d98f04fc48f90bbf7aa0a59b7e811fba20b"
+    },
+    "checks": {
+      "newDocument": true,
+      "markerReset": true,
+      "nonpersistedPageshow": true,
+      "trustedPageshow": true,
+      "navigationTypeReload": true,
+      "noOverflow": true,
+      "newBaseline": true
+    },
+    "passed": 7,
+    "total": 7,
+    "classification": "SUCCESS_NEGATIVE_RELOAD"
+  },
+  "decision": {
+    "negativeReload": "SUCCESS_7_OF_7_ONE_TRIAL",
+    "fourCellObservationCoverage": "SUCCESS_4_OF_4_CONFIGURATIONS",
+    "fullProtocol": "OPEN_POSITIVE_REPEATABILITY_AND_BROWSER_IDENTITY",
+    "D01StrictRestoration": "FAIL_0_OF_2",
+    "D02StrictRestoration": "FAIL_0_OF_2",
+    "D03PositiveRestoration": "SUCCESS_ONE_OBSERVED_RESTORE",
+    "D04PositiveRestoration": "SUCCESS_ONE_OBSERVED_RESTORE",
+    "exactCandidatePhysicalBFCache": "OPEN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Three SHA-256 hashes calculated from mounted conversation attachments; images not published. Screenshot transcriptions not independently attested native events.",
+    "One negative reload trial; exact browser identity/version and iOS version not verified.",
+    "Positive D03/D04 repeatability remains open; synthetic results cannot substitute for exact candidate physical BFCache acceptance.",
+    "No changes to candidate, fixture, security policies or deployment."
+  ]
+}
