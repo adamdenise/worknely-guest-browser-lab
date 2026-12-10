@@ -1,0 +1,122 @@
+{
+  "schema": "worknely.stage02.physical-https-d03-owner-observation.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-operated synthetic D03 diagnostic only; not exact candidate acceptance or independent review.",
+  "source": {
+    "admissionCommit": "a5d3cbd19d604af038b98900f561a6a703c6191e",
+    "admissionRun": 48424213712,
+    "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+    "route": "/d03",
+    "version": "1.0.0",
+    "policy": "private, max-age=60",
+    "mode": "minimal"
+  },
+  "device": {
+    "family": "iPhone, owner operated",
+    "browser": "UNCONFIRMED_EXACT_IDENTITY",
+    "osVersion": "NOT_VERIFIED",
+    "independentObserver": false
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "baseline": {
+        "documentId": "d7a5243e-7f12-425f-bec2-ea3503584a77",
+        "marker": true,
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "929f6cd7fa69f6ab4b802ff5c2df31d08c1ad64b4e0dee68d8c35ccbeea2262c"
+      },
+      "subsequentObservation": {
+        "marker": "EMPTY",
+        "verdict": "BLOCKED_WRONG_ORIGIN_OR_ROUTE",
+        "screenshotSHA256": "7f57599dd95abacba93163d6d2c66b3701cb94d1ba99a2c214cdf6a84d2a0275"
+      },
+      "verdict": "INCONCLUSIVE",
+      "reason": "Full URL and exact navigation sequence not captured; guard rejected a later page. No attribution to BFCache failure."
+    },
+    {
+      "trial": 2,
+      "baseline": {
+        "documentId": "00040962-0e74-431e-9cb1-ce24dd10740f",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "overflow": false,
+        "navigationType": "navigate",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "39655d237da77084f42b07be5ffb5a753ca270eb02d3d33bdc810853e5177a64"
+      },
+      "away": {
+        "observation": "Neutral page visible",
+        "screenshotSHA256": "187162f1e1722caacfa109ec3702d2587b5b46e1b77673a1c52153a6d8d789a0"
+      },
+      "returned": {
+        "documentId": "00040962-0e74-431e-9cb1-ce24dd10740f",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          },
+          {
+            "seq": 2,
+            "kind": "pagehide",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          },
+          {
+            "seq": 3,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": true,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "navigate",
+        "verdict": "RESTORE_OBSERVED",
+        "screenshotSHA256": "0139596a2d1149c282bae92936c61f5086204f94dbb5a91831f0246fedd1269c"
+      },
+      "verdict": "SUCCESS_STRICT_POSITIVE_OWNER_OBSERVATION"
+    }
+  ],
+  "decision": {
+    "D03PositiveCalibration": "SUCCESS_ONE_OBSERVED_RESTORE",
+    "D03Repeatability": "NOT_ESTABLISHED",
+    "D01": "NOT_RUN",
+    "D02": "NOT_RUN",
+    "D04": "NOT_RUN",
+    "negativeReload": "NOT_RUN",
+    "exactCandidatePhysicalBFCache": "OPEN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Screenshot transcription reviewed by AI; not independently instrumented or cryptographically attested browser events.",
+    "Screenshot hashes identify conversation attachments; images are not published.",
+    "Browser name/version not confirmed from visible chrome; no claim of Safari-specific acceptance.",
+    "First trial remains inconclusive; one successful positive calibration does not establish repeatability or complete diagnostic matrix.",
+    "No changes to candidate, fixture, security policies or deployment."
+  ]
+}
