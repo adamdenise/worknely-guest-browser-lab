@@ -1,0 +1,170 @@
+{
+  "schema": "worknely.stage02.physical-https-d01-owner-observation.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-operated synthetic D01 diagnostic only",
+  "source": {
+    "admissionCommit": "a5d3cbd19d604af038b98900f561a6a703c6191e",
+    "D03PositiveObservationCommit": "13105f586d9794f16c22b4744814523685e50c36",
+    "origin": "https://worknely-bfcache-diag-20261210.pages.dev",
+    "route": "/d01",
+    "version": "1.0.0",
+    "policy": "no-store",
+    "mode": "minimal"
+  },
+  "device": {
+    "family": "iPhone, owner operated",
+    "browser": "UNCONFIRMED_EXACT_IDENTITY",
+    "osVersion": "NOT_VERIFIED",
+    "independentObserver": false
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "initial": {
+        "documentId": "02aaa1b7-b813-4289-8dad-d0cc268a7699",
+        "marker": false,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "navigate",
+        "verdict": "NEW_BASELINE",
+        "screenshotSHA256": "7dc4221a62289db90d8f8c1c3ce67a6f631b3e4dd7b30fd47ea2be9c47cc697c"
+      },
+      "baseline": {
+        "documentId": "02aaa1b7-b813-4289-8dad-d0cc268a7699",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "navigate",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "1c046f907a326aa53f749bfb8b49772c31d46a8093ffa93a5d0d4ecd93694b67"
+      },
+      "away": {
+        "observation": "Neutral page visible",
+        "screenshotSHA256": "85ef9b0da1af6d619a55ef46ca34770a4c61f6a3303772555011693f01a56324"
+      },
+      "returned": {
+        "documentId": "0d79c1cd-a769-4731-b3e1-f363c1ac99ed",
+        "marker": false,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "back_forward",
+        "verdict": "NEW_BASELINE",
+        "screenshotSHA256": "5da476c6b2af145f98538a7d9941149c0db33ccf9f8c1739a742d12743b8321b"
+      },
+      "classification": "NEW_DOCUMENT_NO_BFCACHE"
+    },
+    {
+      "trial": 2,
+      "baseline": {
+        "documentId": "0d79c1cd-a769-4731-b3e1-f363c1ac99ed",
+        "marker": true,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "back_forward",
+        "verdict": "BASELINE_MARKED",
+        "screenshotSHA256": "c5c290642bda7c0e0f32dd7dcafba1539fbb3e1a963cfd79544a19020c938978"
+      },
+      "away": {
+        "observation": "Neutral page visible",
+        "screenshotSHA256": "0c3f0edb3a1d5944d7ce0d8754f56cc3ca9463d0b5e840364a9f2b630c65973c"
+      },
+      "returned": {
+        "documentId": "f8c53563-b9f1-4854-adad-e13f6ce2924d",
+        "marker": false,
+        "events": [
+          {
+            "seq": 1,
+            "kind": "pageshow",
+            "trusted": true,
+            "persisted": false,
+            "sameDocument": true
+          }
+        ],
+        "visibility": [],
+        "overflow": false,
+        "trustedClicks": 0,
+        "mutations": 0,
+        "navigationType": "back_forward",
+        "verdict": "NEW_BASELINE",
+        "screenshotSHA256": "c9eecea35d04d14a63babbfcaa72fe137e44ee2b9cb53900896ec4bff4dbd922"
+      },
+      "classification": "NEW_DOCUMENT_NO_BFCACHE"
+    }
+  ],
+  "counts": {
+    "trials": 2,
+    "strictRestorations": 0,
+    "newDocuments": 2,
+    "markerReset": 2
+  },
+  "decision": {
+    "D01DiagnosticObservation": "SUCCESS_CLASSIFIED_TWO_RETURNS",
+    "D01StrictRestoration": "FAIL_0_OF_2",
+    "D01Reproducibility": "TWO_CONCORDANT_SEQUENTIAL_OBSERVATIONS",
+    "D03PositiveCalibration": "SUCCESS_ONE_OBSERVED_RESTORE",
+    "D02": "NOT_RUN",
+    "D04": "NOT_RUN",
+    "negativeReload": "NOT_RUN",
+    "exactCandidatePhysicalBFCache": "OPEN",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "physicalAccessibility": "OPEN",
+    "independentReview": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Trial 2 started from a newly created document after trial 1 history navigation; not independent clean browser sessions.",
+    "Same browser session context, exact browser identity and OS not verified. Screenshot transcriptions and locally computed file hashes, not independently attested native events.",
+    "No pagehide evidence survives in a new document. sameDocument true on initial pageshow does not imply identity with previous document.",
+    "Cache policy is a plausible contributor, not established sole cause; app confidentiality not established by synthetic marker reset.",
+    "No changes to candidate, fixture, security policies or deployment."
+  ]
+}
