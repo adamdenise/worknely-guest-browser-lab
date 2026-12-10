@@ -1,0 +1,47 @@
+{
+  "schema": "worknely.stage02.physical-browser-identity.v1.0.0",
+  "date": "2026-12-10",
+  "scope": "Owner-reported browser used for historical physical synthetic trials, corroborated by subsequent settings screenshots; not independently attested",
+  "source": {
+    "acquisitionIntakeCommit": "35d476d77eb0614162f85dab7ec97be6a1769925",
+    "positiveRepeatabilityCommit": "177d0f6fc9ea28e4979adf101cbc6f8ef199421f"
+  },
+  "device": {
+    "family": "Apple iPhone",
+    "os": "iOS",
+    "osVersion": "27.2.1",
+    "browser": "Mozilla Firefox",
+    "browserVersion": "161.1",
+    "build": "81395",
+    "localeObserved": "ro",
+    "engine": "UNVERIFIED"
+  },
+  "screenshots": [
+    {
+      "description": "Firefox settings About version/build",
+      "sha256": "715b6de8c625b3fb1244b73e32aaed21c558a467d85d0fbe248048c02170fa77"
+    },
+    {
+      "description": "iOS Software Update installed version",
+      "sha256": "febe9c47137c3a7184f178ac0d8fd9359f0d3fe07d87ac5b17676cdf85d7fd4b"
+    }
+  ],
+  "decision": {
+    "P01": "SUCCESS_OWNER_REPORTED_SETTINGS_CORROBORATED",
+    "P02": "SUCCESS_14_OF_14_REMOTE_HTTPS_ADMISSION",
+    "P03": "OPEN_EXTERNAL_INSTRUMENTATION_NOT_CALIBRATED",
+    "PHYS09": "OPEN",
+    "PHYS10": "OPEN",
+    "stage02": "PARTIAL",
+    "stage03": "HOLD",
+    "release": "HOLD",
+    "securityLock": "retain",
+    "remediationLock": "retain"
+  },
+  "limitations": [
+    "Settings screenshots captured after historical trials; continuity of browser identity based on owner statement, not independent per-trial attestation.",
+    "No engine identity verified; no Safari-specific claim.",
+    "No new candidate physical observations. Images not published. SHA-256 computed from mounted screenshot bytes.",
+    "External Web Inspector documented by Apple requires connected Mac and inspectable app content; exact Firefox build inspectability and BFCache-neutral instrumentation not established. Do not waive strict gate; manual behavioral observations may be acquired separately using admitted exact candidate."
+  ]
+}
