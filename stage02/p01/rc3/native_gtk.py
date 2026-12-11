@@ -167,11 +167,33 @@ for enabled in (True,False):
    wait(lambda:n.js("String(window.WorknelyGuestProfileBlocked===false)")=='true',15)
    n.js("document.querySelector('#fullName').value='NATIVE_SYNTHETIC_SENTINEL';document.querySelector('#fullName').dispatchEvent(new Event('input',{bubbles:true}));'ok'")
    assert n.js("document.querySelector('#fullName').value")=='NATIVE_SYNTHETIC_SENTINEL'
+   # Independent GTK compositor sampling: calibrate visible sentinel pixels against blank state.
+   from gi.repository import Gdk
+   def pixels():
+    win=n.view.get_window();w=n.view.get_allocated_width();h=n.view.get_allocated_height()
+    pix=Gdk.pixbuf_get_from_window(win,0,0,w,h)
+    assert pix is not None,'visual capture unavailable'
+    return hashlib.sha256(bytes(pix.get_pixels())).hexdigest()
+   n.js("document.querySelector('#fullName').blur();'ok'");pause(.3)
+   filled_pixels=pixels()
+   n.js("document.querySelector('#fullName').value='';document.querySelector('#fullName').dispatchEvent(new Event('input',{bubbles:true}));'ok'");pause(.3)
+   blank_pixels=pixels()
+   assert filled_pixels!=blank_pixels,'visual positive control not distinguishable'
+   n.js("document.querySelector('#fullName').value='NATIVE_SYNTHETIC_SENTINEL';document.querySelector('#fullName').dispatchEvent(new Event('input',{bubbles:true}));'ok'");pause(.3)
    before=n.urls.count(target)
    http_before=requests.count('/index.html')
    document_before=n.js('String(performance.timeOrigin)')
    n.view.load_uri(origin+'/away.html');at(origin+'/away.html')
-   n.view.go_back();at(target)
+   n.view.go_back()
+   visual=[]
+   deadline=time.monotonic()+2
+   while time.monotonic()<deadline:
+    pump()
+    if n.view.get_uri()==target:visual.append(pixels())
+   assert visual,'no visual samples captured'
+   assert filled_pixels not in visual,'exact filled reference frame reappeared'
+   print('GTK_VISUAL_DIAGNOSTIC',enabled,trial,'samples',len(visual),'exact_filled_matches',visual.count(filled_pixels),flush=True)
+   at(target)
    wait(lambda:n.js("String(window.WorknelyGuestProfileBlocked===false)")=='true',15)
    assert n.js("document.querySelector('#fullName').value")==''
    assert n.js("String(typeof window.__wnNative)")=='undefined'
