@@ -12,6 +12,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
    self.send_response(200)
    self.send_header('Content-Type','text/html')
    self.send_header('Content-Length',str(len(body)))
+   self.send_header('Cache-Control','max-age=60')
    self.end_headers()
    self.wfile.write(body)
    return
@@ -24,6 +25,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}'
+neutral=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)))
+threading.Thread(target=neutral.serve_forever,daemon=True).start()
+calibration_url=f'http://127.0.0.1:{neutral.server_port}'
 with sync_playwright() as p:
  options={'headless':False}
  if engine=='chromium':
@@ -41,10 +45,10 @@ with sync_playwright() as p:
     cdp=ctx.new_cdp_session(page)
     cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
     cdp.send('Page.enable')
-   page.goto(url+'/calibration-a')
+   page.goto(calibration_url+'/calibration-a')
    page.evaluate("()=>{window.__calibrationToken='positive';window.__calibrationEvents=[];addEventListener('pageshow',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));}")
    page.wait_for_timeout(300)
-   page.goto(url+'/calibration-b')
+   page.goto(calibration_url+'/calibration-b')
    page.wait_for_timeout(300)
    page.go_back(wait_until='commit')
    page.wait_for_timeout(600)
@@ -89,10 +93,12 @@ with sync_playwright() as p:
      assert len(frames)>=2
      assert frames[-1]['value']=='',frames
     restored+=1
-   else:print('NO_BFCACHE_RESTORE',flush=True)
+   else:
+    assert evidence['value']=='', 'fresh navigation retained sentinel'
+    print('NO_BFCACHE_RESTORE',flush=True)
   finally:ctx.close()
  print(engine,'AUTHENTIC_RESTORES',restored,'/3',flush=True)
  browser.close()
  assert calibration>0,'Positive calibration unavailable; candidate eligibility unresolved'
  assert restored>0,'No authentic BFCache evidence'
-server.shutdown()
+server.shutdown();neutral.shutdown()
