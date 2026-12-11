@@ -2,7 +2,7 @@ name: P01 A12 RC3 admission sanitization
 on:
   push:
     branches: [security/p01-residual-closure]
-    paths: ['.github/workflows/p01-a12.yml','stage02/p01/a12.py','stage02/p01/rc3/**']
+    paths: ['.github/workflows/p01-a12.yml','stage02/p01/a12.py','stage02/p01/a10.py','stage02/p01/rc3/**']
 permissions:
   contents: read
   actions: read
