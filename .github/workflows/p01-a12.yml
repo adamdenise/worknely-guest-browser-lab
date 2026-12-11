@@ -55,4 +55,4 @@ jobs:
         run: python stage02/p01/a11.py ${{ matrix.engine }} /tmp/candidate
       - name: Native history lifecycle diagnostic
         if: success()
-        run: python stage02/p01/rc3/native_lifecycle.py ${{ matrix.engine }} /tmp/candidate
+        run: xvfb-run -a python stage02/p01/rc3/native_lifecycle.py ${{ matrix.engine }} /tmp/candidate
