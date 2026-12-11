@@ -65,3 +65,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 xvfb xauth
           /usr/bin/python3 -m py_compile stage02/p01/rc3/native_gtk.py
           timeout 240 xvfb-run -a /usr/bin/python3 stage02/p01/rc3/native_gtk.py /tmp/candidate stage02/p01/rc3/SHA256SUMS
+      - name: Independent Firefox WebDriver
+        if: ${{ !cancelled() && matrix.engine == 'firefox' }}
+        run: |
+          pip install selenium==4.38.0
+          python -m py_compile stage02/p01/rc3/native_firefox.py
+          timeout 240 xvfb-run -a python stage02/p01/rc3/native_firefox.py /tmp/candidate stage02/p01/rc3/SHA256SUMS
