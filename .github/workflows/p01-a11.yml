@@ -1,0 +1,30 @@
+name: P01 A11 cross-browser revocation
+on:
+  push:
+    branches: [security/p01-residual-closure]
+    paths: ['.github/workflows/p01-a11.yml','stage02/p01/a11.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit, chromium]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Admit exact historical candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16326547773/zip > /tmp/outer.zip
+          unzip -p /tmp/outer.zip Worknely_V106_O06_Physical_Lab_Site.zip > /tmp/candidate.zip
+          echo '745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55  /tmp/candidate.zip' | sha256sum -c
+          mkdir /tmp/candidate
+          unzip -q /tmp/candidate.zip -d /tmp/candidate
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python stage02/p01/a11.py ${{ matrix.engine }} /tmp/candidate
