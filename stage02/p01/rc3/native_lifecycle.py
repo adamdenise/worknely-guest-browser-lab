@@ -67,7 +67,7 @@ with sync_playwright() as p:
     cdp=ctx.new_cdp_session(page)
     cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
     cdp.send('Page.enable')
-   if mode=='observed':page.add_init_script("""(()=>{const token=Math.random().toString(36);const events=[];Object.defineProperty(window,'__nativeEvidence',{value:{token,events}});for(const type of ['pagehide','pageshow'])addEventListener(type,e=>{events.push({type,trusted:e.isTrusted,persisted:e.persisted});if(type==='pageshow')requestAnimationFrame(()=>{const f=document.querySelector('#fullName');events.push({type:'frame',value:f?.value||'',visible:f?getComputedStyle(f).visibility:null});});},true);})();""")
+   if mode=='observed':page.add_init_script("""(()=>{const token=Math.random().toString(36);const events=[];Object.defineProperty(window,'__nativeEvidence',{value:{token,events}});for(const type of ['pagehide','pageshow'])addEventListener(type,e=>{events.push({type,trusted:e.isTrusted,persisted:e.persisted});if(type==='pageshow'){const sample=phase=>{const f=document.querySelector('#fullName');events.push({type:phase,value:f?.value||'',visible:f?getComputedStyle(f).visibility:null,inert:document.body?.inert??null});};sample('pageshow-sync');requestAnimationFrame(()=>{sample('frame');requestAnimationFrame(()=>sample('second-frame'));});}},true);})();""")
    page.goto(url+'/index.html')
    for _ in range(150):
     if page.evaluate("()=>!WorknelyGuestProfileBlocked"):break
@@ -92,6 +92,9 @@ with sync_playwright() as p:
     if mode=='observed':
      assert len(frames)>=2
      assert frames[-1]['value']=='',frames
+     samples=[e for e in events if e['type'] in ('pageshow-sync','frame','second-frame')]
+     assert all(not e['value'] or e['visible']=='hidden' for e in samples),samples
+     print('PREPAINT_DOM_DIAGNOSTIC',samples,flush=True)
     restored+=1
    else:
     assert evidence['value']=='', 'fresh navigation retained sentinel'
