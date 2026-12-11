@@ -1,0 +1,42 @@
+import sys,pathlib,threading,functools,http.server
+from playwright.sync_api import sync_playwright
+engine,root=sys.argv[1:]
+root=pathlib.Path(root)
+headers=dict(line.strip().split(': ',1) for line in (root/'_headers').read_text().splitlines() if ': ' in line)
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def end_headers(self):
+  for k,v in headers.items(): self.send_header(k,v)
+  super().end_headers()
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}'
+with sync_playwright() as p:
+ browser=getattr(p,engine).launch()
+ for mode in ['clean','local','cache','idb','cookie','preexisting']:
+  ctx=browser.new_context()
+  try:
+   other=ctx.new_page();other.goto(url+'/away.html')
+   if mode=='preexisting':other.evaluate("localStorage.setItem('sentinel','keep')")
+   page=ctx.new_page();page.goto(url+'/index.html')
+   if mode!='preexisting':
+    page.wait_for_function("WorknelyGuestProfileBlocked===false")
+    page.fill('#fullName','Synthetic sentinel')
+    page.evaluate("dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))")
+    assert page.evaluate("WorknelyGuestProfileBlocked && document.body.inert")
+    assert page.input_value('#fullName')==''
+    mutations={'local':"localStorage.setItem('sentinel','keep')",'cache':"caches.open('sentinel')",'idb':"new Promise((resolve,reject)=>{let r=indexedDB.open('sentinel');r.onsuccess=()=>{r.result.close();resolve()};r.onerror=reject})",'cookie':"document.cookie='sentinel=keep; path=/'"}
+    if mode in mutations:other.evaluate(mutations[mode])
+    page.bring_to_front()
+    page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
+   if mode=='clean':
+    page.wait_for_function("!WorknelyGuestProfileBlocked && !document.body.inert")
+    page.fill('#fullName','New synthetic value')
+   else:
+    page.wait_for_function("WorknelyGuestProfileBlocked && document.body.inert && document.querySelector('#fullName').disabled")
+    assert page.input_value('#fullName')==''
+    checks={'local':"localStorage.getItem('sentinel')==='keep'",'preexisting':"localStorage.getItem('sentinel')==='keep'",'cache':"caches.keys().then(x=>x.includes('sentinel'))",'idb':"indexedDB.databases().then(x=>x.some(d=>d.name==='sentinel'))",'cookie':"document.cookie.includes('sentinel=keep')"}
+    assert other.evaluate(checks[mode])
+   print(engine,mode,'PASS',flush=True)
+  finally:ctx.close()
+ browser.close()
+server.shutdown()
