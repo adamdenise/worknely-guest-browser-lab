@@ -4,14 +4,41 @@ engine,root=sys.argv[1:]
 root=pathlib.Path(root)
 headers=dict(line.strip().split(': ',1) for line in (root/'_headers').read_text().splitlines() if ': ' in line)
 class Handler(http.server.SimpleHTTPRequestHandler):
+ def do_GET(self):
+  if self.path in ('/calibration-a','/calibration-b'):
+   body=b'<!doctype html><title>Calibration only</title><p>Non-sensitive fixture</p>'
+   self.send_response(200)
+   self.send_header('Content-Type','text/html')
+   self.send_header('Content-Length',str(len(body)))
+   self.end_headers()
+   self.wfile.write(body)
+   return
+  super().do_GET()
  def end_headers(self):
-  for k,v in headers.items():self.send_header(k,v)
+  for k,v in headers.items():
+   if self.path.startswith('/calibration-') and k.lower()=='cache-control':continue
+   self.send_header(k,v)
   super().end_headers()
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}'
 with sync_playwright() as p:
  browser=getattr(p,engine).launch(**({'ignore_default_args':['--disable-back-forward-cache']} if engine=='chromium' else {}))
+ calibration=0
+ for trial in range(3):
+  ctx=browser.new_context()
+  try:
+   page=ctx.new_page()
+   page.goto(url+'/calibration-a')
+   page.evaluate("()=>{window.__calibrationToken='positive';window.__calibrationEvents=[];addEventListener('pageshow',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));}")
+   page.goto(url+'/calibration-b')
+   page.go_back(wait_until='commit')
+   page.wait_for_timeout(600)
+   result=page.evaluate("()=>({same:window.__calibrationToken==='positive',events:window.__calibrationEvents||[],reasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()||null})")
+   print(engine,'CALIBRATION',trial,result,flush=True)
+   if result['same'] and [True,True] in result['events']:calibration+=1
+  finally:ctx.close()
+ print(engine,'POSITIVE_CALIBRATION',calibration,'/3',flush=True)
  restored=0
  for trial in range(3):
   ctx=browser.new_context()
@@ -28,7 +55,7 @@ with sync_playwright() as p:
    page.goto(url+'/away.html')
    page.go_back(wait_until='commit')
    page.wait_for_timeout(600)
-   evidence=page.evaluate("()=>({token:__nativeEvidence.token,events:__nativeEvidence.events,value:document.querySelector('#fullName').value})")
+   evidence=page.evaluate("()=>({token:__nativeEvidence.token,events:__nativeEvidence.events,value:document.querySelector('#fullName').value,reasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()||null})")
    print(engine,trial,evidence,flush=True)
    if evidence['token']==token:
     events=evidence['events']
@@ -43,5 +70,6 @@ with sync_playwright() as p:
   finally:ctx.close()
  print(engine,'AUTHENTIC_RESTORES',restored,'/3',flush=True)
  browser.close()
+ assert calibration>0,'Positive calibration unavailable; candidate eligibility unresolved'
  assert restored>0,'No authentic BFCache evidence'
 server.shutdown()
