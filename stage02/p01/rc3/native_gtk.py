@@ -169,6 +169,7 @@ for enabled in (True,False):
    assert n.js("document.querySelector('#fullName').value")=='NATIVE_SYNTHETIC_SENTINEL'
    before=n.urls.count(target)
    http_before=requests.count('/index.html')
+   document_before=n.js('String(performance.timeOrigin)')
    n.view.load_uri(origin+'/away.html');at(origin+'/away.html')
    n.view.go_back();at(target)
    wait(lambda:n.js("String(window.WorknelyGuestProfileBlocked===false)")=='true',15)
@@ -177,7 +178,11 @@ for enabled in (True,False):
    delta=n.urls.count(target)-before
    http_delta=requests.count('/index.html')-http_before
    print('NO_INJECTED_OBSERVER',enabled,trial,'resource_delta',delta,'actual_http_get_delta',http_delta,flush=True)
-   if not enabled:assert http_delta>=1,'negative control did not reload from network'
+   document_after=n.js('String(performance.timeOrigin)')
+   same=document_before==document_after
+   print('NO_LIFECYCLE_OBSERVER_TIME_ORIGIN',enabled,trial,same,flush=True)
+   if enabled:assert http_delta==0 and same,'positive control identity mismatch'
+   else:assert http_delta>=1 and not same,'negative control did not create fresh document'
    n.network_ok()
   finally:n.close()
 for s in (server,neutral):s.shutdown()
