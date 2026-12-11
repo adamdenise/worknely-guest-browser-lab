@@ -56,7 +56,7 @@ STATE="""JSON.stringify({href:location.href,id:window.__wnNative?.id,events:wind
 SNAP="""(()=>{window.__wnNativeSnapshot=null;(async()=>{try{window.__wnNativeSnapshot={fieldsEmpty:[...document.querySelectorAll('input,textarea')].every(x=>!x.value),previewEmpty:!document.getElementById('preview').textContent,scoreEmpty:!document.getElementById('results').textContent,pdfPreviewEmpty:!document.getElementById('pdf-preview').textContent,pdfDownloadDisabled:document.getElementById('pdf-download').disabled,counts:[localStorage.length,sessionStorage.length,(await caches.keys()).length,(await indexedDB.databases()).length,(await navigator.serviceWorker.getRegistrations()).length],cookiePresent:!!document.cookie,controller:!!navigator.serviceWorker.controller,admitted:await WorknelyGuestProfileReady===true&&!WorknelyGuestProfileBlocked,events:window.__wnNative.events.slice(),documentId:window.__wnNative.id,navigationType:performance.getEntriesByType('navigation')[0]?.type,errors:window.__wnNative.errors}}catch(e){window.__wnNativeSnapshot={error:String(e)}}})();return 'armed'})()"""
 ALLOWED={origin+'/index.html',origin+'/away.html',origin+'/favicon.ico',other+'/a',other+'/b',other+'/favicon.ico'}|{origin+'/'+name for name in pins}
 class Native:
-    def __init__(self,enabled):
+    def __init__(self,enabled,mode='observed'):
         self.context=WebKit2.WebContext.new_ephemeral()
         assert self.context.is_ephemeral()
         self.context.set_cache_model(WebKit2.CacheModel.WEB_BROWSER)
@@ -68,7 +68,7 @@ class Native:
         # No inspector, no overrides to web security or TLS, no Playwright.
         assert not self.settings.get_disable_web_security()
         assert not self.settings.get_enable_developer_extras()
-        self.view.get_user_content_manager().add_script(WebKit2.UserScript.new(OBS,WebKit2.UserContentInjectedFrames.TOP_FRAME,WebKit2.UserScriptInjectionTime.START,None,None))
+        if mode=='observed':self.view.get_user_content_manager().add_script(WebKit2.UserScript.new(OBS,WebKit2.UserContentInjectedFrames.TOP_FRAME,WebKit2.UserScriptInjectionTime.START,None,None))
         self.urls=[];self.failures=[];self.resources=[]
         def resource(view,res,request):
             self.urls.append(request.get_uri())
@@ -150,4 +150,27 @@ for trial in range(3):
   n.network_ok()
   print('NATIVE_RC3_RESTORE PASS',trial,after,flush=True)
  finally:n.close()
+# No injected observer: native navigation and resource requests only.
+for enabled in (True,False):
+ for trial in range(3):
+  n=Native(enabled,'none')
+  try:
+   def at(url):
+    wait(lambda:n.view.get_uri()==url and not n.view.is_loading(),25)
+    pause(.5)
+   target=origin+'/index.html'
+   n.view.load_uri(target);at(target)
+   wait(lambda:n.js("String(window.WorknelyGuestProfileBlocked===false)")=='true',15)
+   n.js("document.querySelector('#fullName').value='NATIVE_SYNTHETIC_SENTINEL';document.querySelector('#fullName').dispatchEvent(new Event('input',{bubbles:true}));'ok'")
+   assert n.js("document.querySelector('#fullName').value")=='NATIVE_SYNTHETIC_SENTINEL'
+   before=n.urls.count(target)
+   n.view.load_uri(origin+'/away.html');at(origin+'/away.html')
+   n.view.go_back();at(target)
+   wait(lambda:n.js("String(window.WorknelyGuestProfileBlocked===false)")=='true',15)
+   assert n.js("document.querySelector('#fullName').value")==''
+   assert n.js("String(typeof window.__wnNative)")=='undefined'
+   delta=n.urls.count(target)-before
+   print('NO_INJECTED_OBSERVER',enabled,trial,'resource_delta',delta,flush=True)
+   n.network_ok()
+  finally:n.close()
 for s in (server,neutral):s.shutdown()
