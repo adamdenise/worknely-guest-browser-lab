@@ -6,6 +6,9 @@ s=p.read_bytes().decode()
 anchor='blocked=false;document.body.inert=false;'
 assert s.count(anchor)==1
 s=s.replace(anchor,"for(const field of document.querySelectorAll('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea')){field.value='';}"+anchor)
+lock_anchor="function lock(){blocked=true;document.body.inert=true;"
+assert s.count(lock_anchor)==1
+s=s.replace(lock_anchor,"function lock(){blocked=true;document.body.inert=true;document.activeElement?.blur?.();")
 p.write_bytes(s.encode())
 p=root/'index.html'
 s=p.read_bytes().decode()
