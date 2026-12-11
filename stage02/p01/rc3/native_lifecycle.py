@@ -1,4 +1,4 @@
-import sys,pathlib,threading,functools,http.server,time
+import sys,pathlib,threading,functools,http.server,time,os
 from playwright.sync_api import sync_playwright
 engine,root=sys.argv[1:]
 root=pathlib.Path(root)
@@ -23,15 +23,25 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}'
 with sync_playwright() as p:
- browser=getattr(p,engine).launch(**({'ignore_default_args':['--disable-back-forward-cache']} if engine=='chromium' else {}))
+ options={'headless':False}
+ if engine=='chromium':
+  options.update(ignore_default_args=['--disable-back-forward-cache'],args=['--enable-features=BackForwardCache'])
+ browser=getattr(p,engine).launch(**options)
  calibration=0
  for trial in range(3):
   ctx=browser.new_context()
   try:
    page=ctx.new_page()
+   cdp=None
+   if engine=='chromium':
+    cdp=ctx.new_cdp_session(page)
+    cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
+    cdp.send('Page.enable')
    page.goto(url+'/calibration-a')
    page.evaluate("()=>{window.__calibrationToken='positive';window.__calibrationEvents=[];addEventListener('pageshow',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));}")
+   page.wait_for_timeout(300)
    page.goto(url+'/calibration-b')
+   page.wait_for_timeout(300)
    page.go_back(wait_until='commit')
    page.wait_for_timeout(600)
    result=page.evaluate("()=>({same:window.__calibrationToken==='positive',events:window.__calibrationEvents||[],reasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()||null})")
@@ -44,6 +54,11 @@ with sync_playwright() as p:
   ctx=browser.new_context()
   try:
    page=ctx.new_page()
+   cdp=None
+   if engine=='chromium':
+    cdp=ctx.new_cdp_session(page)
+    cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
+    cdp.send('Page.enable')
    page.add_init_script("""(()=>{const token=Math.random().toString(36);const events=[];Object.defineProperty(window,'__nativeEvidence',{value:{token,events}});for(const type of ['pagehide','pageshow'])addEventListener(type,e=>{events.push({type,trusted:e.isTrusted,persisted:e.persisted});if(type==='pageshow')requestAnimationFrame(()=>{const f=document.querySelector('#fullName');events.push({type:'frame',value:f?.value||'',visible:f?getComputedStyle(f).visibility:null});});},true);})();""")
    page.goto(url+'/index.html')
    for _ in range(150):
@@ -52,7 +67,9 @@ with sync_playwright() as p:
    else:raise AssertionError('initial admission')
    page.fill('#fullName','NATIVE_SYNTHETIC_SENTINEL')
    token=page.evaluate("()=>__nativeEvidence.token")
+   page.wait_for_timeout(300)
    page.goto(url+'/away.html')
+   page.wait_for_timeout(300)
    page.go_back(wait_until='commit')
    page.wait_for_timeout(600)
    evidence=page.evaluate("()=>({token:__nativeEvidence.token,events:__nativeEvidence.events,value:document.querySelector('#fullName').value,reasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()||null})")
