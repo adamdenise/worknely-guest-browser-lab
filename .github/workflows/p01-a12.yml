@@ -46,7 +46,9 @@ jobs:
       - run: pip install playwright==1.56.0
       - run: python -m playwright install --with-deps ${{ matrix.engine }}
       - run: python stage02/p01/a12.py ${{ matrix.engine }} /tmp/candidate
-      - run: python stage02/p01/a09.py ${{ matrix.engine }} /tmp/candidate
-      - run: python stage02/p01/a10.py ${{ matrix.engine }} /tmp/candidate
+      - if: success() || failure()
+        run: python stage02/p01/a09.py ${{ matrix.engine }} /tmp/candidate
+      - if: success() || failure()
+        run: python stage02/p01/a10.py ${{ matrix.engine }} /tmp/candidate
       - if: success() || failure()
         run: python stage02/p01/a11.py ${{ matrix.engine }} /tmp/candidate
