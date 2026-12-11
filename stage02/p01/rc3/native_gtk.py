@@ -9,7 +9,11 @@ pins=dict((name,digest) for digest,name in (line.split() for line in pathlib.Pat
 assert set(pins)=={p.name for p in app.iterdir()}
 assert all(hashlib.sha256((app/n).read_bytes()).hexdigest()==h for n,h in pins.items())
 headers=dict(line.strip().split(': ',1) for line in (app/'_headers').read_text().splitlines() if ': ' in line)
+requests=[]
 class Candidate(SimpleHTTPRequestHandler):
+ def do_GET(self):
+  requests.append(self.path)
+  super().do_GET()
  def end_headers(self):
   for k,v in headers.items():self.send_header(k,v)
   super().end_headers()
@@ -164,13 +168,16 @@ for enabled in (True,False):
    n.js("document.querySelector('#fullName').value='NATIVE_SYNTHETIC_SENTINEL';document.querySelector('#fullName').dispatchEvent(new Event('input',{bubbles:true}));'ok'")
    assert n.js("document.querySelector('#fullName').value")=='NATIVE_SYNTHETIC_SENTINEL'
    before=n.urls.count(target)
+   http_before=requests.count('/index.html')
    n.view.load_uri(origin+'/away.html');at(origin+'/away.html')
    n.view.go_back();at(target)
    wait(lambda:n.js("String(window.WorknelyGuestProfileBlocked===false)")=='true',15)
    assert n.js("document.querySelector('#fullName').value")==''
    assert n.js("String(typeof window.__wnNative)")=='undefined'
    delta=n.urls.count(target)-before
-   print('NO_INJECTED_OBSERVER',enabled,trial,'resource_delta',delta,flush=True)
+   http_delta=requests.count('/index.html')-http_before
+   print('NO_INJECTED_OBSERVER',enabled,trial,'resource_delta',delta,'actual_http_get_delta',http_delta,flush=True)
+   if not enabled:assert http_delta>=1,'negative control did not reload from network'
    n.network_ok()
   finally:n.close()
 for s in (server,neutral):s.shutdown()
