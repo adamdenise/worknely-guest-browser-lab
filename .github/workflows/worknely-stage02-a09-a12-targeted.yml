@@ -415,16 +415,24 @@ jobs:
           class Blocked(Exception):pass
           observer="""(()=>{const q={id:crypto.randomUUID(),events:[],frames:[]};Object.defineProperty(window,'__wnProbe',{value:q});for(const t of ['pageshow','pagehide','visibilitychange','storage'])addEventListener(t,e=>{if(!e.isTrusted)return;q.events.push({type:t,persisted:e.persisted===true,visibility:document.visibilityState,time:performance.now()});if((t==='pageshow'||t==='visibilitychange')&&document.visibilityState==='visible')requestAnimationFrame(()=>{const nodes=[...document.querySelectorAll('input,textarea,#preview,#results,#pdf-preview')];q.frames.push({time:performance.now(),exposed:nodes.filter(n=>getComputedStyle(n).visibility!=='hidden'&&!!(n.value||n.textContent)).length})});},true);})();"""
           statejs="""()=>({visibility:document.visibilityState, fields:[...document.querySelectorAll('input,textarea')].filter(n=>!!n.value).length, cv:!!document.querySelector('#preview').textContent, ats:!!document.querySelector('#results').textContent,pdf:!!document.querySelector('#pdf-preview').textContent,download:!document.querySelector('#pdf-download').disabled,cancel:!document.querySelector('#pdf-cancel').disabled,sample:!document.querySelector('#sample').disabled,blocked:WorknelyGuestProfileBlocked,suspended:document.documentElement.hasAttribute('data-worknely-suspended'),hidden:[...document.querySelectorAll('input,textarea,#preview,#results,#pdf-preview')].every(n=>getComputedStyle(n).visibility==='hidden'),trace:window.__wnProbe})"""
+          import time,traceback
+          # Host-side bounded polling. No eval() inside page and no CSP override.
+          def poll(p,expr,timeout=10000,polling=100):
+              deadline=time.monotonic()+timeout/1000
+              while time.monotonic()<deadline:
+                  if p.evaluate("()=>Boolean("+expr+")"):return True
+                  p.wait_for_timeout(polling)
+              raise PWTimeout("Bounded predicate not observed: "+expr)
           def state(p):return p.evaluate(statejs)
           def clean(s):return s['fields']==0 and not any(s[k] for k in ('cv','ats','pdf','download','cancel'))
           def fill(p,mode):
               for k in ('sample','build','analyze'):p.locator('#'+k).click()
               if mode=='prepared':
                   p.locator('#pdf-prepare').click()
-                  p.wait_for_function("!document.querySelector('#pdf-download').disabled",timeout=30000)
+                  poll(p,"!document.querySelector('#pdf-download').disabled",timeout=30000)
               else:p.locator('#pdf-preview-btn').click()
               s=state(p)
-              assert s['fields']>0 and s['cv'] and s['ats'] and (s['download'] if mode=='prepared' else s['pdf'])
+              assert s['fields']>0 and s['cv'] and s['ats'] and (s['download'] if mode=='prepared' else s['pdf']),('PRECONDITION',s)
               return s
           def new(browser,blob=False):
               c=browser.new_context(accept_downloads=True)
@@ -432,20 +440,20 @@ jobs:
               if blob:
                   c.add_init_script("""(()=>{const q={created:[],revoked:[]},a=URL.createObjectURL,b=URL.revokeObjectURL;Object.defineProperty(window,'__wnURLs',{value:q});URL.createObjectURL=function(...x){const u=a.apply(this,x);q.created.push(u);return u};URL.revokeObjectURL=function(...x){q.revoked.push(x[0]);return b.apply(this,x)}})()""")
               p=c.new_page();p.bring_to_front();p.goto(origin+'/',wait_until='load')
-              p.wait_for_function("document.visibilityState==='visible' && !document.querySelector('#sample').disabled && !document.querySelector('#pdf-prepare').disabled",timeout=15000)
-              assert clean(state(p))
+              poll(p,"document.visibilityState==='visible' && !document.querySelector('#sample').disabled && !document.querySelector('#pdf-prepare').disabled",timeout=15000)
+              assert clean(state(p)),('INITIAL_STATE',state(p))
               return c,p
           def hide(c,p):
               q=c.new_page();q.goto(origin+'/away',wait_until='load');q.bring_to_front()
-              try:p.wait_for_function("document.visibilityState==='hidden'",timeout=5000,polling=100)
+              try:poll(p,"document.visibilityState==='hidden'",timeout=5000,polling=100)
               except PWTimeout:raise Blocked('Native hidden state not observed in runner')
               return q
           def resume(p,denied=False):
               p.bring_to_front()
-              try:p.wait_for_function("document.visibilityState==='visible'",timeout=5000,polling=100)
+              try:poll(p,"document.visibilityState==='visible'",timeout=5000,polling=100)
               except PWTimeout:raise Blocked('Native visible state not observed in runner')
-              if denied:p.wait_for_function("WorknelyGuestProfileBlocked && document.querySelector('#status').textContent.includes('unavailable')",timeout=10000)
-              else:p.wait_for_function("!WorknelyGuestProfileBlocked && !document.querySelector('#sample').disabled",timeout=10000)
+              if denied:poll(p,"WorknelyGuestProfileBlocked && document.querySelector('#status').textContent.includes('unavailable')",timeout=10000)
+              else:poll(p,"!WorknelyGuestProfileBlocked && !document.querySelector('#sample').disabled",timeout=10000)
               return state(p)
           def background(browser,mode):
               c,p=new(browser)
@@ -477,7 +485,7 @@ jobs:
                   f=pathlib.Path(dl.path());assert f.read_bytes().startswith(b'%PDF-')
                   assert p.evaluate("window.__wnURLs.created.length===1 && window.__wnURLs.revoked.length===0")
                   hide(c,p)
-                  p.wait_for_function("window.__wnURLs.created.every(x=>window.__wnURLs.revoked.includes(x))",timeout=5000,polling=100)
+                  poll(p,"window.__wnURLs.created.every(x=>window.__wnURLs.revoked.includes(x))",timeout=5000,polling=100)
                   s=state(p);assert clean(s) and not s['download']
                   return {'nativeDownload':True,'revoked':True,'state':s,'scope':'URL wrapper in separate instrumented case; no heap or OS deletion claim'}
               finally:c.close()
@@ -490,11 +498,11 @@ jobs:
                       if delay:p.wait_for_timeout(delay)
                       samples.append(state(p))
                   assert all(clean(s) for s in samples),samples
-                  end=samples[-1];assert not end['blocked'] and end['sample']
+                  end=samples[-1];assert not end['blocked'] and end['sample'],('READMISSION',end)
                   same=end['trace']['id']==before['trace']['id']
                   events=end['trace']['events']
                   actual=same and any(e['type']=='pagehide' and e['persisted'] for e in events) and any(e['type']=='pageshow' and e['persisted'] for e in events)
-                  assert actual or (not same and p.evaluate("performance.getEntriesByType('navigation')[0]?.type==='back_forward'"))
+                  assert actual or (not same and p.evaluate("performance.getEntriesByType('navigation')[0]?.type==='back_forward'")),('RETURN_PROVENANCE',same,events,p.evaluate("performance.getEntriesByType('navigation')[0]?.type"))
                   frames=end['trace']['frames'];shows=[e['time'] for e in events if e['type']=='pageshow']
                   observed=[f for f in frames if shows and f['time']>=shows[-1]]
                   if not observed:raise Blocked('No return-frame sample captured')
@@ -511,7 +519,7 @@ jobs:
                       for name,run in cases:
                           try:r={'id':name,'status':'PASS','evidence':run(browser)}
                           except Blocked as e:r={'id':name,'status':'BLOCKED','reason':str(e)}
-                          except Exception as e:r={'id':name,'status':'FAIL','reason':str(e)[:800],'errorType':type(e).__name__}
+                          except Exception as e:r={'id':name,'status':'FAIL','reason':str(e)[:800],'errorType':type(e).__name__,'traceback':traceback.format_exc(limit=4)[-3000:]}
                           report['cases'].append(r)
                   finally:browser.close()
               assert all(hashlib.sha256((root/k).read_bytes()).hexdigest()==v for k,v in pins.items())
