@@ -30,11 +30,11 @@ jobs:
           unzip -q /tmp/candidate.zip -d /tmp/candidate
       - name: Overlay exact RC1 files and verify manifest
         run: |
-          cp stage02/p01/rc1/*.js stage02/p01/rc1/index.html /tmp/candidate/
+          python stage02/p01/rc1/reconstruct.py /tmp/candidate
           cd /tmp/candidate
           sha256sum -c "$GITHUB_WORKSPACE/stage02/p01/rc1/SHA256SUMS"
       - run: pip install playwright==1.56.0
       - run: python -m playwright install --with-deps ${{ matrix.engine }}
       - run: python stage02/p01/a10.py ${{ matrix.engine }} /tmp/candidate
-      - if: always()
+      - if: success() || failure()
         run: python stage02/p01/a11.py ${{ matrix.engine }} /tmp/candidate
