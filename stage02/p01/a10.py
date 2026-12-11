@@ -18,7 +18,7 @@ def wait_state(page,expr):
  raise AssertionError("State not reached: "+expr)
 with sync_playwright() as p:
  browser=getattr(p,engine).launch()
- for mode in ['clean','local','cache','idb','cookie','preexisting']:
+ for mode in ['clean','local','cache','idb','cookie','preexisting']+(['cookie']*9 if engine=='webkit' else []):
   ctx=browser.new_context()
   try:
    other=ctx.new_page();other.goto(url+'/away.html')
@@ -32,6 +32,10 @@ with sync_playwright() as p:
     assert page.input_value('#fullName')==''
     mutations={'local':"localStorage.setItem('sentinel','keep')",'cache':"caches.open('sentinel')",'idb':"new Promise((resolve,reject)=>{let r=indexedDB.open('sentinel');r.onsuccess=()=>{r.result.close();resolve()};r.onerror=reject})",'cookie':"document.cookie='sentinel=keep; path=/'"}
     if mode in mutations:other.evaluate(mutations[mode])
+    if mode=='cookie':
+     wait_state(other,"document.cookie.includes('sentinel=keep')")
+     wait_state(page,"document.cookie.includes('sentinel=keep')")
+     print(engine,'cookie visible in both contexts',flush=True)
     page.bring_to_front()
     page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))")
    if mode=='clean':
@@ -42,6 +46,11 @@ with sync_playwright() as p:
     assert page.input_value('#fullName')==''
     checks={'local':"localStorage.getItem('sentinel')==='keep'",'preexisting':"localStorage.getItem('sentinel')==='keep'",'cache':"caches.keys().then(x=>x.includes('sentinel'))",'idb':"indexedDB.databases().then(x=>x.some(d=>d.name==='sentinel'))",'cookie':"document.cookie.includes('sentinel=keep')"}
     assert other.evaluate(checks[mode])
+    if mode=='cookie':
+     page.evaluate("()=>{dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));document.dispatchEvent(new Event('visibilitychange'));dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));}")
+     page.wait_for_timeout(5500)
+     assert page.evaluate("()=>WorknelyGuestProfileBlocked && document.body.inert && document.querySelector('#fullName').disabled")
+     assert other.evaluate(checks[mode])
    print(engine,mode,'PASS',flush=True)
   finally:ctx.close()
  browser.close()
