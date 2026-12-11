@@ -77,7 +77,7 @@ with sync_playwright() as p:
    page.wait_for_timeout(300)
    page.go_back(wait_until='commit')
    page.wait_for_timeout(600)
-   evidence=page.evaluate("()=>({token:__nativeEvidence.token,events:__nativeEvidence.events,value:document.querySelector('#fullName').value,reasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()||null})")
+   evidence=page.evaluate("()=>({token:window.__nativeEvidence?.token??null,events:window.__nativeEvidence?.events??[],value:document.querySelector('#fullName').value,reasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()||null})")
    print(engine,trial,evidence,flush=True)
    if evidence['token']==token:
     events=evidence['events']
