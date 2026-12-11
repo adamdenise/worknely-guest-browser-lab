@@ -1,6 +1,8 @@
 import sys,pathlib,threading,functools,http.server,time,os
 from playwright.sync_api import sync_playwright
-engine,root=sys.argv[1:]
+engine,root=sys.argv[1:3]
+mode=sys.argv[3] if len(sys.argv)>3 else 'observed'
+assert mode in ('observed','minimal')
 root=pathlib.Path(root)
 headers=dict(line.strip().split(': ',1) for line in (root/'_headers').read_text().splitlines() if ': ' in line)
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -26,6 +28,8 @@ with sync_playwright() as p:
  options={'headless':False}
  if engine=='chromium':
   options.update(ignore_default_args=['--disable-back-forward-cache'],args=['--enable-features=BackForwardCache'])
+ if engine=='firefox':
+  options['firefox_user_prefs']={'browser.sessionhistory.max_total_viewers':8}
  browser=getattr(p,engine).launch(**options)
  calibration=0
  for trial in range(3):
@@ -33,7 +37,7 @@ with sync_playwright() as p:
   try:
    page=ctx.new_page()
    cdp=None
-   if engine=='chromium':
+   if engine=='chromium' and mode=='observed':
     cdp=ctx.new_cdp_session(page)
     cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
     cdp.send('Page.enable')
@@ -55,17 +59,18 @@ with sync_playwright() as p:
   try:
    page=ctx.new_page()
    cdp=None
-   if engine=='chromium':
+   if engine=='chromium' and mode=='observed':
     cdp=ctx.new_cdp_session(page)
     cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
     cdp.send('Page.enable')
-   page.add_init_script("""(()=>{const token=Math.random().toString(36);const events=[];Object.defineProperty(window,'__nativeEvidence',{value:{token,events}});for(const type of ['pagehide','pageshow'])addEventListener(type,e=>{events.push({type,trusted:e.isTrusted,persisted:e.persisted});if(type==='pageshow')requestAnimationFrame(()=>{const f=document.querySelector('#fullName');events.push({type:'frame',value:f?.value||'',visible:f?getComputedStyle(f).visibility:null});});},true);})();""")
+   if mode=='observed':page.add_init_script("""(()=>{const token=Math.random().toString(36);const events=[];Object.defineProperty(window,'__nativeEvidence',{value:{token,events}});for(const type of ['pagehide','pageshow'])addEventListener(type,e=>{events.push({type,trusted:e.isTrusted,persisted:e.persisted});if(type==='pageshow')requestAnimationFrame(()=>{const f=document.querySelector('#fullName');events.push({type:'frame',value:f?.value||'',visible:f?getComputedStyle(f).visibility:null});});},true);})();""")
    page.goto(url+'/index.html')
    for _ in range(150):
     if page.evaluate("()=>!WorknelyGuestProfileBlocked"):break
     time.sleep(.1)
    else:raise AssertionError('initial admission')
    page.fill('#fullName','NATIVE_SYNTHETIC_SENTINEL')
+   if mode=='minimal':page.evaluate("()=>{window.__nativeEvidence={token:Math.random().toString(36),events:[]};addEventListener('pageshow',e=>__nativeEvidence.events.push({type:'pageshow',trusted:e.isTrusted,persisted:e.persisted}));}")
    token=page.evaluate("()=>__nativeEvidence.token")
    page.wait_for_timeout(300)
    page.goto(url+'/away.html')
@@ -77,11 +82,12 @@ with sync_playwright() as p:
    if evidence['token']==token:
     events=evidence['events']
     seq=[(e['type'],e['persisted']) for e in events if e.get('trusted')]
-    assert seq==[('pageshow',False),('pagehide',True),('pageshow',True)],seq
+    assert seq==([('pageshow',False),('pagehide',True),('pageshow',True)] if mode=='observed' else [('pageshow',True)]),seq
     assert evidence['value']==''
     frames=[e for e in events if e['type']=='frame']
-    assert len(frames)>=2
-    assert frames[-1]['value']=='',frames
+    if mode=='observed':
+     assert len(frames)>=2
+     assert frames[-1]['value']=='',frames
     restored+=1
    else:print('NO_BFCACHE_RESTORE',flush=True)
   finally:ctx.close()
