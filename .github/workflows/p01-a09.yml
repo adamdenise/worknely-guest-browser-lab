@@ -1,0 +1,46 @@
+name: P01 A09 RC2 privacy curtain
+on:
+  push:
+    branches: [security/p01-residual-closure]
+    paths: ['.github/workflows/p01-a09.yml','stage02/p01/a09.py','stage02/p01/rc2/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit, chromium]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Admit exact historical candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16326547773/zip > /tmp/outer.zip
+          unzip -p /tmp/outer.zip Worknely_V106_O06_Physical_Lab_Site.zip > /tmp/candidate.zip
+          echo '745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55  /tmp/candidate.zip' | sha256sum -c
+          mkdir /tmp/candidate
+          unzip -q /tmp/candidate.zip -d /tmp/candidate
+      - name: Overlay exact RC1 files and verify manifest
+        run: |
+          python stage02/p01/rc1/reconstruct.py /tmp/candidate
+          cd /tmp/candidate
+          sha256sum -c "$GITHUB_WORKSPACE/stage02/p01/rc1/SHA256SUMS"
+      - name: Apply isolated RC2 privacy overlay
+        run: |
+          python stage02/p01/rc2/privacy.py /tmp/candidate
+          cd /tmp/candidate
+          sha256sum * 
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python stage02/p01/a09.py ${{ matrix.engine }} /tmp/candidate
+      - run: python stage02/p01/a10.py ${{ matrix.engine }} /tmp/candidate
+      - if: success() || failure()
+        run: python stage02/p01/a11.py ${{ matrix.engine }} /tmp/candidate
