@@ -1,0 +1,1475 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "split": {
+          "enum": [
+            "evaluation",
+            "challenge"
+          ]
+        },
+        "lang": {
+          "enum": [
+            "en",
+            "ro",
+            "it",
+            "de",
+            "fr",
+            "es"
+          ]
+        },
+        "family_group": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resume": {
+          "type": "string",
+          "maxLength": 30000
+        },
+        "job": {
+          "type": "string",
+          "maxLength": 30000
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rights": {
+              "type": "string",
+              "minLength": 1
+            },
+            "author_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "synthetic": {
+              "type": "boolean"
+            },
+            "pii_review": {
+              "const": true
+            }
+          },
+          "required": [
+            "source_id",
+            "rights",
+            "author_id",
+            "synthetic",
+            "pii_review"
+          ]
+        },
+        "authored_at": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "split",
+        "lang",
+        "family_group",
+        "domain",
+        "resume",
+        "job",
+        "provenance",
+        "authored_at"
+      ]
+    },
+    "gold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_a": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_b": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adjudicator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labels_a": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "job": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mandatory": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "optional": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "excluded": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "uncertain": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "mandatory",
+                "optional",
+                "excluded",
+                "uncertain"
+              ]
+            },
+            "cv": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "asserted": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "negated": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "review": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "absent": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "asserted",
+                "negated",
+                "review",
+                "absent"
+              ]
+            },
+            "unknown": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "cv",
+                      "job"
+                    ]
+                  },
+                  "concept": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "context": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "role",
+                  "concept",
+                  "context"
+                ]
+              }
+            },
+            "critical": {
+              "type": "boolean"
+            },
+            "noScore": {
+              "enum": [
+                null,
+                "MISSING_INPUT",
+                "NO_RECOGNIZED_SKILLS"
+              ]
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "job",
+            "cv",
+            "unknown",
+            "critical",
+            "noScore",
+            "rationale"
+          ]
+        },
+        "labels_b": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "job": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mandatory": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "optional": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "excluded": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "uncertain": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "mandatory",
+                "optional",
+                "excluded",
+                "uncertain"
+              ]
+            },
+            "cv": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "asserted": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "negated": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "review": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "absent": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "asserted",
+                "negated",
+                "review",
+                "absent"
+              ]
+            },
+            "unknown": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "cv",
+                      "job"
+                    ]
+                  },
+                  "concept": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "context": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "role",
+                  "concept",
+                  "context"
+                ]
+              }
+            },
+            "critical": {
+              "type": "boolean"
+            },
+            "noScore": {
+              "enum": [
+                null,
+                "MISSING_INPUT",
+                "NO_RECOGNIZED_SKILLS"
+              ]
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "job",
+            "cv",
+            "unknown",
+            "critical",
+            "noScore",
+            "rationale"
+          ]
+        },
+        "final": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "job": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mandatory": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "optional": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "excluded": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "uncertain": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "mandatory",
+                "optional",
+                "excluded",
+                "uncertain"
+              ]
+            },
+            "cv": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "asserted": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "negated": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "review": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                },
+                "absent": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "Excel",
+                      "Communication",
+                      "Customer Service",
+                      "Data Analysis",
+                      "Teamwork",
+                      "Problem Solving",
+                      "SQL",
+                      "Python",
+                      "JavaScript",
+                      "HTML",
+                      "CSS",
+                      "Project Management",
+                      "Leadership",
+                      "SEO",
+                      "Marketing",
+                      "Sales",
+                      "Microsoft Word",
+                      "Power BI",
+                      "Tableau",
+                      "Git",
+                      "CRM",
+                      "Administrative Support",
+                      "Time Management",
+                      "Attention to Detail",
+                      "Adaptability",
+                      "Research",
+                      "Writing",
+                      "Design",
+                      "Healthcare",
+                      "Languages",
+                      "Spreadsheets",
+                      "GitHub",
+                      "Salesforce",
+                      "HubSpot",
+                      "Figma",
+                      "Canva",
+                      "Nursing",
+                      "Bilingual"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "asserted",
+                "negated",
+                "review",
+                "absent"
+              ]
+            },
+            "unknown": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "cv",
+                      "job"
+                    ]
+                  },
+                  "concept": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "context": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "role",
+                  "concept",
+                  "context"
+                ]
+              }
+            },
+            "critical": {
+              "type": "boolean"
+            },
+            "noScore": {
+              "enum": [
+                null,
+                "MISSING_INPUT",
+                "NO_RECOGNIZED_SKILLS"
+              ]
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "job",
+            "cv",
+            "unknown",
+            "critical",
+            "noScore",
+            "rationale"
+          ]
+        },
+        "signed_at": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "reviewer_a",
+        "reviewer_b",
+        "adjudicator",
+        "labels_a",
+        "labels_b",
+        "final",
+        "signed_at"
+      ]
+    }
+  }
+}
