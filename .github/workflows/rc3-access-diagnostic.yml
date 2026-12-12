@@ -1,0 +1,41 @@
+name: RC3 access diagnostic
+on:
+  push:
+    branches: [security/p01-residual-closure]
+    paths: ['.github/workflows/rc3-access-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect response provenance
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, socket, hashlib
+          host = 'stage02-rc3-final.worknely-stage02-safari-lab-7f42.pages.dev'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          print('DNS:', sorted({x[4][0] for x in socket.getaddrinfo(host,443)}))
+          ok = True
+          for path in ('/', '/index.html', '/away.html', '/app.js'):
+              try:
+                  response = opener.open(urllib.request.Request('https://'+host+path, headers={'Accept-Encoding':'identity'}), timeout=15)
+              except urllib.error.HTTPError as e:
+                  response = e
+              with response:
+                  body = response.read(1000000)
+                  print(path, 'status', response.status, 'body SHA256', hashlib.sha256(body).hexdigest())
+                  for key in ('Server','CF-Ray','CF-Mitigated','Content-Type','Cache-Control','Content-Security-Policy'):
+                      print(key, repr(response.headers.get(key)))
+                  lower = body.lower()
+                  print('Access marker:', b'cloudflare access' in lower, 'challenge marker:', b'challenge-platform' in lower, 'error 1020 marker:', b'error 1020' in lower)
+                  ok = ok and response.status == 200
+          if not ok:
+              raise SystemExit('ACCESS BLOCKED: no admission; do not weaken policy')
+          print('Access diagnostic only; not cryptographic admission')
+          PY
