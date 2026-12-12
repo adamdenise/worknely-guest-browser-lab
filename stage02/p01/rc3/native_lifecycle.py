@@ -9,7 +9,7 @@ requests=[]
 class Handler(http.server.SimpleHTTPRequestHandler):
  def do_GET(self):
   requests.append((self.server.server_port,self.path))
-  if self.path in ('/calibration-a','/calibration-b'):
+  if self.path.split('?')[0] in ('/calibration-a','/calibration-b'):
    body=b'<!doctype html><title>Calibration only</title><p>Non-sensitive fixture</p>'
    self.send_response(200)
    self.send_header('Content-Type','text/html')
@@ -47,14 +47,16 @@ with sync_playwright() as p:
     cdp=ctx.new_cdp_session(page)
     cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
     cdp.send('Page.enable')
-   # Negative control: explicit reload must create a new document.
+   # Negative control: network-backed navigation must create a new document.
    page.goto(calibration_url+'/calibration-a')
    before=page.evaluate("()=>{window.__negativeToken='reload';return performance.timeOrigin}")
    count=requests.count((neutral.server_port,'/calibration-a'))
-   page.reload(wait_until='load')
+   # Unique neutral URL forces a network-backed new document even with cacheable fixtures.
+   page.goto(calibration_url+'/calibration-a?negative='+str(trial),wait_until='load')
    negative=page.evaluate("()=>({token:window.__negativeToken??null,origin:performance.timeOrigin,type:performance.getEntriesByType('navigation')[0]?.type})")
-   assert negative['token'] is None and negative['origin']!=before and requests.count((neutral.server_port,'/calibration-a'))>count,negative
+   assert negative['token'] is None and negative['origin']!=before and requests.count((neutral.server_port,'/calibration-a?negative='+str(trial)))==1,negative
    print(engine,'NEGATIVE_CALIBRATION',trial,negative,flush=True)
+   page.goto(calibration_url+'/calibration-a')
    page.evaluate("()=>{window.__calibrationToken='positive';window.__calibrationEvents=[];addEventListener('pageshow',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));addEventListener('pagehide',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));}")
    page.wait_for_timeout(300)
    page.goto(calibration_url+'/calibration-b')
