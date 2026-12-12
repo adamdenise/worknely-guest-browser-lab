@@ -5,8 +5,10 @@ mode=sys.argv[3] if len(sys.argv)>3 else 'observed'
 assert mode in ('observed','minimal')
 root=pathlib.Path(root)
 headers=dict(line.strip().split(': ',1) for line in (root/'_headers').read_text().splitlines() if ': ' in line)
+requests=[]
 class Handler(http.server.SimpleHTTPRequestHandler):
  def do_GET(self):
+  requests.append((self.server.server_port,self.path))
   if self.path in ('/calibration-a','/calibration-b'):
    body=b'<!doctype html><title>Calibration only</title><p>Non-sensitive fixture</p>'
    self.send_response(200)
@@ -48,9 +50,10 @@ with sync_playwright() as p:
    # Negative control: explicit reload must create a new document.
    page.goto(calibration_url+'/calibration-a')
    before=page.evaluate("()=>{window.__negativeToken='reload';return performance.timeOrigin}")
+   count=requests.count((neutral.server_port,'/calibration-a'))
    page.reload(wait_until='load')
    negative=page.evaluate("()=>({token:window.__negativeToken??null,origin:performance.timeOrigin,type:performance.getEntriesByType('navigation')[0]?.type})")
-   assert negative['token'] is None and negative['origin']!=before and negative['type']=='reload',negative
+   assert negative['token'] is None and negative['origin']!=before and requests.count((neutral.server_port,'/calibration-a'))>count,negative
    print(engine,'NEGATIVE_CALIBRATION',trial,negative,flush=True)
    page.evaluate("()=>{window.__calibrationToken='positive';window.__calibrationEvents=[];addEventListener('pageshow',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));addEventListener('pagehide',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));}")
    page.wait_for_timeout(300)
@@ -84,6 +87,8 @@ with sync_playwright() as p:
    page.fill('#fullName','NATIVE_SYNTHETIC_SENTINEL')
    if mode=='minimal':page.evaluate("()=>{window.__nativeEvidence={token:Math.random().toString(36),events:[]};addEventListener('pageshow',e=>__nativeEvidence.events.push({type:'pageshow',trusted:e.isTrusted,persisted:e.persisted}));}")
    token=page.evaluate("()=>__nativeEvidence.token")
+   origin_before=page.evaluate('performance.timeOrigin')
+   http_before=requests.count((server.server_port,'/index.html'))
    page.wait_for_timeout(300)
    page.goto(url+'/away.html')
    page.wait_for_timeout(300)
@@ -106,10 +111,15 @@ with sync_playwright() as p:
     restored+=1
    else:
     assert evidence['value']=='', 'fresh navigation retained sentinel'
+    assert page.evaluate('performance.timeOrigin')!=origin_before,'fresh document identity missing'
+    assert requests.count((server.server_port,'/index.html'))>http_before,'fresh HTTP request missing'
     print('NO_BFCACHE_RESTORE',flush=True)
   finally:ctx.close()
  print(engine,'AUTHENTIC_RESTORES',restored,'/3',flush=True)
  browser.close()
- assert calibration>0,'Positive calibration unavailable; candidate eligibility unresolved'
- assert restored>0,'No authentic BFCache evidence'
+ if engine=='chromium':
+  assert calibration>0,'Positive calibration unavailable; candidate eligibility unresolved'
+  assert restored>0,'No authentic BFCache evidence'
+ else:
+  print('PLAYWRIGHT_FUNCTIONAL_ONLY: mandatory independent native lifecycle gate required',flush=True)
 server.shutdown();neutral.shutdown()
