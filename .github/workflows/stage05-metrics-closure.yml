@@ -1,0 +1,16 @@
+name: Stage 05 metrics closure
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage05-metrics-closure.yml']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 446526cc72d4ba7cd00c000428dfbca3308c0b43
+          persist-credentials: false
+      - run: python3 -m unittest discover -s stage05/benchmark -p test_closure.py -v
