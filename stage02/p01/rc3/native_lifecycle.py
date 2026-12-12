@@ -45,16 +45,24 @@ with sync_playwright() as p:
     cdp=ctx.new_cdp_session(page)
     cdp.on('Page.backForwardCacheNotUsed',lambda e:print('CDP_BFCACHE_NOT_USED',e,flush=True))
     cdp.send('Page.enable')
+   # Negative control: explicit reload must create a new document.
    page.goto(calibration_url+'/calibration-a')
-   page.evaluate("()=>{window.__calibrationToken='positive';window.__calibrationEvents=[];addEventListener('pageshow',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));}")
+   before=page.evaluate("()=>{window.__negativeToken='reload';return performance.timeOrigin}")
+   page.reload(wait_until='load')
+   negative=page.evaluate("()=>({token:window.__negativeToken??null,origin:performance.timeOrigin,type:performance.getEntriesByType('navigation')[0]?.type})")
+   assert negative['token'] is None and negative['origin']!=before and negative['type']=='reload',negative
+   print(engine,'NEGATIVE_CALIBRATION',trial,negative,flush=True)
+   page.evaluate("()=>{window.__calibrationToken='positive';window.__calibrationEvents=[];addEventListener('pageshow',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));addEventListener('pagehide',e=>__calibrationEvents.push([e.isTrusted,e.persisted]));}")
    page.wait_for_timeout(300)
    page.goto(calibration_url+'/calibration-b')
    page.wait_for_timeout(300)
-   page.go_back(wait_until='commit')
+   # Browser history traversal via the page rather than the automation navigation command.
+   page.evaluate("()=>{setTimeout(()=>history.back(),0)}")
+   page.wait_for_url(calibration_url+'/calibration-a',wait_until='commit',timeout=15000)
    page.wait_for_timeout(600)
    result=page.evaluate("()=>({same:window.__calibrationToken==='positive',events:window.__calibrationEvents||[],reasons:performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.()||null})")
    print(engine,'CALIBRATION',trial,result,flush=True)
-   if result['same'] and [True,True] in result['events']:calibration+=1
+   if result['same'] and result['events']==[[True,True],[True,True]]:calibration+=1
   finally:ctx.close()
  print(engine,'POSITIVE_CALIBRATION',calibration,'/3',flush=True)
  restored=0
