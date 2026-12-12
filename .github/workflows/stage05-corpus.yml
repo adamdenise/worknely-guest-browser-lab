@@ -1,0 +1,16 @@
+name: Stage 05 corpus fixtures
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage05-corpus.yml']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fd3925b967a2ae32212ebfc25fd03feae552a3db
+          persist-credentials: false
+      - run: python3 -m unittest discover -s stage05/corpus -p test_validate.py -v
