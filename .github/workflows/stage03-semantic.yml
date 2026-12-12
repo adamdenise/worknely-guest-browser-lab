@@ -1,0 +1,19 @@
+name: Stage 03 semantic regression
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['stage03/semantic/**', '.github/workflows/stage03-semantic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  semantic:
+    if: github.ref == 'refs/heads/security/stage03-cross-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --version
+      - run: node stage03/semantic/validate.cjs
