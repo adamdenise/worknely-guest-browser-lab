@@ -173,12 +173,32 @@ for enabled in (True,False):
     win=n.view.get_window();w=n.view.get_allocated_width();h=n.view.get_allocated_height()
     pix=Gdk.pixbuf_get_from_window(win,0,0,w,h)
     assert pix is not None,'visual capture unavailable'
-    return hashlib.sha256(bytes(pix.get_pixels())).hexdigest()
+    return (w,h,pix.get_rowstride(),pix.get_n_channels(),bytes(pix.get_pixels()))
    n.js("document.querySelector('#fullName').blur();'ok'");pause(.3)
    filled_pixels=pixels()
    n.js("document.querySelector('#fullName').value='';document.querySelector('#fullName').dispatchEvent(new Event('input',{bubbles:true}));'ok'");pause(.3)
    blank_pixels=pixels()
-   assert filled_pixels!=blank_pixels,'visual positive control not distinguishable'
+   assert filled_pixels[:4]==blank_pixels[:4],'capture geometry mismatch'
+   w,h,stride,channels,filled=filled_pixels
+   blank=blank_pixels[4]
+   # Sentinel-specific differential pixels, grouped by small spatial tiles.
+   tiles={}
+   for y in range(h):
+    for x in range(w):
+     i=y*stride+x*channels
+     if max(abs(filled[i+c]-blank[i+c]) for c in range(3))>=48:
+      tiles.setdefault((x//8,y//8),[]).append(i)
+   tiles={k:v for k,v in tiles.items() if len(v)>=3}
+   assert tiles,'visual positive control not distinguishable'
+   def exposed(frame):
+    assert frame[:4]==filled_pixels[:4],'capture geometry changed'
+    data=frame[4]
+    return any(sum(all(abs(data[i+c]-filled[i+c])<=12 for c in range(3)) for i in offsets)>=max(3,(len(offsets)+1)//2) for offsets in tiles.values())
+   assert exposed(filled_pixels) and not exposed(blank_pixels),'visual detector calibration failed'
+   # Partial positive control: copy only one sentinel tile into blank frame.
+   partial=bytearray(blank)
+   for i in next(iter(tiles.values())):partial[i:i+channels]=filled[i:i+channels]
+   assert exposed((*filled_pixels[:4],bytes(partial))),'partial positive control missed'
    n.js("document.querySelector('#fullName').value='NATIVE_SYNTHETIC_SENTINEL';document.querySelector('#fullName').dispatchEvent(new Event('input',{bubbles:true}));'ok'");pause(.3)
    before=n.urls.count(target)
    http_before=requests.count('/index.html')
@@ -192,6 +212,7 @@ for enabled in (True,False):
     if n.view.get_uri()==target:visual.append(pixels())
    assert visual,'no visual samples captured'
    assert filled_pixels not in visual,'exact filled reference frame reappeared'
+   assert not any(exposed(frame) for frame in visual),'partial sentinel pixel exposure detected'
    print('GTK_VISUAL_DIAGNOSTIC',enabled,trial,'samples',len(visual),'exact_filled_matches',visual.count(filled_pixels),flush=True)
    at(target)
    wait(lambda:n.js("String(window.WorknelyGuestProfileBlocked===false)")=='true',15)
