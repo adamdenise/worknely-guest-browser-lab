@@ -1,0 +1,56 @@
+name: RC3 remote admission
+on:
+  push:
+    branches: [security/p01-residual-closure]
+    paths: ['.github/workflows/rc3-remote-admission.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify remote bytes and effective policy
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, urllib.request, urllib.error, re
+          from pathlib import Path
+          origin = 'https://stage02-rc3-final.worknely-stage02-safari-lab-7f42.pages.dev/'
+          manifest = dict((name, digest) for digest, name in (line.split() for line in Path('stage02/p01/rc3/SHA256SUMS').read_text().splitlines()))
+          assert len(manifest) == 14
+          failures = []
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          for name, digest in manifest.items():
+              if name == '_headers':
+                  print('CONFIG ONLY: _headers; effective policy checked on HTML')
+                  continue
+              assert re.fullmatch(r'[A-Za-z0-9_.-]+', name)
+              try:
+                  req = urllib.request.Request(origin + name, headers={'Accept-Encoding':'identity','Cache-Control':'no-cache'})
+                  with opener.open(req, timeout=15) as response:
+                      data = response.read(10_000_001)
+                      actual = hashlib.sha256(data).hexdigest()
+                      assert response.status == 200 and actual == digest, f'hash mismatch: {actual}'
+                      if name in ('index.html','away.html'):
+                          cache = response.headers.get('Cache-Control','')
+                          csp = response.headers.get('Content-Security-Policy','')
+                          print(name, 'Cache-Control:', cache, 'CSP:', csp)
+                          assert 'no-store' in [x.strip().lower() for x in cache.split(',')], 'no-store missing'
+                          assert csp and 'default-src' in csp, 'CSP absent or incomplete'
+                      print('PASS', name, actual)
+              except Exception as e:
+                  failures.append(name)
+                  print('FAIL', name, type(e).__name__, str(e))
+          print('Remote asset/policy failures:', failures)
+          assert not failures
+          print('13 remote assets matched; basic policy presence verified. Exact effective CSP comparison requires trusted _headers reference; no physical or human acceptance implied.')
+          PY
