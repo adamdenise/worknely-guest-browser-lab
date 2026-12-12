@@ -204,13 +204,25 @@ for enabled in (True,False):
    http_before=requests.count('/index.html')
    document_before=n.js('String(performance.timeOrigin)')
    n.view.load_uri(origin+'/away.html');at(origin+'/away.html')
+   # Capture before traversal and throughout the transition, regardless of URI.
+   visual=[];timestamps=[]
+   def capture():
+    timestamps.append(time.monotonic())
+    visual.append(pixels())
+   capture()
    n.view.go_back()
-   visual=[]
    deadline=time.monotonic()+2
    while time.monotonic()<deadline:
-    pump()
-    if n.view.get_uri()==target:visual.append(pixels())
-   assert visual,'no visual samples captured'
+    # Avoid the deliberate sleep in pump during temporal sampling.
+    for _ in range(10):
+     if not context.pending():break
+     context.iteration(False)
+    capture()
+    time.sleep(.005)
+   assert len(visual)>=2,'no visual samples captured'
+   gaps=[b-a for a,b in zip(timestamps,timestamps[1:])]
+   print('GTK_TEMPORAL_COVERAGE',enabled,trial,'samples',len(visual),'max_gap_ms',round(max(gaps)*1000,3),'span_ms',round((timestamps[-1]-timestamps[0])*1000,3),flush=True)
+   assert max(gaps)<=.05,'temporal sampling gap exceeded 50 ms'
    assert filled_pixels not in visual,'exact filled reference frame reappeared'
    assert not any(exposed(frame) for frame in visual),'partial sentinel pixel exposure detected'
    print('GTK_VISUAL_DIAGNOSTIC',enabled,trial,'samples',len(visual),'exact_filled_matches',visual.count(filled_pixels),flush=True)
