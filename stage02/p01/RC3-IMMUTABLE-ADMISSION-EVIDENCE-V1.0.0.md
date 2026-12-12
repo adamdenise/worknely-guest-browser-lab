@@ -1,0 +1,7 @@
+# RC3 immutable admission evidence V1.0.0
+2026-12-12. Supplements RC3-FINAL-ACCEPTANCE-REGISTER-V1.0.0.md.
+Owner dashboard screenshots identify Preview deployment 349464f8-0674-4cf7-8f6e-e6f08c352b30, successful December 12 2026 17:54 displayed time (timezone not attested), 13 uploaded files, zero environment variables, alias stage02-rc3-final.worknely-stage02-safari-lab-7f42.pages.dev.
+Unique origin https://349464f8.worknely-stage02-safari-lab-7f42.pages.dev/
+Workflow commit f438af54ac39b3567743348c60e66cd1a2dfd71a; run 48996027340 job 150701311163 completed SUCCESS. Log inspection counted 13 HASH PASS and 104 header PASS, failures []. Hash and policy checks on same responses; pinned header reference assertion passed. No behavioral rerun.
+Immutable URL admission SUCCESS at observed time. Dashboard identity metadata owner-supplied, not independently authenticated API evidence. Cloudflare preview aliases documentation https://developers.cloudflare.com/pages/configuration/preview-deployments/ describes hash-based URLs remaining bound until deletion.
+PHYS09/10 trusted physical lifecycle provenance, formal accessibility provenance and independent human review remain OPEN. Prior owner functional reports retained. No retroactive proof of physical session identity. Stage 02 PARTIAL; Stage 03 HOLD; Security Lock retained. No production authorization. No code or deployment changes in this evidence commit.
