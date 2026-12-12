@@ -1,0 +1,17 @@
+name: Stage 05 freeze CLI
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage05-freeze-cli.yml']
+permissions:
+  contents: read
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1164373a8b188bbd57fc9964b9e062ce0fd934fd
+          persist-credentials: false
+      - run: python3 stage05/corpus/test_freeze_cli.py
