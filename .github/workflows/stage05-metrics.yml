@@ -1,0 +1,16 @@
+name: Stage 05 benchmark metrics
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage05-metrics.yml']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a74d3fdd51b7fd4b937b27381cf15b6dd37c0d4d
+          persist-credentials: false
+      - run: python3 -m unittest discover -s stage05/benchmark -p test_metrics.py -v
