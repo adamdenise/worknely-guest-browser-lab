@@ -35,7 +35,7 @@ jobs:
                   continue
               assert re.fullmatch(r'[A-Za-z0-9_.-]+', name)
               try:
-                  req = urllib.request.Request(origin + name, headers={'Accept-Encoding':'identity','Cache-Control':'no-cache','User-Agent':'Worknely-RC3-Integrity-Audit/1.0.2'})
+                  req = urllib.request.Request(origin + {'index.html':'','away.html':'away'}.get(name,name), headers={'Accept-Encoding':'identity','Cache-Control':'no-cache','User-Agent':'Worknely-RC3-Integrity-Audit/1.0.3'})
                   with opener.open(req, timeout=15) as response:
                       data = response.read(10_000_001)
                       actual = hashlib.sha256(data).hexdigest()
