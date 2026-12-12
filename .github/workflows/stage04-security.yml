@@ -1,0 +1,45 @@
+name: Stage 04 G01 G05
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage04-security.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: cc31b9b4e75d7dafb40b8f74068da5d91df5d9f8
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 68a1129c4dad6222ba764c490aacc0d9cdf7ddc2
+          path: baseline
+          persist-credentials: false
+      - name: Reconstruct exact candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: baseline
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16326547773/zip > /tmp/outer.zip
+          unzip -p /tmp/outer.zip Worknely_V106_O06_Physical_Lab_Site.zip > /tmp/candidate.zip
+          echo '745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55  /tmp/candidate.zip' | sha256sum -c
+          mkdir /tmp/candidate
+          unzip -q /tmp/candidate.zip -d /tmp/candidate
+          python stage02/p01/rc1/reconstruct.py /tmp/candidate
+          python stage02/p01/rc2/privacy.py /tmp/candidate
+          python stage02/p01/rc3/autofill.py /tmp/candidate
+          (cd /tmp/candidate && sha256sum -c "$GITHUB_WORKSPACE/baseline/stage02/p01/rc3/SHA256SUMS")
+          python stage03/integrated/reconstruct.py /tmp/candidate
+      - run: |
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python stage04/security_probe.py /tmp/candidate ${{ matrix.engine }}
