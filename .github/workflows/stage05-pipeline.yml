@@ -1,0 +1,16 @@
+name: Stage 05 pipeline
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage05-pipeline.yml']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6bd47d987b632dcf501b95c8c35d9a69959736d3
+          persist-credentials: false
+      - run: python3 -m unittest discover -s stage05/benchmark -p test_pipeline.py -v
