@@ -1,0 +1,38 @@
+name: Stage 03 semantic browser UI
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage03-semantic-browser.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 3331b7db0be56b70bd2af99fadfc7815b5cff035
+      - name: Verify frozen blobs and SHA-256 evidence
+        working-directory: stage03/semantic
+        run: |
+          test "$(git hash-object core.js)" = "badea60e840c15b8267e362f2b8e54f85ff5103e"
+          test "$(git hash-object validate.cjs)" = "cb16ab892362bb6f55321264306b9790ae558e13"
+          test "$(git hash-object explainable.js)" = "8eb5d6a29ff75c47692362c7e71fe63b90ca242c"
+          test "$(git hash-object index.html)" = "94820222eb7b19efcd669d072e6f84b689d9ffaa"
+          test "$(git hash-object integration.js)" = "ed1e5895a4535e227699d1a80d4a44678e7e6f9b"
+          test "$(git hash-object browser.py)" = "2f1036d16e8896562c00acb66ed3fb871347f164"
+          sha256sum core.js validate.cjs explainable.js index.html integration.js browser.py > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium firefox webkit
+      - run: python stage03/semantic/browser.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage03-semantic-browser-evidence
+          path: |
+            stage03/semantic/SHA256SUMS
+            stage03/semantic/browser-results.json
