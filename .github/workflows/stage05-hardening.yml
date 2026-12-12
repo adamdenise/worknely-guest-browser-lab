@@ -1,0 +1,17 @@
+name: Stage 05 corpus hardening
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage05-hardening.yml']
+permissions:
+  contents: read
+jobs:
+  hardening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d01420dec67a5d3ae15c1ab9a5922dd535e34898
+          persist-credentials: false
+      - run: python3 -m unittest discover -s stage05/corpus -p test_hardening.py -v
