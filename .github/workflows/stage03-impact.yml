@@ -1,0 +1,17 @@
+name: Stage 03 residual impact
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage03-impact.yml']
+permissions:
+  contents: read
+jobs:
+  impact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: f0146e5b6d119831d023665316b3e333dbe19947
+      - run: node stage03/acceptance/impact.cjs
