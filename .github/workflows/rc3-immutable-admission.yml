@@ -1,0 +1,64 @@
+name: RC3 immutable deployment admission
+on:
+  push:
+    branches: [security/p01-residual-closure]
+    paths: ['.github/workflows/rc3-immutable-admission.yml']
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Bind bytes and headers to immutable deployment
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, urllib.request, urllib.error
+          origin = 'https://349464f8.worknely-stage02-safari-lab-7f42.pages.dev/'
+          reference = """/*
+            Cache-Control: no-store
+            Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'
+            X-Content-Type-Options: nosniff
+            X-Frame-Options: DENY
+            Referrer-Policy: no-referrer
+            Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+            Cross-Origin-Resource-Policy: same-origin
+            X-Robots-Tag: noindex, nofollow
+          """
+          assert hashlib.sha256(reference.encode()).hexdigest() == 'fd03f7177643c593758c7867fd124d4e343b9b4f182ba75e7645edff91ab3b32'
+          expected = dict(line.strip().split(': ',1) for line in reference.splitlines()[1:])
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener = urllib.request.build_opener(NoRedirect())
+          from pathlib import Path
+          manifest = {n:d for d,n in (line.split() for line in Path('stage02/p01/rc3/SHA256SUMS').read_text().splitlines())}
+          assert len(manifest)==14
+          assert manifest['_headers']==hashlib.sha256(reference.encode()).hexdigest()
+          failures = []
+          routes = ['', 'away', 'NotoSans-Bold.ttf', 'NotoSans-Regular.ttf', 'OFL.txt', 'app.js', 'coordinator.js', 'core.js', 'jspdf-derived.js', 'native-renderer.js', 'pdf-ui.js', 'profile-guard.js', 'style.css']
+          assert { {'':'index.html','away':'away.html'}.get(x,x) for x in routes } == set(manifest)-{'_headers'}
+          for route in routes:
+              try:
+                  req = urllib.request.Request(origin+route, headers={'User-Agent':'Worknely-RC3-Integrity-Audit/1.0.3','Accept-Encoding':'identity'})
+                  with opener.open(req,timeout=15) as response:
+                      assert response.status == 200
+                      name = {'':'index.html','away':'away.html'}.get(route,route)
+                      data = response.read(10000001)
+                      actual_hash = hashlib.sha256(data).hexdigest()
+                      assert len(data)<=10000000 and actual_hash == manifest[name], 'asset mismatch'
+                      print('HASH PASS',name,actual_hash)
+                      for key,value in expected.items():
+                          actual = response.headers.get_all(key)
+                          passed = actual == [value]
+                          print('PASS' if passed else 'FAIL', '/'+route,key,repr(actual))
+                          if not passed: failures.append((route,key))
+              except Exception as exc:
+                  print('FAIL',route,type(exc).__name__,str(exc))
+                  failures.append((route,'HTTP'))
+          print('Expected header checks:',len(routes)*len(expected),'failures:',failures)
+          assert not failures
+          PY
