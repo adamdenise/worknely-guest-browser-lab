@@ -1,0 +1,16 @@
+name: Stage 05 metrics hardening
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/stage05-metrics-hardening.yml']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8e3c471774babe4d215aa6ffc9042659a451a00f
+          persist-credentials: false
+      - run: python3 -m unittest discover -s stage05/benchmark -p test_hardening_metrics.py -v
