@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 64bba965ca4152a1af3a5196e9c3e96bf405d370
+          ref: 5aea35a8eec36b847ef462ae4a80e820584e558f
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -42,4 +42,4 @@ jobs:
       - run: |
           pip install playwright==1.56.0 PyMuPDF==1.26.7
           python -m playwright install --with-deps ${{ matrix.engine }}
-      - run: python stage06/pdf_probe.py /tmp/candidate
+      - run: python stage06/pdf_probe_v2.py /tmp/candidate
