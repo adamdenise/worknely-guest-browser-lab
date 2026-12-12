@@ -76,6 +76,11 @@ for trial in range(3):
   for _ in range(10):
    assert d.find_element('id','fullName').get_attribute('value')=='','delayed field revival'
    time.sleep(.2)
-  results.append(real and empty)
+  # P01.02.6: classify native paths separately; never label a reload as BFCache.
+  fresh=(not real and before!=after and delta>=1 and q['id'] is None and q['nav']=='back_forward')
+  assert real or fresh,'unclassified history traversal'
+  if real:assert before==after and delta==0,'restoration identity mismatch'
+  print('FIREFOX_SECURITY_PATH',trial,'AUTHENTIC_BFCACHE' if real else 'FRESH_HISTORY_DOCUMENT',flush=True)
+  results.append((real or fresh) and empty)
  finally:d.quit()
 assert all(results),results
