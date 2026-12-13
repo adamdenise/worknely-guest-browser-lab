@@ -1,0 +1,38 @@
+name: RC04 RR03 Unprivileged Kernel Evidence
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/rc04-rr03-kernel-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - run: |
+          pip install playwright==1.56.0
+          python -m playwright install chromium
+      - name: Read renderer kernel status without privilege changes
+        run: |
+          python - <<'PY'
+          import os,pathlib
+          from playwright.sync_api import sync_playwright
+          assert os.getuid()!=0
+          with sync_playwright() as p:
+              with p.chromium.launch(chromium_sandbox=True) as b:
+                  page=b.new_page()
+                  page.goto('data:text/html,<title>Worknely sandbox probe</title>')
+                  c=b.new_browser_cdp_session()
+                  renderers=[x['id'] for x in c.send('SystemInfo.getProcessInfo')['processInfo'] if x['type']=='renderer']
+                  assert renderers
+                  for pid in renderers:
+                      status=dict(line.split(':',1) for line in pathlib.Path(f'/proc/{pid}/status').read_text().splitlines() if ':' in line)
+                      fields={k:status[k].strip() for k in ('NoNewPrivs','Seccomp','NSpid','CapEff')}
+                      print(pid,fields)
+                      assert fields['NoNewPrivs']=='1'
+                      assert fields['Seccomp']=='2'
+                      assert len(fields['NSpid'].split())>=2
+                      assert int(fields['CapEff'],16)==0
+                  print('UNPRIVILEGED RENDERER KERNEL EVIDENCE PASS',len(renderers),b.version)
+          PY
