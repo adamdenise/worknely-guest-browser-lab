@@ -2,7 +2,7 @@ name: Stage 06.04.2 Resource Deadline
 on:
   push:
     branches: [security/stage03-cross-engine]
-    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_2_browser.py]
+    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_3_native.py]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 4cdd8ccdb9cdfebc75818fc60697e8e7e61d44d3
+          ref: 0bfc1f07e1b1bae999e96657070c90c869e0f5b6
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -39,4 +39,4 @@ jobs:
           python stage06/rc04_2_sri.py /tmp/candidate
       - run: pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
-      - run: python stage06/rc04_2_browser.py /tmp/candidate
+      - run: python stage06/rc04_3_native.py /tmp/candidate
