@@ -1,0 +1,8 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
+const root=process.argv[2],out=process.argv[3];
+const pins={'native-renderer.js':'b8518b2ae5c7b53a581ede5e004fe8d981ec4383689a0fb831d6cfde985fbc93','jspdf-derived.js':'6c0a664b74bb17bbfc1f8a5c7dfd53c69e009d70b3431a442103b5be94ebb091','coordinator.js':'1e5117e87e459f17625704a05b41275ec761c3e91bf6d9a1e768aa8ba3b54705'};
+for(const [n,h] of Object.entries(pins))if(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,n))).digest('hex')!==h)throw Error('PIN '+n);
+globalThis.jspdf=require(path.resolve(root,'jspdf-derived.js'));for(const n of ['coordinator.js','native-renderer.js'])vm.runInThisContext(fs.readFileSync(path.join(root,n),'utf8'));
+const tokens={en:'Résumé café',ro:'Știință Țară Învățare',it:'Città qualità perché',de:'Fähigkeit Größe Straße',fr:'Éducation cœur français',es:'Español acción pingüino'};
+const fields=['fullName','professionalTitle','contact','summary','experience','education','skills'];
+(async()=>{for(const [lang,token] of Object.entries(tokens)){const content=Object.fromEntries(fields.map((k,i)=>[k,`FIELD${i} ${token} ${k} END${i}`]));const req=WorknelyPDFCoordinator.normalizeRequest(content,{templateId:'ats',documentLanguage:lang,paperFormat:'a4'});const signal=new AbortController().signal;const bytes=await WorknelyNativePDF.render(req,signal);const report=await WorknelyNativePDF.inspect(bytes,req,signal);if(!report.ok)throw Error('INSPECT '+lang);fs.writeFileSync(path.join(out,lang+'.pdf'),bytes);fs.writeFileSync(path.join(out,lang+'.json'),JSON.stringify({content,preview:WorknelyNativePDF.preview(req).text,report}));console.log(lang,report.pages,bytes.length)}})().catch(e=>{console.error(e);process.exitCode=1});
