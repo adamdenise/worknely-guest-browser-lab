@@ -1,0 +1,77 @@
+import time,pathlib,sys,hashlib,base64,threading,functools,http.server
+import subprocess,tempfile,json,os
+from playwright.sync_api import sync_playwright
+root=pathlib.Path(sys.argv[1])
+pins={n:d for d,n in (l.split() for l in pathlib.Path('baseline/stage02/p01/rc3/SHA256SUMS').read_text().splitlines())}
+pins.update({'core.js':'0eb9a1210edd48bdd34c619917cf0d3c2ce5621558379949883c4633aac444ab','app.js':'3d9a5e3b58fc0cb8f3c5737405defb136ffc4d193bfe3d3c0d1fb5e08e057c84','index.html':'d9e0a94ae1221b86d0a827f9a9fe54835596b49ffd5a1f5a0426b7e6411dbd2d','coordinator.js':'1e5117e87e459f17625704a05b41275ec761c3e91bf6d9a1e768aa8ba3b54705'})
+html=(root/'index.html').read_bytes()
+new=b'src="/coordinator.js" integrity="sha256-'+base64.b64encode(bytes.fromhex(pins['coordinator.js']))+b'"'
+old=b'src="/coordinator.js" integrity="sha256-iNqMVYMPRtrOxW7hPn1X41MfTubBixSukb63XozLH6w="'
+assert html.count(new)==1 and hashlib.sha256(html.replace(new,old)).hexdigest()==pins['index.html']
+pins['index.html']=hashlib.sha256(html).hexdigest()
+assert set(p.name for p in root.iterdir())==set(pins)
+for n,d in pins.items():assert hashlib.sha256((root/n).read_bytes()).hexdigest()==d,n
+print('EXACT PINS PASS',len(pins),flush=True)
+headers=dict(l.strip().split(': ',1) for l in (root/'_headers').read_text().splitlines() if ': ' in l)
+assert "worker-src 'none'" in headers['Content-Security-Policy']
+class H(http.server.SimpleHTTPRequestHandler):
+ def end_headers(self):
+  for k,v in headers.items():self.send_header(k,v)
+  super().end_headers()
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+# Playwright is used only to locate its pinned executable, never to launch or attach.
+with sync_playwright() as pw: exe=pw.chromium.executable_path
+base=f'http://127.0.0.1:{server.server_port}'
+def x(*args):return subprocess.check_output(['xdotool',*args],text=True).strip()
+def wait_title(marker,timeout=25):
+ deadline=time.monotonic()+timeout
+ while time.monotonic()<deadline:
+  title=x('getactivewindow','getwindowname')
+  if marker in title:return title
+  time.sleep(.2)
+ raise AssertionError('Native title evidence missing: '+marker+' last='+title)
+try:
+ with tempfile.TemporaryDirectory() as tmp:
+  ext=pathlib.Path(tmp)/'observer';ext.mkdir()
+  (ext/'manifest.json').write_text(json.dumps({'manifest_version':3,'name':'Local visibility evidence','version':'1.0','content_scripts':[{'matches':['http://127.0.0.1/*'],'js':['observer.js'],'run_at':'document_idle'}]}))
+  (ext/'observer.js').write_text("""(()=>{
+ const candidate=location.pathname==='/index.html';
+ const button=()=>document.querySelector('#pdf-download');
+ let armed=false,hidden=false,denied=false,returned=false;
+ const report=()=>{document.title='WN-EVIDENCE '+(candidate?'CANDIDATE':'NEUTRAL')+' '+(armed?'ARMED':'WAIT')+' '+(hidden?'HIDDEN':'NOHIDDEN')+' '+(denied?'DENIED':'NODENIAL')+' '+(returned?'RETURNED':'NORETURN');};
+ document.addEventListener('visibilitychange',e=>{
+ if(!e.isTrusted)return;
+ if(document.visibilityState==='hidden'&&armed){hidden=true;queueMicrotask(()=>{denied=!candidate||!!button()?.disabled;report()});}
+ if(document.visibilityState==='visible'&&hidden){returned=true;denied=denied&&(!candidate||!!button()?.disabled);report();}
+ });
+ if(!candidate){armed=true;report();return;}
+ // Prepare synthetic CV via DOM controls; native tab switching is performed externally.
+ const timer=setInterval(()=>{
+ const sample=document.querySelector('#sample'),build=document.querySelector('#build'),prepare=document.querySelector('#pdf-prepare');
+ if(!sample||sample.disabled||!build||!prepare)return;
+ clearInterval(timer);sample.click();build.click();prepare.click();
+ const ready=setInterval(()=>{if(button()&&!button().disabled){clearInterval(ready);armed=true;report()}},100);
+ },100);
+ report();
+ })();""")
+  args=[exe,'--user-data-dir='+tmp+'/profile','--no-first-run','--no-default-browser-check','--disable-extensions-except='+str(ext),'--load-extension='+str(ext),'--window-size=1100,800',base+'/away.html']
+  print('NATIVE ARGS',args,flush=True)
+  proc=subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  try:
+   wait_title('NEUTRAL ARMED')
+   x('key','ctrl+t');x('type',base+'/away.html');x('key','Return')
+   wait_title('NEUTRAL ARMED')
+   x('key','ctrl+shift+Tab')
+   print('NEUTRAL',wait_title('HIDDEN DENIED RETURNED'),flush=True)
+   x('key','ctrl+l');x('type',base+'/index.html');x('key','Return')
+   wait_title('CANDIDATE ARMED')
+   x('key','ctrl+Tab');wait_title('NEUTRAL ARMED')
+   x('key','ctrl+shift+Tab')
+   print('CANDIDATE',wait_title('CANDIDATE ARMED HIDDEN DENIED RETURNED'),flush=True)
+   print('RC07 NATIVE VISIBILITY PASS',flush=True)
+  finally:
+   proc.terminate()
+   try:proc.wait(timeout=10)
+   except subprocess.TimeoutExpired:proc.kill();proc.wait()
+finally:server.shutdown()
