@@ -1,0 +1,28 @@
+name: RC04 Core Integrity
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/rc04-core-integrity.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 25472c7516a551a15f90a38c4093f7528fc03bfd
+          persist-credentials: false
+      - name: Verify exact historical source
+        run: |
+          set -euo pipefail
+          echo '0eb9a1210edd48bdd34c619917cf0d3c2ce5621558379949883c4633aac444ab  stage03/semantic/core.js' | sha256sum -c
+          node --check stage03/semantic/core.js
+          mkdir -p /tmp/rc04-core
+          cp stage03/semantic/core.js /tmp/rc04-core/core.js
+          echo '0eb9a1210edd48bdd34c619917cf0d3c2ce5621558379949883c4633aac444ab  /tmp/rc04-core/core.js' | sha256sum -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc04-core-verified
+          path: /tmp/rc04-core/core.js
+          if-no-files-found: error
