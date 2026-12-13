@@ -2,7 +2,7 @@ name: Stage 06.04.2 Resource Deadline
 on:
   push:
     branches: [security/stage03-cross-engine]
-    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_8_3_visibility.py]
+    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_8_4_native.py]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 19d05b2e9ce8e986a5ccc3a0c4ce40ade66ef171
+          ref: 6ff4421a00da161aabeac9d9779425d57633e4d6
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -59,4 +59,13 @@ jobs:
           command -v Xvfb
           command -v xvfb-run
           command -v xauth
-      - run: xvfb-run -a python stage06/rc04_8_3_visibility.py /tmp/candidate
+          command -v xdotool
+          python - <<'PY'
+          import pathlib, playwright
+          root=pathlib.Path(playwright.__file__).parent/'driver'/'package'/'lib'
+          for p in root.rglob('*.js'):
+              if p.name not in ('chromiumSwitches.js','chromium.js'): continue
+              for line in p.read_text().splitlines():
+                  if any(k in line for k in ('background','occluded','occlusion','automation','remote-debugging')): print(p.name,line.strip())
+          PY
+      - run: xvfb-run -a python stage06/rc04_8_4_native.py /tmp/candidate
