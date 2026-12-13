@@ -1,0 +1,33 @@
+name: RC04 RR03 Native Chromium Sandbox Evidence
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: ['.github/workflows/rc04-rr03-native-sandbox.yml']
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned Chromium
+        run: |
+          pip install playwright==1.56.0
+          python -m playwright install chromium
+      - name: Native sandbox self-report
+        run: |
+          python - <<'PY'
+          import os,re
+          from playwright.sync_api import sync_playwright
+          assert os.getuid()!=0
+          with sync_playwright() as p:
+              with p.chromium.launch(channel='chromium',chromium_sandbox=True) as b:
+                  page=b.new_page()
+                  page.goto('chrome://sandbox')
+                  report=page.locator('body').inner_text()
+                  print(report)
+                  assert re.search(r'Seccomp-BPF sandbox\s+Yes',report,re.I),report
+                  assert re.search(r'PID namespaces\s+Yes',report,re.I),report
+                  assert re.search(r'You are adequately sandboxed',report,re.I),report
+                  print('NATIVE SANDBOX SELF REPORT PASS',b.version)
+          PY
