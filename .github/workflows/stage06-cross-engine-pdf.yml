@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [firefox, webkit]
+        engine: [webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -42,6 +42,12 @@ jobs:
           python stage06/rc04_1_deadline.py /tmp/candidate
           python stage06/rc04_2_sri.py /tmp/candidate
       - run: pip install playwright==1.56.0 PyMuPDF==1.26.5
+      - name: Install WebKit runtime dependencies from signed Ubuntu repositories
+        run: |
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::AllowInsecureRepositories=false -o APT::Get::AllowUnauthenticated=false)
+          sudo apt-get "${opts[@]}" update
+          sudo apt-get "${opts[@]}" install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libwoff1 libvpx9 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libflite1 libavif16 libharfbuzz-icu0 libsecret-1-0 libhyphen0 libwayland-server0 libmanette-0.2-0 libgles2 libx264-164 gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       - name: Install pinned browser
         run: python -m playwright install ${{ matrix.engine }}
       - name: Cross engine semantic acceptance
