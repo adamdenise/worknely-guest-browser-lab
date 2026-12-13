@@ -2,7 +2,7 @@ name: Stage 06.04.2 Resource Deadline
 on:
   push:
     branches: [security/stage03-cross-engine]
-    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_8_lifecycle.py]
+    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_8_2_visibility.py]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 0e931ef71a0823b3f42ff2ba0f660e04da30f25b
+          ref: 76c5b4e89fcb47f5629c3ec513e36b6eb2e0c274
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -54,4 +54,9 @@ jobs:
                   print('Chromium runtime PASS', browser.version)
                   assert browser.version == '141.0.7390.37'
           PY
-      - run: python stage06/rc04_8_lifecycle.py /tmp/candidate
+      - name: Verify virtual display tools
+        run: |
+          command -v Xvfb
+          command -v xvfb-run
+          command -v xauth
+      - run: xvfb-run -a python stage06/rc04_8_2_visibility.py /tmp/candidate
