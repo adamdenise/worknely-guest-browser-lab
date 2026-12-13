@@ -1,0 +1,3 @@
+# Stage 06.05.4 — Integrated candidate integrity
+
+Measured existing 60 local multipage PDFs using PyMuPDF, without regenerating them. 60 A4 pages at 595.28 x 841.89 pt and 60 Letter pages at 612 x 792 pt; 120/120 within 0.1 pt tolerance. No failures. Local native-renderer.js, jspdf-derived.js and coordinator.js SHA256 match expected integrated patched component pins. Historical 60 parity cases and 420 field checks preserved. Component-level applicability only; full candidate reconstruction and 14/14 manifest validation not executed in this intervention. Original PDF-F08 criterion not recovered. Browser acceptance and RC03–RC07 residual gates remain OPEN. No ATS/CSP changes, merge or deployment. Security Lock active. Stage PARTIAL.
