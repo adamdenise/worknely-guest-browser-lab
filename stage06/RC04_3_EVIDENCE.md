@@ -1,0 +1,7 @@
+# Stage 06.04.3 — PARTIAL
+Historical 34 PASS / 1 FAIL; local deadline regression 3/3 PASS. Preserve CI infrastructure FAIL run 49127907570 and API FAIL run 49128059016.
+Run 49128312496 job 151125182998: patched pins 14/14; RC05 TIMEOUT at 50.7 ms with 10 ms deadline, take denied, recovery PASS; RC06 oversized line rejection PASS; RC07 no download event PASS; RC08 actual UI recovery PASS; RC03/04 injected adapter rejection PASS (not native).
+Native audit: page cap before addPage and after createPDF; output serialization occurs before coordinator byte cap. Native inspector also rejects >2 MB. No proof of a universal allocation bound. Native envelope tests are bounded synthetic fixtures, not exhaustive.
+RC05: CSP worker-src none, frame-src none, object-src none. Worker isolation cannot be enabled under current policy. AbortSignal cannot preempt synchronous jsPDF work; logical deadline is not physical interruption. Cooperative yielding would require renderer/library redesign and cannot guarantee preemption of an indivisible serialization call. No CSP change authorized or made. Hard interruption OPEN.
+RC07: observer wraps native URL methods and delegates; tests no URL on rejection, successful complete PDF handoff, input-change revocation. Not proof of all lifecycle paths or independent structural parsing.
+PDF-F08, full parity, cross-engine OPEN. Security Lock active. No ATS changes, merge or deployment.
