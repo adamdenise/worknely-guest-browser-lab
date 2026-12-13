@@ -38,5 +38,20 @@ jobs:
           python stage06/rc04_1_deadline.py /tmp/candidate
           python stage06/rc04_2_sri.py /tmp/candidate
       - run: pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
+      - name: Install pinned Chromium separately
+        run: python -m playwright install --no-shell chromium
+      - name: Verify installed runtime libraries and browser startup
+        run: |
+          python - <<'PY'
+          import subprocess
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              exe = p.chromium.executable_path
+              result = subprocess.run(['ldd', exe], capture_output=True, text=True, check=True)
+              print(result.stdout)
+              assert 'not found' not in result.stdout, 'Missing runtime libraries; signed dependency installation required'
+              with p.chromium.launch(channel='chromium') as browser:
+                  print('Chromium runtime PASS', browser.version)
+                  assert browser.version == '141.0.7390.37'
+          PY
       - run: python stage06/rc04_8_lifecycle.py /tmp/candidate
