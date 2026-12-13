@@ -2,7 +2,7 @@ name: Stage 06.04.2 Resource Deadline
 on:
   push:
     branches: [security/stage03-cross-engine]
-    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_8_6_native.py]
+    paths: [.github/workflows/stage06-resource-deadline.yml, stage06/rc04_8_8_native.py]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 1bec3f3723157893c568a79e1c7b4cf5fbd26960
+          ref: b800701bf2de6e7315bc61514bfa79b73f5e94a0
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -75,7 +75,7 @@ jobs:
             ldd "$(command -v "$tool")" > "/tmp/$tool.ldd"
             if grep -q "not found" "/tmp/$tool.ldd"; then cat "/tmp/$tool.ldd"; exit 1; fi
           done
-          python -m py_compile stage06/rc04_8_6_native.py
+          python -m py_compile stage06/rc04_8_8_native.py
           python - <<'PY'
           import pathlib, playwright
           root=pathlib.Path(playwright.__file__).parent/'driver'/'package'/'lib'
@@ -84,6 +84,30 @@ jobs:
               for line in p.read_text().splitlines():
                   if any(k in line for k in ('background','occluded','occlusion','automation','remote-debugging')): print(p.name,line.strip())
           PY
+      - name: Audit sandbox and configure executable-specific user namespace permission
+        run: |
+          cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          cat /proc/sys/user/max_user_namespaces
+          sudo aa-status
+          unshare -Ur true || echo "Unprivileged namespace probe denied"
+          src=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          test -x "$src"
+          sudo install -d -m 0755 /opt/worknely-native
+          sudo cp -a "$(dirname "$src")/." /opt/worknely-native/
+          sudo chown -R root:root /opt/worknely-native
+          sudo chmod -R go-w /opt/worknely-native
+          sha256sum "$src" /opt/worknely-native/chrome
+          cmp "$src" /opt/worknely-native/chrome
+          sudo tee /etc/apparmor.d/worknely-native-chromium >/dev/null <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile worknely-native-chromium /opt/worknely-native/chrome flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          sudo apparmor_parser -r /etc/apparmor.d/worknely-native-chromium
+          sudo aa-status
+          echo "WN_NATIVE_CHROME=/opt/worknely-native/chrome" >> "$GITHUB_ENV"
       - name: Native desktop preflight and residual visibility
         run: |
           xvfb-run -a -s '-screen 0 1280x900x24' bash -euo pipefail -c '
@@ -107,5 +131,13 @@ jobs:
             xdotool getwindowname "$wid"
             kill "$probe" 2>/dev/null || true
             echo "EWMH AND NATIVE WINDOW PREFLIGHT PASS"
-            python stage06/rc04_8_6_native.py /tmp/candidate
-          ' 
+            python stage06/rc04_8_8_native.py /tmp/candidate
+          '
+      - name: Remove temporary sandbox profile
+        if: always()
+        run: |
+          if test -f /etc/apparmor.d/worknely-native-chromium; then
+            sudo apparmor_parser -R /etc/apparmor.d/worknely-native-chromium
+            sudo rm /etc/apparmor.d/worknely-native-chromium
+          fi
+          sudo rm -rf /opt/worknely-native
