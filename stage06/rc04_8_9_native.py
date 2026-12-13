@@ -72,9 +72,9 @@ try:
     for p in pathlib.Path('/proc').glob('[0-9]*'):
      try:
       cmd=(p/'cmdline').read_bytes().split(b'\x00')
-      if b'--type=renderer' not in cmd or os.readlink(p/'exe')!=exe:continue
+      if b'--type=renderer' not in cmd or subprocess.run(['sudo','-n','readlink',str(p/'exe')],capture_output=True,text=True).stdout.strip()!=exe:continue
       status=dict(l.split(':',1) for l in (p/'status').read_text().splitlines() if ':' in l)
-      renderers.append((p.name,status.get('Seccomp','').strip(),status.get('NoNewPrivs','').strip(),os.readlink(p/'ns/user')!=os.readlink('/proc/self/ns/user')))
+      renderers.append((p.name,status.get('Seccomp','').strip(),status.get('NoNewPrivs','').strip(),(ns:=subprocess.run(['sudo','-n','readlink',str(p/'ns/user')],capture_output=True,text=True)).returncode==0 and ns.stdout.strip()!=os.readlink('/proc/self/ns/user')))
      except (OSError,ValueError):continue
     if renderers and all(v[1:] == ('2','1',True) for v in renderers):break
     assert time.monotonic()<deadline, f'Sandbox evidence unavailable: {renderers}'
@@ -86,7 +86,7 @@ try:
    print('NEUTRAL',wait_title('NEUTRAL1 ARMED HIDDEN DENIED RETURNED'),flush=True)
    x('key','ctrl+l');x('type',base+'/index.html');x('key','Return')
    wait_title('CANDIDATE ARMED NOHIDDEN NODENIAL NORETURN')
-   x('key','ctrl+Tab');wait_title('NEUTRAL2 ARMED')
+   x('key','ctrl+Tab');wait_title('NEUTRAL2 ARMED HIDDEN DENIED RETURNED')
    x('key','ctrl+shift+Tab')
    print('CANDIDATE',wait_title('CANDIDATE ARMED HIDDEN DENIED RETURNED'),flush=True)
    print('RC07 NATIVE VISIBILITY PASS',flush=True)
