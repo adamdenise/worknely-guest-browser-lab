@@ -1,0 +1,58 @@
+name: Stage 06.05.6 Integrated Semantic Acceptance
+on:
+  push:
+    branches: [security/stage03-cross-engine]
+    paths: [.github/workflows/stage06-semantic-acceptance.yml, stage06/sp056_browser.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  semantic-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e10e06796de8e77248019232fac894872fb95bc2
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 68a1129c4dad6222ba764c490aacc0d9cdf7ddc2
+          path: baseline
+          persist-credentials: false
+      - name: Reconstruct exact candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16326547773/zip > /tmp/outer.zip
+          unzip -p /tmp/outer.zip Worknely_V106_O06_Physical_Lab_Site.zip > /tmp/candidate.zip
+          echo '745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55  /tmp/candidate.zip' | sha256sum -c
+          mkdir /tmp/candidate
+          unzip -q /tmp/candidate.zip -d /tmp/candidate
+          python stage02/p01/rc1/reconstruct.py /tmp/candidate
+          python stage02/p01/rc2/privacy.py /tmp/candidate
+          python stage02/p01/rc3/autofill.py /tmp/candidate
+          (cd /tmp/candidate && sha256sum -c "$GITHUB_WORKSPACE/baseline/stage02/p01/rc3/SHA256SUMS")
+          python stage03/integrated/reconstruct.py /tmp/candidate
+          python stage06/rc04_1_deadline.py /tmp/candidate
+          python stage06/rc04_2_sri.py /tmp/candidate
+      - run: pip install playwright==1.56.0 PyMuPDF==1.26.5
+      - name: Install pinned Chromium separately
+        run: python -m playwright install --no-shell chromium
+      - name: Verify installed runtime libraries and browser startup
+        run: |
+          python - <<'PY'
+          import subprocess
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              exe = p.chromium.executable_path
+              result = subprocess.run(['ldd', exe], capture_output=True, text=True, check=True)
+              print(result.stdout)
+              assert 'not found' not in result.stdout, 'Missing runtime libraries; signed dependency installation required'
+              with p.chromium.launch(channel='chromium') as browser:
+                  print('Chromium runtime PASS', browser.version)
+                  assert browser.version == '141.0.7390.37'
+          PY
+      - name: Integrated semantic acceptance
+        run: python stage06/sp056_browser.py /tmp/candidate
