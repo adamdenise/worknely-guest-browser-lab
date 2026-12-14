@@ -110,17 +110,20 @@ jobs:
           s=p.read_text()
           anchor="  for i in range(120):"
           assert s.count(anchor)==1
-          s=s.replace(anchor,'''  def snapshot(label):
-           target=a.out/(label+'.heapsnapshot')
-           with target.open('w') as f:
-            def chunk(event): f.write(event['chunk'])
-            cdp.on('HeapProfiler.addHeapSnapshotChunk',chunk)
-            try: cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False})
-            finally: cdp.remove_listener('HeapProfiler.addHeapSnapshotChunk',chunk)
-           rec(stage='heap_snapshot',label=label,bytes=target.stat().st_size,status='DIAGNOSTIC')
-          cdp.send('HeapProfiler.enable')
-          for i in range(120):
-           if i in (20,60,100): snapshot('before-'+str(i))''')
+          lines=[
+              "  def snapshot(label):",
+              "   target=a.out/(label+'.heapsnapshot')",
+              "   with target.open('w') as f:",
+              "    def chunk(event): f.write(event['chunk'])",
+              "    cdp.on('HeapProfiler.addHeapSnapshotChunk',chunk)",
+              "    try: cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False})",
+              "    finally: cdp.remove_listener('HeapProfiler.addHeapSnapshotChunk',chunk)",
+              "   rec(stage='heap_snapshot',label=label,bytes=target.stat().st_size,status='DIAGNOSTIC')",
+              "  cdp.send('HeapProfiler.enable')",
+              "  for i in range(120):",
+              "   if i in (20,60,100): snapshot('before-'+str(i))",
+          ]
+          s=s.replace(anchor,chr(10).join(lines))
           anchor="  for k,cap in [('tree_rss',32)"
           assert s.count(anchor)==1
           s=s.replace(anchor,"  snapshot('after-120')\n  for k,cap in [('tree_rss',32)")
