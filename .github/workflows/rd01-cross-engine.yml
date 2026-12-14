@@ -1,4 +1,4 @@
-name: RD01 Exact Candidate Cross Engine Resource Acceptance
+name: RD01 V2 CSP Compatible UI and Resource Attribution
 on:
   push:
     branches: [security/rd01-cross-engine-acceptance]
@@ -93,8 +93,8 @@ jobs:
           mkdir -p /tmp/rd01-test
           python - <<'PY'
           import hashlib,base64,json,pathlib
-          p=pathlib.Path('rd01-tests/stage06/rd01-ci-payload.b64').read_bytes()
-          assert len(p)==32036 and hashlib.sha256(p).hexdigest()=='f39196a12ad14237d6f0ea9925776b61da8dad30851604b37f484290fe701887'
+          p=pathlib.Path('rd01-tests/stage06/rd01-v2-ci-payload.b64').read_bytes()
+          assert len(p)==34992 and hashlib.sha256(p).hexdigest()=='fb54d9e990e6ca5d02c03775afeb135241912c60dd8dd3711ce16f9103117752'
           files=json.loads(base64.b64decode(p))
           assert set(files)=={'accept.py','reconstruct_rd01.py','overlay.b64','candidate.sha256','PROTOCOL.md'}
           for name,content in files.items():
