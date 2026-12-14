@@ -1,0 +1,142 @@
+name: RD01 Heap Retainer Diagnostic
+on:
+  push:
+    branches: [security/rd01-cross-engine-acceptance]
+    paths: ['.github/workflows/rd01-heap-retainers.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 25472c7516a551a15f90a38c4093f7528fc03bfd
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 68a1129c4dad6222ba764c490aacc0d9cdf7ddc2
+          path: baseline
+          persist-credentials: false
+      - name: Reconstruct exact candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16326547773/zip > /tmp/outer.zip
+          unzip -p /tmp/outer.zip Worknely_V106_O06_Physical_Lab_Site.zip > /tmp/candidate.zip
+          echo '745ce252867d3ebd771a2cb465274a45869c119883169819434381c30f7dae55  /tmp/candidate.zip' | sha256sum -c
+          mkdir /tmp/candidate
+          unzip -q /tmp/candidate.zip -d /tmp/candidate
+          python stage02/p01/rc1/reconstruct.py /tmp/candidate
+          python stage02/p01/rc2/privacy.py /tmp/candidate
+          python stage02/p01/rc3/autofill.py /tmp/candidate
+          (cd /tmp/candidate && sha256sum -c "$GITHUB_WORKSPACE/baseline/stage02/p01/rc3/SHA256SUMS")
+          python stage03/integrated/reconstruct.py /tmp/candidate
+          python stage06/rc04_1_deadline.py /tmp/candidate
+          python stage06/rc04_2_sri.py /tmp/candidate
+      - name: Verify all historical pins and SRI
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,base64,re
+          root=pathlib.Path('/tmp/candidate')
+          pins={n:d for d,n in (l.split() for l in pathlib.Path('baseline/stage02/p01/rc3/SHA256SUMS').read_text().splitlines())}
+          pins.update({'core.js':'0eb9a1210edd48bdd34c619917cf0d3c2ce5621558379949883c4633aac444ab','app.js':'3d9a5e3b58fc0cb8f3c5737405defb136ffc4d193bfe3d3c0d1fb5e08e057c84','index.html':'21fee1dc5499f9f522fc12312b845bdea436ecbb960e0430c29d9b3ab6283784','coordinator.js':'1e5117e87e459f17625704a05b41275ec761c3e91bf6d9a1e768aa8ba3b54705'})
+          assert set(p.name for p in root.iterdir())==set(pins)
+          for n,d in pins.items():
+              assert hashlib.sha256((root/n).read_bytes()).hexdigest()==d,n
+              print(n,'PASS')
+          print('EXACT PINS PASS',len(pins))
+          PY
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 9481ee3482c8b09c872d8bf5102ab4b79c25b2a3
+          path: integrated-tests
+          persist-credentials: false
+      - name: Apply exact integrated overlay
+        run: python integrated-tests/stage06/rc04_integrated_overlay.py
+      - name: Apply exact V105 overlay
+        run: python integrated-tests/stage06/rc04_v105_overlay.py /tmp/candidate
+      - name: Apply exact V109 overlay
+        run: python integrated-tests/stage06/rc04_v109_overlay.py /tmp/candidate
+      - name: Verify and apply growth overlay
+        run: |
+          echo 'f1165edd6363c8d2c7f177868376f1c6d5b89c9266cace27bdc678c3f3d8f434  integrated-tests/stage06/overlay.py' | sha256sum -c
+          python integrated-tests/stage06/overlay.py /tmp/candidate
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ec08c54e5d76953d0be8c695bb27462dff422dc8
+          path: closure-source
+          persist-credentials: false
+      - name: Verify and apply closure overlay
+        run: |
+          echo '9c54d79d720defb20d5710b4289e983594e1b31a5b170bfbdbe9d9d68383df94  closure-source/stage06/closure_overlay.py' | sha256sum -c
+          python closure-source/stage06/closure_overlay.py /tmp/candidate
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7d7cc46f4c172cd6ac120cba4d70527bfeffe29f
+          path: rd01-tests
+          persist-credentials: false
+      - name: Verify and apply exact RD01 delta
+        run: |
+          mkdir -p /tmp/rd01-test
+          python - <<'PY'
+          import hashlib,base64,json,pathlib
+          p=pathlib.Path('rd01-tests/stage06/rd01-v2-ci-payload.b64').read_bytes()
+          assert len(p)==34992 and hashlib.sha256(p).hexdigest()=='fb54d9e990e6ca5d02c03775afeb135241912c60dd8dd3711ce16f9103117752'
+          files=json.loads(base64.b64decode(p))
+          assert set(files)=={'accept.py','reconstruct_rd01.py','overlay.b64','candidate.sha256','PROTOCOL.md'}
+          for name,content in files.items():
+              (pathlib.Path('/tmp/rd01-test')/name).write_text(content,encoding='utf-8')
+          PY
+          python /tmp/rd01-test/reconstruct_rd01.py /tmp/candidate /tmp/rd01-test/overlay.b64
+          (cd /tmp/candidate && sha256sum -c /tmp/rd01-test/candidate.sha256)
+      - name: Reconstruct exact experimental V3.2 candidate
+        run: |
+          python rd01-tests/stage06/rd01-v32-font-lifecycle.py /tmp/candidate /tmp/rd01-test/candidate.sha256 /tmp/rd01-test/v32.sha256
+          (cd /tmp/candidate && sha256sum -c /tmp/rd01-test/v32.sha256)
+      - name: Install pinned dependencies
+        run: |
+          pip install playwright==1.56.0 psutil==7.1.3
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python -m playwright install --with-deps chromium
+      - name: Instrument separate diagnostic harness
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/rd01-test/accept.py')
+          s=p.read_text()
+          anchor="  for i in range(120):"
+          assert s.count(anchor)==1
+          s=s.replace(anchor,'''  def snapshot(label):
+           target=a.out/(label+'.heapsnapshot')
+           with target.open('w') as f:
+            def chunk(event): f.write(event['chunk'])
+            cdp.on('HeapProfiler.addHeapSnapshotChunk',chunk)
+            try: cdp.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False})
+            finally: cdp.remove_listener('HeapProfiler.addHeapSnapshotChunk',chunk)
+           rec(stage='heap_snapshot',label=label,bytes=target.stat().st_size,status='DIAGNOSTIC')
+          cdp.send('HeapProfiler.enable')
+          for i in range(120):
+           if i in (20,60,100): snapshot('before-'+str(i))''')
+          anchor="  for k,cap in [('tree_rss',32)"
+          assert s.count(anchor)==1
+          s=s.replace(anchor,"  snapshot('after-120')\n  for k,cap in [('tree_rss',32)")
+          compile(s,'diagnostic.py','exec')
+          p.with_name('diagnostic.py').write_text(s)
+          PY
+      - name: Capture object graphs under constrained Chromium
+        run: |
+          python /tmp/rd01-test/diagnostic.py --candidate /tmp/candidate --pins /tmp/rd01-test/v32.sha256 --engine chromium --old-space-24 --out /tmp/rd01-heap
+      - name: Verify unchanged candidate
+        if: always()
+        run: (cd /tmp/candidate && sha256sum -c /tmp/rd01-test/v32.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rd01-heap-retainer-evidence
+          path: /tmp/rd01-heap/
+          if-no-files-found: error
+          retention-days: 7
