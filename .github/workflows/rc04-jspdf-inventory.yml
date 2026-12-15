@@ -1,0 +1,93 @@
+name: RC04 jsPDF Allocation Inventory
+on:
+  push:
+    branches: [security/rc04-g1-g2-reconstruction]
+    paths: ['.github/workflows/rc04-jspdf-inventory.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 25472c7516a551a15f90a38c4093f7528fc03bfd
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 68a1129c4dad6222ba764c490aacc0d9cdf7ddc2
+          path: baseline
+          persist-credentials: false
+      - name: Retrieve verified reconstruction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16906910993/zip > /tmp/reconstructed.zip
+          echo '26e9e7b7f6bfd947c0b443e6d0770caafef848422a14d394a0bf768e6649ca4a  /tmp/reconstructed.zip' | sha256sum -c
+          unzip -q /tmp/reconstructed.zip -d /tmp/reconstructed
+          cp -a /tmp/reconstructed/candidate /tmp/candidate
+          (cd /tmp/candidate && sha256sum -c /tmp/reconstructed/handoff.sha256)
+      - name: Apply exact local G1 G2.2 delta
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,json
+          root=pathlib.Path('/tmp/candidate')
+          edits=json.loads(r'''{"coordinator.js":[[3080,3080,"dropReady(){if(ready){ready.bytes.fill(0);ready=null;}}\n  function "],[3099,3109,"dropReady()"],[3237,3247,"dropReady()"],[3806,3816,"dropReady()"],[4141,4141,"\n      let b=null,bytes=null,inspection=null;"],[4376,4382,""],[4680,4686,""],[4805,4819,"inspection=ne"],[4820,4834," Uint8Array(bytes);const report=a"],[4835,4853,"ait inspect(inspection"],[5286,5286,"const size=bytes.length;bytes=null;"],[5327,5339,"size"],[5530,5530,"if(b instanceof Uint8Array)b.fill(0);if(bytes)bytes.fill(0);if(inspection)inspection.fill(0);"],[5914,5925,"try{"],[5967,5967,")}}finally{dropReady("]],"native-renderer.js":[[16135,16169,""],[16209,16209,",accepted=false;\n try{const reader=response.body.getReader()"],[16464,16464,"try{"],[16486,16486,"}finally{"],[16507,16507,"}"],[16775,16775,"accepted=true;"],[16784,16784,"}finally{if(!accepted)b.fill(0);}"],[20870,20870,"try{"],[21415,21415,"{bytes.fill(0);"],[21440,21442,"}\n try{"],[21487,21487,"catch(e){bytes.fill(0"],[21489,21489,"throw e;}});}finally{for(const b of fonts)b.fill(0);}"]],"pdf-ui.js":[[6930,6930,"finally{if(got.bytes instanceof Uint8Array)got.bytes.fill(0);}"]],"jspdf-derived.js":[[3664,3665,", wnOwnedUnicode=null;function wnUnicodeArray(C,n){const a=new C(n);if(wnOwnedUnicode)wnOwnedUnicode.push(a);return a;}"],[8840,8840,"wnOwnedUnicode=[];"],[8897,8897,"for(const a of wnOwnedUnicode)a.fill(0);wnOwnedUnicode=null;"],[432402,432406,"wn"],[432407,432407,"nicodeArray(U"],[432417,432418,","],[445206,445210,"wnUnicodeArray("],[445221,445222,","],[445236,445240,"wn"],[445241,445241,"nicodeArray(U"],[445251,445252,","]],"index.html":[[726,727,"0PpCuLMWs0tvObcZ9dgOtU3THrKPIKRYkjXrH"],[728,746,"IqG"],[747,769,"U"],[839,847,"OXJjWOKq1lAPY/3saN6jbUH"],[848,869,"xr8d7Z"],[870,874,"ve"],[875,882,"EVUGGnlds"],[948,948,"YYJ+f/Mz"],[949,949,"8ilsMe7eelHwGGYW29z"],[950,957,""],[958,959,"atr"],[960,969,"cVlW"],[970,981,"WZG"],[982,991,""],[1052,1052,"te4Ezw0SJWCAgNKWunG1J8e"],[1053,1065,"fcpq1ppT4u3"],[1066,1083,"k"],[1085,1094,"iQT"]]}''')
+          hashes=json.loads(r'''{"coordinator.js":"61827e7ff33393c8a5b0c7bb79e947c061985b6f7313d6adad97159562566468","native-renderer.js":"39726358e2aad6500f63fdec68dea36d41d9c6bf1ded9bef7891155061a795db","pdf-ui.js":"b5ee04cf0d1225608080d296ba71b527c7aa7dca6ad69a53e2edc992a0624133","jspdf-derived.js":"d0fa42b8b316b34b6f39b719f5d80eb54dd31eb28f20a4589235eb1c622a1bc5","index.html":"ec97f06862367d9606cd39764d826ac365187f8d82a9e99f7b27a302e986e78b"}''')
+          for name,ops in edits.items():
+              p=root/name
+              s=p.read_text()
+              for i,j,v in reversed(ops): s=s[:i]+v+s[j:]
+              assert hashlib.sha256(s.encode()).hexdigest()==hashes[name],name
+              p.write_bytes(s.encode())
+          edits=json.loads(r'''{"index.html":[[726,732,"VdaRZ8V4hY"],[733,737,"Rrg"],[738,741,"7kX/3nTzYjqy"],[742,748,"ayEb8"],[749,759,"+8rV"],[760,769,"+ico"]],"jspdf-derived.js":[[429674,429678,"wnUnicodeArray("],[429688,429689,","],[443293,443297,"wnUnicodeArray("],[443307,443321,",total),i=wn"],[443322,443322,"nicodeArray(U"],[443332,443333,","],[444916,444920,"wnUnicodeArray("],[444930,444931,","]]}''')
+          hashes=json.loads(r'''{"index.html":"8d866ffb7a6db8f6a3e8ef1da16c039a554efa163e7589d0a2ecda18f347a078","jspdf-derived.js":"55d69167c578858311ae0bfb917ff79d3cd88eac996b211bf37fbcad58fe89ca"}''')
+          for name,ops in edits.items():
+              p=root/name
+              s=p.read_text()
+              for i,j,v in reversed(ops): s=s[:i]+v+s[j:]
+              assert hashlib.sha256(s.encode()).hexdigest()==hashes[name],name
+              p.write_bytes(s.encode())
+          pathlib.Path('/tmp/reconstructed/modified.sha256').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in sorted(root.iterdir())))
+          PY
+          (cd /tmp/candidate && sha256sum -c /tmp/reconstructed/modified.sha256)
+          for f in /tmp/candidate/*.js; do node --check "$f"; done
+      - name: Inventory exact candidate allocation sites
+        run: |
+          mkdir -p /tmp/evidence
+          cp /tmp/reconstructed/modified.sha256 /tmp/evidence/
+          python - <<'PY'
+          import pathlib,re,json,hashlib
+          root=pathlib.Path('/tmp/candidate')
+          patterns={
+            'constructor':r'\bnew\s+[\w$.]+\s*\(',
+            'typed-array-helper':r'\bwnUnicodeArray\s*\(',
+            'copy-or-collection':r'\.(?:slice|subarray|map|filter|concat|split|join|replace|repeat|from|of|assign|push|splice|set|add|encode|decode|arrayBuffer|createObjectURL)\s*\(',
+            'binary-string':r'\b(?:atob|btoa|String\.fromCharCode)\s*\(',
+            'literal-assignment':r'(?:=|return\s+)\s*[\[{]',
+            'cleanup':r'\.(?:fill|clear|delete|revokeObjectURL)\s*\(|\bfinally\b|=\s*null\b'
+          }
+          report={}
+          for name in ['jspdf-derived.js','native-renderer.js','coordinator.js','pdf-ui.js']:
+              s=(root/name).read_text()
+              rows=[]
+              for kind,pat in patterns.items():
+                  for m in re.finditer(pat,s):
+                      pos=m.start()
+                      rows.append({'kind':kind,'offset':pos,'line':s.count('\n',0,pos)+1,'expression':m.group(),'context':s[max(0,pos-180):min(len(s),m.end()+180)],'ownership':'REVIEW_REQUIRED','release':'REVIEW_REQUIRED'})
+              report[name]={'sha256':hashlib.sha256((root/name).read_bytes()).hexdigest(),'sites':sorted(rows,key=lambda x:x['offset'])}
+          out=pathlib.Path('/tmp/evidence')
+          (out/'allocation-inventory.json').write_text(json.dumps(report,indent=2))
+          counts={k:len(v['sites']) for k,v in report.items()}
+          print(json.dumps({'counts':counts,'status':'INVENTORY_ONLY','acceptance':'OPEN','limitation':'lexical candidates, not exhaustive semantic allocation coverage'}))
+          assert all(counts.values())
+          PY
+          (cd /tmp/candidate && sha256sum -c /tmp/reconstructed/modified.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc04-jspdf-allocation-inventory
+          path: /tmp/evidence/
+          if-no-files-found: error
+          retention-days: 7
