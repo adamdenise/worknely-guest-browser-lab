@@ -91,31 +91,32 @@ jobs:
           start=s.index('  # Audit all allowed routes')
           end=s.index('  expected_csp=',start)
           s=s[:start]+'''  def snapshot(label):
-           samples=[]
-           for _ in range(5):
-            m=proc_metrics()
-            require(m['tree_pss'] is not None,'PSS unavailable')
-            samples.append(m);time.sleep(.2)
-           rec(stage='lifecycle_memory',phase=label,samples=samples,status='MEASURED')
-          snapshot('before')
-          for phase in ['success','cancel','error-render','error-inspect','timeout']:
-           r=page.evaluate("""async ([c,phase])=>{let q,settled=0,armed=false,ticks=0;const settings={templateId:'ats',paperFormat:'a4',documentLanguage:'en'};q=WorknelyPDFCoordinator.createCoordinator({clock:()=>armed&&++ticks>=12?16000:0,onSettled:()=>settled++,render:async(r,s,l)=>{if(phase==='error-render')throw Error('synthetic');if(phase==='cancel')q.clear();if(phase==='timeout')armed=true;return WorknelyNativePDF.render(r,s,l)},inspect:async(b,r,s,l)=>{if(phase==='error-inspect')throw Error('synthetic');return WorknelyNativePDF.inspect(b,r,s,l)}});const result=await q.prepare(c,settings);for(let i=0;q.state().busy&&i<500;i++)await new Promise(r=>setTimeout(r,10));globalThis.__lifecycleQ=q;return {result,state:q.state(),settled}}""",[fixture,phase])
-           require(r['settled']==1 and not r['state']['busy'],'settlement '+phase)
-           require(r['result']['ok']==(phase=='success'),'outcome '+phase)
-           if phase!='success':require(r['result']['reason']=={'cancel':'CANCELLED','timeout':'TIMEOUT','error-render':'GENERATION_FAILED','error-inspect':'GENERATION_FAILED'}[phase],'reason '+phase)
-           snapshot(phase+'_after_processing')
-           cleared=page.evaluate("""()=>{const q=globalThis.__lifecycleQ;q.clear();const state=q.state(),stale=q.take({explicit:true}).ok;delete globalThis.__lifecycleQ;return {state,stale}}""")
-           require(not cleared['state']['ready'] and not cleared['state']['busy'] and not cleared['stale'],'residual ownership '+phase)
-           rec(stage='ownership',phase=phase,status='PASS',**cleared)
-           snapshot(phase+'_after_cleanup')
-          ctx.close();snapshot('after_context_close')
-          browser.close();browser=None
-          rec(stage='after_browser_close',**proc_metrics(),status='MEASURED')
-          screening={'lifecycle_observation_only':{'pass':True}}
-          '''+s[end:]
-          s=s.replace('ctx.close();browser.close();browser=None','')
+             samples=[]
+             for _ in range(5):
+              m=proc_metrics()
+              require(m['tree_pss'] is not None,'PSS unavailable')
+              samples.append(m);time.sleep(.2)
+             rec(stage='lifecycle_memory',phase=label,samples=samples,status='MEASURED')
+            snapshot('before')
+            for phase in ['success','cancel','error-render','error-inspect','timeout']:
+             r=page.evaluate("""async ([c,phase])=>{let q,settled=0,armed=false,ticks=0;const settings={templateId:'ats',paperFormat:'a4',documentLanguage:'en'};q=WorknelyPDFCoordinator.createCoordinator({clock:()=>armed&&++ticks>=12?16000:0,onSettled:()=>settled++,render:async(r,s,l)=>{if(phase==='error-render')throw Error('synthetic');if(phase==='cancel')q.clear();if(phase==='timeout')armed=true;return WorknelyNativePDF.render(r,s,l)},inspect:async(b,r,s,l)=>{if(phase==='error-inspect')throw Error('synthetic');return WorknelyNativePDF.inspect(b,r,s,l)}});const result=await q.prepare(c,settings);for(let i=0;q.state().busy&&i<500;i++)await new Promise(r=>setTimeout(r,10));globalThis.__lifecycleQ=q;return {result,state:q.state(),settled}}""",[fixture,phase])
+             require(r['settled']==1 and not r['state']['busy'],'settlement '+phase)
+             require(r['result']['ok']==(phase=='success'),'outcome '+phase)
+             if phase!='success':require(r['result']['reason']=={'cancel':'CANCELLED','timeout':'TIMEOUT','error-render':'GENERATION_FAILED','error-inspect':'GENERATION_FAILED'}[phase],'reason '+phase)
+             snapshot(phase+'_after_processing')
+             cleared=page.evaluate("""()=>{const q=globalThis.__lifecycleQ;q.clear();const state=q.state(),stale=q.take({explicit:true}).ok;delete globalThis.__lifecycleQ;return {state,stale}}""")
+             require(not cleared['state']['ready'] and not cleared['state']['busy'] and not cleared['stale'],'residual ownership '+phase)
+             rec(stage='ownership',phase=phase,status='PASS',**cleared)
+             snapshot(phase+'_after_cleanup')
+            ctx.close();snapshot('after_context_close')
+            browser.close();browser=None
+            rec(stage='after_browser_close',**proc_metrics(),status='MEASURED')
+            screening={'lifecycle_observation_only':{'pass':True}}
+          '''.rstrip()+'\n'+s[end:]
+          s=s.replace(";ctx.close();browser.close();browser=None", "")
           p.with_name('lifecycle.py').write_text(s)
           PY
+          python -m py_compile /tmp/rd01-test/lifecycle.py
           python /tmp/rd01-test/lifecycle.py --candidate /tmp/candidate --pins /tmp/rd01-test/handoff.sha256 --engine ${{ matrix.engine }} --out /tmp/evidence
           (cd /tmp/candidate && sha256sum -c /tmp/rd01-test/handoff.sha256)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
