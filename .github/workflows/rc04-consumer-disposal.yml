@@ -1,4 +1,4 @@
-name: RC04 Consumer Disposal Acceptance
+name: RC04 Consumer Disposal Acceptance V1.0.1
 on:
   push:
     branches: [security/rc04-g1-g2-reconstruction]
@@ -264,7 +264,7 @@ jobs:
           s=p.read_text()
           start=s.index('  # Audit all allowed routes')
           end=s.index('  expected_csp=',start)
-          s=s[:start]+'''  r=page.evaluate("""async c=>{const l=WorknelyLiveResources;const q=WorknelyPDFCoordinator.createCoordinator({render:(r,s,b)=>WorknelyNativePDF.render(r,s,b),inspect:(b,r,s,l)=>WorknelyNativePDF.inspect(b,r,s,l)});const settings={templateId:'ats',paperFormat:'a4',documentLanguage:'en'};const result=await q.prepare(c,settings);if(!result.ok)throw Error('prepare failed');const ready=l.snapshot();const got=q.take();if(!got.ok||typeof got.dispose!=='function')throw Error('transfer failed');const transferred=l.snapshot();const size=got.bytes.byteLength;const nonzero=got.bytes.some(v=>v!==0);got.dispose();const disposed=l.snapshot();got.dispose();const repeated=l.snapshot();return {ready,transferred,size,nonzero,disposed,repeated,zero:got.bytes.every(v=>v===0),state:q.state()}}""",fixture)
+          s=s[:start]+'''  r=page.evaluate("""async c=>{const l=WorknelyLiveResources;const q=WorknelyPDFCoordinator.createCoordinator({render:(r,s,b)=>WorknelyNativePDF.render(r,s,b),inspect:(b,r,s,l)=>WorknelyNativePDF.inspect(b,r,s,l)});const settings={templateId:'ats',paperFormat:'a4',documentLanguage:'en'};const result=await q.prepare(c,settings);if(!result.ok)throw Error('prepare failed');const ready=l.snapshot();const denied=q.take();if(denied.ok)throw Error('unauthorized transfer accepted');const afterDenied=l.snapshot();if(afterDenied.used!==ready.used||afterDenied.count!==ready.count||!q.state().ready)throw Error('unauthorized transfer changed ownership');const got=q.take({explicit:true});if(!got.ok||typeof got.dispose!=='function')throw Error('authorized transfer failed: '+JSON.stringify(got));const transferred=l.snapshot();const size=got.bytes.byteLength;const nonzero=got.bytes.some(v=>v!==0);got.dispose();const disposed=l.snapshot();got.dispose();const repeated=l.snapshot();return {ready,denied,afterDenied,transferred,size,nonzero,disposed,repeated,zero:got.bytes.every(v=>v===0),state:q.state()}}""",fixture)
             rec(stage='consumer_disposal',evidence=r,status='OBSERVED')
             require(r['nonzero'] and r['zero'],'positive calibration or wipe failed')
             require(r['ready']['used']==r['transferred']['used'] and r['ready']['count']==r['transferred']['count'],'ownership discontinuity')
