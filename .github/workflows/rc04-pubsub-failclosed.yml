@@ -1,4 +1,4 @@
-name: RC04 PubSub Fail Closed V1.0.2
+name: RC04 PubSub Fail Closed V1.0.3
 on:
   push:
     branches: [security/rc04-g1-g2-reconstruction]
@@ -143,7 +143,7 @@ jobs:
              require(all(b['zero'] for b in r['tracked']),'native allocation not zeroized '+str(fault))
              page.wait_for_timeout(100)
              import re
-             observed=[w for w in warnings[warning_start:] if w['type']=='error' and re.fullmatch(r'Error in function (?:Uint8Array\.set \(eval|Uint8Array\.prototype\.set@debugger eval code line \d+ > eval:\d+:\d+|@): RC04_NATIVE_INJECTED Error(?:: RC04_NATIVE_INJECTED)?(?:\n    at [^\n]+)*',w['text'])]
+             observed=[w for w in warnings[warning_start:] if w['type']=='error' and re.fullmatch(r'Error in function (?:Uint8Array\\.set \\(eval|Uint8Array\\.prototype\\.set@debugger eval code line \\d+ > eval:\\d+:\\d+|@): RC04_NATIVE_INJECTED Error(?:: RC04_NATIVE_INJECTED)?(?:\\n    at [^\\n]+)*',w['text'])]
              require(len(observed)==1,'expected diagnostic count mismatch '+str(fault))
              expected_fault_messages.extend(observed)
              rec(stage='expected_fault_diagnostic',fault=fault,message=observed[0],status='PASS')
@@ -157,6 +157,7 @@ jobs:
           old="unexpected=[x for x in warnings if x not in expected_csp]"
           assert s.count(old)==1
           s=s.replace(old,"unexpected=[x for x in warnings if x not in expected_csp and not any(x is w for w in expected_fault_messages)]")
+          compile(s,'lifecycle.py','exec')
           p.with_name('lifecycle.py').write_text(s)
           PY
           python -m py_compile /tmp/rd01-test/lifecycle.py
