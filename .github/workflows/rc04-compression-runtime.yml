@@ -1,4 +1,4 @@
-name: RC04 Compression Runtime Ownership Evidence
+name: RC04 Compression Probe Exact Anchor V1.0.1
 on:
   push:
     branches: [security/rc04-g1-g2-reconstruction]
@@ -316,9 +316,16 @@ jobs:
           import pathlib,hashlib,base64
           root=pathlib.Path('/tmp/compression-probe')
           p=root/'jspdf-derived.js';old=p.read_bytes()
-          a=b'wnOwnedUnicode.push(a);return a;}'
-          assert old.count(a)==1
-          new=old.replace(a,b'wnOwnedUnicode.push(a);if(globalThis.__compressionProbe)globalThis.__compressionProbe.push(a);return a;}')
+          start=b'function wnCompressionArray(C,v){'
+          tail=b'wnOwnedUnicode.push(a);return a;}'
+          assert old.count(start)==1
+          i=old.index(start)
+          j=old.index(tail,i)+len(tail)
+          function=old[i:j]
+          assert function.count(tail)==1 and b'charge(n*C.BYTES_PER_ELEMENT+64)' in function
+          patched=function.replace(tail,b'wnOwnedUnicode.push(a);if(globalThis.__compressionProbe)globalThis.__compressionProbe.push(a);return a;}')
+          new=old[:i]+patched+old[j:]
+          print('Exact compression helper anchor verified')
           p.write_bytes(new)
           idx=root/'index.html';h=idx.read_bytes()
           token=lambda b:b'sha256-'+base64.b64encode(hashlib.sha256(b).digest())
