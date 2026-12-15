@@ -1,4 +1,4 @@
-name: RC04 UI Export Resource Closure
+name: RC04 CSP-Compatible UI Export Validation V1.0.1
 on:
   push:
     branches: [security/rc04-g1-g2-reconstruction]
@@ -269,7 +269,7 @@ jobs:
           end=s.index('  expected_csp=',start)
           s=s[:start]+'''  page.click('#sample')
             page.click('#pdf-prepare')
-            page.wait_for_function("!document.querySelector('#pdf-download').disabled")
+            page.locator('#pdf-download').click(trial=True, timeout=20000)
             ready=page.evaluate("WorknelyLiveResources.snapshot()")
             with page.expect_download() as dl:
              page.click('#pdf-download')
