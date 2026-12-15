@@ -1,4 +1,4 @@
-name: RC04 PubSub Fail Closed V1.0.1
+name: RC04 PubSub Fail Closed V1.0.2
 on:
   push:
     branches: [security/rc04-g1-g2-reconstruction]
@@ -133,12 +133,20 @@ jobs:
              require(len(samples)==5,'PSS unavailable after bounded retries: '+label)
              rec(stage='lifecycle_memory',phase=label,samples=samples,status='MEASURED')
             snapshot('before')
+            expected_fault_messages=[]
             for fault in [1,2,3]:
+             warning_start=len(warnings)
              r=page.evaluate("""async ([c,fault])=>{const tracked=[];let calls=0,triggered=false;const original=Uint8Array.prototype.fill;const originalSet=Uint8Array.prototype.set;const settings={templateId:'ats',paperFormat:'a4',documentLanguage:'en'};let q;try{Uint8Array.prototype.set=function(...args){const stack=String(new Error().stack||'');if(stack.includes('jspdf-derived.js')&&this.length>0&&++calls===fault){originalSet.apply(this,args);tracked.push(this);triggered=true;throw Error('RC04_NATIVE_INJECTED');}return originalSet.apply(this,args)};q=WorknelyPDFCoordinator.createCoordinator({render:(r,s,l)=>WorknelyNativePDF.render(r,s,l),inspect:(b,r,s,l)=>WorknelyNativePDF.inspect(b,r,s,l)});const result=await q.prepare(c,settings);for(let i=0;q.state().busy&&i<500;i++)await new Promise(r=>setTimeout(r,10));q.clear();return {triggered,calls,result,state:q.state(),tracked:tracked.map(b=>({length:b.length,zero:b.every(v=>v===0)}))}}finally{Uint8Array.prototype.set=originalSet;Uint8Array.prototype.fill=original}}""",[fixture,fault])
              rec(stage='native_fault',fault=fault,evidence=r,status='OBSERVED' if r['triggered'] else 'NOT_OBSERVED')
              require(r['triggered'] and len(r['tracked'])>0,'native fault not observed '+str(fault))
-             require(not r['result']['ok'] and not r['state']['busy'] and not r['state']['ready'],'fault not contained '+str(fault))
+             require(r['result']=={'ok':False,'reason':'GENERATION_FAILED'} and not r['state']['busy'] and not r['state']['ready'],'fault not contained '+str(fault))
              require(all(b['zero'] for b in r['tracked']),'native allocation not zeroized '+str(fault))
+             page.wait_for_timeout(100)
+             import re
+             observed=[w for w in warnings[warning_start:] if w['type']=='error' and re.fullmatch(r'Error in function (?:Uint8Array\.set \(eval|Uint8Array\.prototype\.set@debugger eval code line \d+ > eval:\d+:\d+|@): RC04_NATIVE_INJECTED Error(?:: RC04_NATIVE_INJECTED)?(?:\n    at [^\n]+)*',w['text'])]
+             require(len(observed)==1,'expected diagnostic count mismatch '+str(fault))
+             expected_fault_messages.extend(observed)
+             rec(stage='expected_fault_diagnostic',fault=fault,message=observed[0],status='PASS')
              snapshot('fault_'+str(fault)+'_after_cleanup')
             ctx.close();snapshot('after_context_close')
             browser.close();browser=None
@@ -146,6 +154,9 @@ jobs:
             screening={'lifecycle_observation_only':{'pass':True}}
           '''.rstrip()+'\n'+s[end:]
           s=s.replace(";ctx.close();browser.close();browser=None", "")
+          old="unexpected=[x for x in warnings if x not in expected_csp]"
+          assert s.count(old)==1
+          s=s.replace(old,"unexpected=[x for x in warnings if x not in expected_csp and not any(x is w for w in expected_fault_messages)]")
           p.with_name('lifecycle.py').write_text(s)
           PY
           python -m py_compile /tmp/rd01-test/lifecycle.py
