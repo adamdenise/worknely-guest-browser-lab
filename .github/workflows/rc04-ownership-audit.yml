@@ -1,0 +1,271 @@
+name: RC04 Internal Allocation Ownership Audit
+on:
+  push:
+    branches: [security/rc04-g1-g2-reconstruction]
+    paths: ['.github/workflows/rc04-ownership-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 25472c7516a551a15f90a38c4093f7528fc03bfd
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 68a1129c4dad6222ba764c490aacc0d9cdf7ddc2
+          path: baseline
+          persist-credentials: false
+      - name: Retrieve verified reconstruction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16906910993/zip > /tmp/reconstructed.zip
+          echo '26e9e7b7f6bfd947c0b443e6d0770caafef848422a14d394a0bf768e6649ca4a  /tmp/reconstructed.zip' | sha256sum -c
+          unzip -q /tmp/reconstructed.zip -d /tmp/reconstructed
+          cp -a /tmp/reconstructed/candidate /tmp/candidate
+          (cd /tmp/candidate && sha256sum -c /tmp/reconstructed/handoff.sha256)
+      - name: Apply exact local G1 G2.2 delta
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,json
+          root=pathlib.Path('/tmp/candidate')
+          edits=json.loads(r'''{"coordinator.js":[[3080,3080,"dropReady(){if(ready){ready.bytes.fill(0);ready=null;}}\n  function "],[3099,3109,"dropReady()"],[3237,3247,"dropReady()"],[3806,3816,"dropReady()"],[4141,4141,"\n      let b=null,bytes=null,inspection=null;"],[4376,4382,""],[4680,4686,""],[4805,4819,"inspection=ne"],[4820,4834," Uint8Array(bytes);const report=a"],[4835,4853,"ait inspect(inspection"],[5286,5286,"const size=bytes.length;bytes=null;"],[5327,5339,"size"],[5530,5530,"if(b instanceof Uint8Array)b.fill(0);if(bytes)bytes.fill(0);if(inspection)inspection.fill(0);"],[5914,5925,"try{"],[5967,5967,")}}finally{dropReady("]],"native-renderer.js":[[16135,16169,""],[16209,16209,",accepted=false;\n try{const reader=response.body.getReader()"],[16464,16464,"try{"],[16486,16486,"}finally{"],[16507,16507,"}"],[16775,16775,"accepted=true;"],[16784,16784,"}finally{if(!accepted)b.fill(0);}"],[20870,20870,"try{"],[21415,21415,"{bytes.fill(0);"],[21440,21442,"}\n try{"],[21487,21487,"catch(e){bytes.fill(0"],[21489,21489,"throw e;}});}finally{for(const b of fonts)b.fill(0);}"]],"pdf-ui.js":[[6930,6930,"finally{if(got.bytes instanceof Uint8Array)got.bytes.fill(0);}"]],"jspdf-derived.js":[[3664,3665,", wnOwnedUnicode=null;function wnUnicodeArray(C,n){const a=new C(n);if(wnOwnedUnicode)wnOwnedUnicode.push(a);return a;}"],[8840,8840,"wnOwnedUnicode=[];"],[8897,8897,"for(const a of wnOwnedUnicode)a.fill(0);wnOwnedUnicode=null;"],[432402,432406,"wn"],[432407,432407,"nicodeArray(U"],[432417,432418,","],[445206,445210,"wnUnicodeArray("],[445221,445222,","],[445236,445240,"wn"],[445241,445241,"nicodeArray(U"],[445251,445252,","]],"index.html":[[726,727,"0PpCuLMWs0tvObcZ9dgOtU3THrKPIKRYkjXrH"],[728,746,"IqG"],[747,769,"U"],[839,847,"OXJjWOKq1lAPY/3saN6jbUH"],[848,869,"xr8d7Z"],[870,874,"ve"],[875,882,"EVUGGnlds"],[948,948,"YYJ+f/Mz"],[949,949,"8ilsMe7eelHwGGYW29z"],[950,957,""],[958,959,"atr"],[960,969,"cVlW"],[970,981,"WZG"],[982,991,""],[1052,1052,"te4Ezw0SJWCAgNKWunG1J8e"],[1053,1065,"fcpq1ppT4u3"],[1066,1083,"k"],[1085,1094,"iQT"]]}''')
+          hashes=json.loads(r'''{"coordinator.js":"61827e7ff33393c8a5b0c7bb79e947c061985b6f7313d6adad97159562566468","native-renderer.js":"39726358e2aad6500f63fdec68dea36d41d9c6bf1ded9bef7891155061a795db","pdf-ui.js":"b5ee04cf0d1225608080d296ba71b527c7aa7dca6ad69a53e2edc992a0624133","jspdf-derived.js":"d0fa42b8b316b34b6f39b719f5d80eb54dd31eb28f20a4589235eb1c622a1bc5","index.html":"ec97f06862367d9606cd39764d826ac365187f8d82a9e99f7b27a302e986e78b"}''')
+          for name,ops in edits.items():
+              p=root/name
+              s=p.read_text()
+              for i,j,v in reversed(ops): s=s[:i]+v+s[j:]
+              assert hashlib.sha256(s.encode()).hexdigest()==hashes[name],name
+              p.write_bytes(s.encode())
+          edits=json.loads(r'''{"index.html":[[726,732,"VdaRZ8V4hY"],[733,737,"Rrg"],[738,741,"7kX/3nTzYjqy"],[742,748,"ayEb8"],[749,759,"+8rV"],[760,769,"+ico"]],"jspdf-derived.js":[[429674,429678,"wnUnicodeArray("],[429688,429689,","],[443293,443297,"wnUnicodeArray("],[443307,443321,",total),i=wn"],[443322,443322,"nicodeArray(U"],[443332,443333,","],[444916,444920,"wnUnicodeArray("],[444930,444931,","]]}''')
+          hashes=json.loads(r'''{"index.html":"8d866ffb7a6db8f6a3e8ef1da16c039a554efa163e7589d0a2ecda18f347a078","jspdf-derived.js":"55d69167c578858311ae0bfb917ff79d3cd88eac996b211bf37fbcad58fe89ca"}''')
+          for name,ops in edits.items():
+              p=root/name
+              s=p.read_text()
+              for i,j,v in reversed(ops): s=s[:i]+v+s[j:]
+              assert hashlib.sha256(s.encode()).hexdigest()==hashes[name],name
+              p.write_bytes(s.encode())
+          pathlib.Path('/tmp/reconstructed/modified.sha256').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in sorted(root.iterdir())))
+          PY
+          (cd /tmp/candidate && sha256sum -c /tmp/reconstructed/modified.sha256)
+          for f in /tmp/candidate/*.js; do node --check "$f"; done
+      - name: Apply fail-closed PubSub remediation
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,base64,re
+          root=pathlib.Path('/tmp/candidate')
+          p=root/'jspdf-derived.js'
+          before=p.read_bytes()
+          old=b'catch(l){i.console&&s.error("jsPDF PubSub Error",l.message,l)}'
+          assert before.count(old)==1,'PubSub anchor'
+          after=before.replace(old,b'catch(l){throw l}')
+          html=root/'index.html'
+          h=html.read_bytes()
+          # Identify the SRI token by the verified original asset digest, not URL spelling.
+          matches=[]
+          for alg in ('sha256','sha384','sha512'):
+              token=(alg+'-').encode()+base64.b64encode(hashlib.new(alg,before).digest())
+              if token in h:
+                  assert h.count(token)==1,'ambiguous original SRI token'
+                  matches.append((alg,token))
+          assert len(matches)==1,'missing or ambiguous original SRI digest'
+          alg,token=matches[0]
+          replacement=(alg+'-').encode()+base64.b64encode(hashlib.new(alg,after).digest())
+          assert token!=replacement
+          updated=h.replace(token,replacement)
+          assert updated.count(replacement)==1 and token not in updated
+          p.write_bytes(after)
+          html.write_bytes(updated)
+          print('PubSub patch and original-digest SRI anchor verified:',alg)
+          pathlib.Path('/tmp/reconstructed/modified.sha256').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in sorted(root.iterdir())))
+          PY
+          (cd /tmp/candidate && sha256sum -c /tmp/reconstructed/modified.sha256)
+          node --check /tmp/candidate/jspdf-derived.js
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7d7cc46f4c172cd6ac120cba4d70527bfeffe29f
+          path: rd01-tests
+          persist-credentials: false
+      - name: Restore pinned regression harness
+        run: |
+          mkdir -p /tmp/rd01-test
+          python - <<'PY'
+          import pathlib,hashlib,base64,json
+          p=pathlib.Path('rd01-tests/stage06/rd01-v2-ci-payload.b64').read_bytes()
+          assert hashlib.sha256(p).hexdigest()=='fb54d9e990e6ca5d02c03775afeb135241912c60dd8dd3711ce16f9103117752'
+          for n,c in json.loads(base64.b64decode(p)).items():
+              assert n in {'accept.py','reconstruct_rd01.py','overlay.b64','candidate.sha256','PROTOCOL.md'}
+              (pathlib.Path('/tmp/rd01-test')/n).write_text(c)
+          PY
+          cp /tmp/reconstructed/modified.sha256 /tmp/rd01-test/handoff.sha256
+      - name: Patch application-owned buffer lifecycle
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,base64
+          root=pathlib.Path('/tmp/candidate')
+          p=root/'native-renderer.js'
+          old=p.read_bytes()
+          s=old.decode()
+          a='return publicFonts.map(b=>new Uint8Array(b));'
+          b='const copies=[];try{for(const b of publicFonts)copies.push(new Uint8Array(b));return copies;}catch(e){for(const b of copies)b.fill(0);throw e;}'
+          assert s.count(a)==1
+          s=s.replace(a,b)
+          a="const output=pdf.output('arraybuffer');if(!(output instanceof ArrayBuffer)||output.byteLength<100||output.byteLength>2000000)throw Error('PDF_OUTPUT_BUDGET');const bytes=new Uint8Array(output);if(signal.aborted){bytes.fill(0);throw Error('CANCELLED');}"
+          b="const output=pdf.output('arraybuffer');if(!(output instanceof ArrayBuffer))throw Error('PDF_OUTPUT_BUDGET');const bytes=new Uint8Array(output);if(bytes.byteLength<100||bytes.byteLength>2000000){bytes.fill(0);throw Error('PDF_OUTPUT_BUDGET');}if(signal.aborted){bytes.fill(0);throw Error('CANCELLED');}"
+          assert s.count(a)==1
+          s=s.replace(a,b)
+          p.write_text(s)
+          index=root/'index.html'
+          token=lambda b: b'sha256-'+base64.b64encode(hashlib.sha256(b).digest())
+          raw=index.read_bytes()
+          assert raw.count(token(old))==1
+          index.write_bytes(raw.replace(token(old),token(p.read_bytes())))
+          manifest=pathlib.Path('/tmp/rd01-test/handoff.sha256')
+          manifest.write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}'+chr(10) for p in sorted(root.iterdir())))
+          PY
+          node --check /tmp/candidate/native-renderer.js
+          (cd /tmp/candidate && sha256sum -c /tmp/rd01-test/handoff.sha256)
+      - name: Contain Flate input and output buffers
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,base64
+          root=pathlib.Path('/tmp/candidate')
+          p=root/'jspdf-derived.js'
+          old=p.read_bytes()
+          a=b'a=function(t){for(var e=(charge(t.length),new Uint8Array(t.length)),n=t.length;n--;)e[n]=t.charCodeAt(n);return(e=ye(e),charge(2*e.length+64),e).reduce(function(t,e){return t+String.fromCharCode(e)},"")}'
+          b=b'a=function(t){var e=null,z=null;try{charge(t.length);e=new Uint8Array(t.length);for(var n=t.length;n--;)e[n]=t.charCodeAt(n);z=ye(e);charge(2*z.length+64);return z.reduce(function(t,e){return t+String.fromCharCode(e)},"")}finally{if(z instanceof Uint8Array)z.fill(0);if(e)e.fill(0)}}'
+          assert old.count(a)==1
+          new=old.replace(a,b)
+          p.write_bytes(new)
+          index=root/'index.html'
+          s=index.read_bytes()
+          token=lambda v:b'sha256-'+base64.b64encode(hashlib.sha256(v).digest())
+          assert s.count(token(old))==1
+          index.write_bytes(s.replace(token(old),token(new)))
+          manifest=pathlib.Path('/tmp/rd01-test/handoff.sha256')
+          names=[line.split()[-1] for line in manifest.read_text().splitlines()]
+          manifest.write_text(''.join(hashlib.sha256((root/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names))
+          PY
+          node --check /tmp/candidate/jspdf-derived.js
+      - name: Remove residual font copies and test exact Flate cleanup
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,base64
+          root=pathlib.Path('/tmp/candidate')
+          p=root/'jspdf-derived.js'
+          old=p.read_bytes()
+          a=b'var e=function(t){for(var e=t.length,n=(charge(e),new Uint8Array(e)),r=0;r<e;r++)n[r]=t.charCodeAt(r);return n}; wnBoundedGrowth(t.API.events,"push",["addFont"'
+          b=b'var e=function(t){throw Error("WORKNELY_UNSUPPORTED_FONT_STRING")}; wnBoundedGrowth(t.API.events,"push",["addFont"'
+          assert old.count(a)==1
+          new=old.replace(a,b)
+          a=b'for(var o=n.metadata.Unicode.widths,h=n.metadata.subset.encode(n.metadata.glyIdsUsed,1),l="",c=(charge(2*h.length+64),0);c<h.length;c+=4096)l+=String.fromCharCode.apply(null,h.slice(c,Math.min(c+4096,h.length)));'
+          b=b'var o=n.metadata.Unicode.widths,h=n.metadata.subset.encode(n.metadata.glyIdsUsed,1),l="";try{charge(2*h.length+64);for(var c=0;c<h.length;c++)l+=String.fromCharCode(h[c]);}finally{if(h instanceof Uint8Array)h.fill(0);}'
+          assert new.count(a)==1
+          new=new.replace(a,b)
+          p.write_bytes(new)
+          index=root/'index.html'
+          s=index.read_bytes()
+          token=lambda v:b'sha256-'+base64.b64encode(hashlib.sha256(v).digest())
+          assert s.count(token(old))==1
+          index.write_bytes(s.replace(token(old),token(new)))
+          manifest=pathlib.Path('/tmp/rd01-test/handoff.sha256')
+          names=[line.split()[-1] for line in manifest.read_text().splitlines()]
+          manifest.write_text(''.join(hashlib.sha256((root/n).read_bytes()).hexdigest()+'  '+n+'\n' for n in names))
+          PY
+          node --check /tmp/candidate/jspdf-derived.js
+          node <<'JS'
+          const assert=require('node:assert/strict'),s=require('fs').readFileSync('/tmp/candidate/jspdf-derived.js','utf8');
+          const start=s.indexOf('a=function(t){var e=null,z=null;');
+          assert(start>=0);
+          const end=s.indexOf('if(e)e.fill(0)}}',start)+'if(e)e.fill(0)}}'.length;
+          const source=s.slice(start+2,end);
+          for(const mode of ['success','compress-fault','charge-fault']){
+            let input,output,calls=0;
+            const fn=new Function('charge','ye','return ('+source+')')(()=>{if(++calls===2&&mode==='charge-fault')throw Error('charge')},b=>{input=b;if(mode==='compress-fault')throw Error('compress');output=new Uint8Array([5,6]);return output});
+            if(mode==='success')assert.equal(fn('abc'),String.fromCharCode(5,6));else assert.throws(()=>fn('abc'));
+            assert(input&&input.every(v=>v===0));if(output)assert(output.every(v=>v===0));
+            console.log('AO03-016 source-extracted',mode,'PASS');
+          }
+          JS
+      - name: Integrate bounded binary phase reservations
+        run: |
+          python - <<'PY'
+          import pathlib,hashlib,base64
+          root=pathlib.Path('/tmp/candidate')
+          def edit(name,pairs):
+              p=root/name; old=p.read_bytes(); s=old.decode()
+              for a,b in pairs:
+                  assert s.count(a)==1,(name,a)
+                  s=s.replace(a,b)
+              new=s.encode();p.write_bytes(new)
+              idx=root/'index.html'; t=idx.read_bytes()
+              token=lambda b:b'sha256-'+base64.b64encode(hashlib.sha256(b).digest())
+              assert t.count(token(old))==1
+              idx.write_bytes(t.replace(token(old),token(new)))
+          edit('native-renderer.js',[
+            ('let publicFonts=null,','''const live=(()=>{let used=0,peak=0;const cap=12000000,owners=new Map();return Object.freeze({reserve(owner,n){if(!Number.isSafeInteger(n)||n<0||n>cap-used)throw Error('LIVE_RESOURCE_LIMIT');const key=Symbol(owner);owners.set(key,n);used+=n;peak=Math.max(peak,used);return ()=>{if(owners.has(key)){used-=owners.get(key);owners.delete(key)}}},snapshot(){return Object.freeze({used,peak,cap,count:owners.size})}})})();
+          globalThis.WorknelyLiveResources=live;
+          let cacheRelease=null;
+          let publicFonts=null,'''),
+            ('publicFonts=null;}','publicFonts=null;if(cacheRelease){cacheRelease();cacheRelease=null;}}'),
+            ('const pending=[];','const pending=[];let pendingRelease=null;'),
+            ('checkFontAdmission(signal,epoch,ledger);\n   for(const name','pendingRelease=live.reserve("public-fonts",PUBLIC_FONT_BYTES);checkFontAdmission(signal,epoch,ledger);\n   for(const name'),
+            ('publicFonts=pending.slice();','publicFonts=pending.slice();cacheRelease=pendingRelease;pendingRelease=null;'),
+            ('if(!publicFonts)for(const b of pending)b.fill(0);','if(!publicFonts)for(const b of pending)b.fill(0);if(pendingRelease)pendingRelease();'),
+            ('try{return await renderWithPublicFonts(req,signal,ledger)}finally{fontActive=false;}','let release;try{release=live.reserve("private-fonts",PUBLIC_FONT_BYTES);return await renderWithPublicFonts(req,signal,ledger)}finally{if(release)release();fontActive=false;}')])
+          edit('coordinator.js',[
+            ('ready.bytes.fill(0);ready=null;','ready.bytes.fill(0);ready.release();ready=null;'),
+            ('let b=null,bytes=null,inspection=null;','let b=null,bytes=null,inspection=null,releaseOutput=null,releaseReady=null,releaseInspect=null;'),
+            ('b=await render(request,controller.signal,ledger);','releaseOutput=WorknelyLiveResources.reserve("render-output",limits.bytes);b=await render(request,controller.signal,ledger);'),
+            ('bytes=new Uint8Array(b);','releaseReady=WorknelyLiveResources.reserve("retained-pdf",b.byteLength);bytes=new Uint8Array(b);'),
+            ('inspection=new Uint8Array(bytes);','releaseInspect=WorknelyLiveResources.reserve("inspection",bytes.byteLength);inspection=new Uint8Array(bytes);'),
+            ('ready={bytes,deadline:clock()+ttl,revision:rev};','ready={bytes,deadline:clock()+ttl,revision:rev,release:releaseReady};releaseReady=null;'),
+            ('clearTimeout(timer);if(active===job)','if(releaseOutput)releaseOutput();if(releaseReady)releaseReady();if(releaseInspect)releaseInspect();clearTimeout(timer);if(active===job)'),
+            ('try{return {ok:true,bytes:new Uint8Array(bytes)}}finally{dropReady()}','let release;try{release=WorknelyLiveResources.reserve("take-copy",bytes.byteLength);return {ok:true,bytes:new Uint8Array(bytes)}}catch{return fail("LIVE_RESOURCE_LIMIT")}finally{if(release)release();dropReady()}')])
+          edit('pdf-ui.js',[
+            ('handoffBytes=0;\n const handoffCap','handoffBytes=0,handoffRelease=null;\n const handoffCap'),
+            ('handoffBytes=0;}','handoffBytes=0;if(handoffRelease){handoffRelease();handoffRelease=null;}}'),
+            ('handoffBytes=2*got.bytes.byteLength;','handoffBytes=2*got.bytes.byteLength;handoffRelease=WorknelyLiveResources.reserve("ui-handoff",handoffBytes);')])
+          manifest=pathlib.Path('/tmp/rd01-test/handoff.sha256')
+          manifest.write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(root.iterdir()) if p.is_file()))
+          PY
+          (cd /tmp/candidate && sha256sum -c /tmp/rd01-test/handoff.sha256)
+          for f in /tmp/candidate/*.js; do node --check "$f"; done
+      - name: Inventory exact candidate allocation and ownership sites
+        run: |
+          mkdir -p /tmp/evidence
+          cp /tmp/rd01-test/handoff.sha256 /tmp/evidence/
+          python - <<'PY'
+          import pathlib,re,json
+          root=pathlib.Path('/tmp/candidate')
+          pattern=re.compile(r'new\s+(?:Uint8Array|Uint16Array|Uint32Array|Int32Array|ArrayBuffer|DataView|Blob|Array|Map|Set)\s*\(|\.(?:slice|subarray|concat|join|repeat|reserve|fill|release|take|createObjectURL|revokeObjectURL)\s*\(|\bcharge\s*\(')
+          rows=[]
+          for name in ['jspdf-derived.js','native-renderer.js','coordinator.js','pdf-ui.js']:
+              s=(root/name).read_text()
+              for m in pattern.finditer(s):
+                  rows.append(dict(file=name,offset=m.start(),line=s.count('\n',0,m.start())+1,expression=m.group(),context=s[max(0,m.start()-120):m.end()+160],disposition='REVIEW_REQUIRED'))
+          pathlib.Path('/tmp/evidence/inventory.json').write_text(json.dumps(rows,indent=2))
+          print('inventory counts', {n:sum(x['file']==n for x in rows) for n in sorted(set(x['file'] for x in rows))})
+          s=(root/'coordinator.js').read_text()
+          anchor='finally{if(release)release();dropReady()}'
+          assert s.count(anchor)==1
+          print('OWNERSHIP_GAP_CONFIRMED: take releases reservation before caller handoff')
+          pathlib.Path('/tmp/evidence/ownership.json').write_text(json.dumps({'take_transfer':'OPEN','internal_allocations':'REVIEW_REQUIRED','final_acceptance':'HOLD'}))
+          PY
+          (cd /tmp/candidate && sha256sum -c /tmp/rd01-test/handoff.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rc04-ownership-audit-${{ matrix.engine }}
+          path: /tmp/evidence/
+          if-no-files-found: error
+          retention-days: 7
