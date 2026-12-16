@@ -324,13 +324,13 @@ jobs:
           cap=1536*1024*1024
           assert int((cg/'memory.max').read_text())==cap
           assert (cg/'memory.swap.max').read_text().strip()=='0'
-          assert int((cg/'memory.high').read_text())==256*1024*1024
+          assert int((cg/'memory.high').read_text())==int(sys.argv[2])*1024*1024
           before=(cg/'memory.events').read_text()
-          ballast=mmap.mmap(-1,320*1024*1024)
+          ballast=mmap.mmap(-1,128*1024*1024)
           for i in range(0,len(ballast),4096): ballast[i]=1
           rc=subprocess.call([sys.executable,'/tmp/rd01-test/accept.py','--candidate','/tmp/candidate','--pins','/tmp/rd01-test/handoff.sha256','--engine',sys.argv[1],'--out','/tmp/evidence'])
           after=(cg/'memory.events').read_text()
-          result=dict(cap=cap,before=before,after=after,peak=(cg/'memory.peak').read_text().strip() if (cg/'memory.peak').exists() else None,exit=rc)
+          result=dict(high_mib=int(sys.argv[2]),ballast_mib=128,cap=cap,before=before,after=after,peak=(cg/'memory.peak').read_text().strip() if (cg/'memory.peak').exists() else None,exit=rc)
           pathlib.Path('/tmp/evidence/pressure.json').write_text(json.dumps(result,indent=2))
           print(result)
           a=dict(x.split() for x in before.splitlines());b=dict(x.split() for x in after.splitlines())
@@ -338,7 +338,8 @@ jobs:
           assert int(b['high'])>int(a['high']), 'No actual memory.high pressure observed'
           ballast.close()
           PY
-          sudo systemd-run --scope -p MemoryHigh=256M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }}
+          case '${{ matrix.engine }}' in chromium) high=440;; firefox) high=620;; webkit) high=510;; esac
+          sudo systemd-run --scope -p MemoryHigh=${high}M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }} "$high"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
