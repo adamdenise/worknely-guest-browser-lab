@@ -1,0 +1,156 @@
+name: RC04 Unicode allocation cross-engine pressure
+on:
+  push:
+    branches: [security/rc04-24mb-cross-engine]
+    paths: ['.github/workflows/rc04-unicode-pressure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7d7cc46f4c172cd6ac120cba4d70527bfeffe29f
+          persist-credentials: false
+      - name: Restore exact candidate and apply verified 24 MB delta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16934033763/zip > /tmp/exact.zip
+          echo 'e5bf94fcb63d34ca4e8820d74abee96075a146b6a4a7deb8e2f2d45d0665b01a  /tmp/exact.zip' | sha256sum -c
+          unzip -q /tmp/exact.zip -d /tmp/exact
+          cd /tmp/exact/candidate
+          sha256sum -c ../rd01-test/handoff.sha256
+          python - <<'PY'
+          import pathlib,hashlib,base64
+          root=pathlib.Path('.')
+          h=root/'index.html'
+          html=h.read_bytes()
+          for name,count,expected in [('coordinator.js',1,'85787b10f63dbfa7874dac0e3f04cca8710359fac7496f3b3d4ee9c150d24a22'),('native-renderer.js',2,'919eb93c1fb3d757758a3f5c1457c454381475c850c787652d4fa72a2bc08d1e')]:
+              p=root/name
+              old=p.read_bytes()
+              assert old.count(b'AllocationLedger(32000000')==count
+              new=old.replace(b'AllocationLedger(32000000',b'AllocationLedger(24000000')
+              assert hashlib.sha256(new).hexdigest()==expected
+              token=lambda b:b'sha256-'+base64.b64encode(hashlib.sha256(b).digest())
+              assert html.count(token(old))==1
+              html=html.replace(token(old),token(new))
+              p.write_bytes(new)
+          assert hashlib.sha256(html).hexdigest()=='3718c17a031de8f992b52d0084edf1d449342325cf078c1fd4698b4750ac982e'
+          p=root/'jspdf-derived.js'
+          old=p.read_bytes()
+          assert hashlib.sha256(old).hexdigest()=='f7c20bce6f32a3f131a393dc8ee1cfe7952c6b168c7c128f976ad34ed9abba4b'
+          new=old
+          changes=[
+            ('let activeLedger=null, wnOwnedUnicode=null;function wnUnicodeArray(C,n){const a=new C(n);if(wnOwnedUnicode)wnOwnedUnicode.push(a);','let activeLedger=null, wnOwnedUnicode=null, wnCompressionBootstrap=true;function wnRequireLedger(){if(!(activeLedger instanceof AllocationLedger)||!wnOwnedUnicode)throw Error("LEDGER_REQUIRED");}function wnUnicodeArray(C,n){wnRequireLedger();if(!Number.isSafeInteger(n)||n<0||n>2000000)throw Error("UNICODE_ALLOCATION_LIMIT");const a=new C(n);wnOwnedUnicode.push(a);'),
+            ('function wnCompressionArray(C,v){if(!activeLedger)return new C(v);','function wnCompressionArray(C,v){if(wnCompressionBootstrap&&!activeLedger)return new C(v);wnRequireLedger();'),
+            ('throw Error("LEDGER_REENTRY");activeLedger=l;','throw Error("LEDGER_REENTRY");if(!(l instanceof AllocationLedger)||typeof fn!=="function")throw Error("LEDGER_REQUIRED");activeLedger=l;'),
+            ('function R(t){var e,n="string"','function R(t){wnRequireLedger();var e,n="string"'),
+            ('}(),t.AcroForm=St','}(),wnCompressionBootstrap=false;t.AcroForm=St')]
+          for a,b in changes:
+              assert new.count(a.encode())==1,a
+              new=new.replace(a.encode(),b.encode())
+          assert hashlib.sha256(new).hexdigest()=='495402efbcc4b95bbe7432d6a7b160f65aa6c409b3b050299f6a205fd4132cfe'
+          assert html.count(token(old))==1
+          html=html.replace(token(old),token(new))
+          p.write_bytes(new)
+          assert hashlib.sha256(html).hexdigest()=='96bdac475e7fe90629f68eef7e305ccd8db5634655358e2a05010ffb51cd0243'
+          prior=new
+          a=b'function wnRejectUnclassifiedAllocation(){if(activeLedger)activeLedger.reserve(-1)}'
+          b=b'function wnRejectUnclassifiedAllocation(){if(activeLedger)activeLedger.reserve(-1);throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")}'
+          assert prior.count(a)==1
+          new=prior.replace(a,b)
+          assert hashlib.sha256(new).hexdigest()=='7368a7e0a136b33d51de7439e6d21b0591fc4e7819cbbdcd5363210d3cb42965'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='d638abf5f2f75d7039d956283bcf20baf88dd68741534a5c1250640278a62fa8'
+          p.write_bytes(new)
+          prior=new
+          changes=[
+              ('function wnRequireLedger(){','function wnBootstrapOnly(){if(!wnCompressionBootstrap)wnRequireLedger();}function wnRequireLedger(){'),
+              ('function wnIndirectKeys(v){','function wnIndirectKeys(v){wnBootstrapOnly();'),
+              ('function wnIndirectAssign(v,...sources){','function wnIndirectAssign(v,...sources){wnBootstrapOnly();'),
+              ('function charge(n){if(activeLedger)activeLedger.reserve(n)}','function charge(n){if(activeLedger)activeLedger.reserve(n);else wnBootstrapOnly()}')
+          ]
+          for a,b in changes:
+              assert new.count(a.encode())==1,a
+              new=new.replace(a.encode(),b.encode())
+          import re
+          for name in ['wnCollection','wnCollectionFrom','wnResidualReplace','wnBoundedCallbackReplace','wnBoundedReplace','wnBoundedGrowth','wnBoundedSequence','wnBoundedString','wnBoundedJoin']:
+              pattern=rb'(function '+name.encode()+rb'\([^)]*\)\{)if\(!activeLedger\)return ([^;]+);'
+              new,n=re.subn(pattern,rb'\1if(!activeLedger){wnBootstrapOnly();return \2;}',new)
+              assert n==1,name
+          assert hashlib.sha256(new).hexdigest()=='64d8d5e92e7ef5fa45be8c2a3c08039168d00bacf6f88c25f71a856aaab6db06'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='e4c691baaccd9f94d7038bf160a5a86caa61c253241f9f57454fc2910fd7c2cb'
+          p.write_bytes(new)
+          prior=new
+          changes=[["const a=new C(n);wnOwnedUnicode.push(a);","if(C!==Uint8Array&&C!==Uint16Array&&C!==Uint32Array)wnRejectUnclassifiedAllocation();charge(n*C.BYTES_PER_ELEMENT+64);const a=new C(n);wnOwnedUnicode.push(a);"],["charge(h+128);var b=wnUnicodeArray","charge(64);var b=wnUnicodeArray"],["(charge(262208),wnUnicodeArray(Uint32Array,65536))","wnUnicodeArray(Uint32Array,65536)"],["charge(total+4*(e.length+1)+128);var a=wnUnicodeArray","var a=wnUnicodeArray"],["charge(64+4*count);var h=wnUnicodeArray","var h=wnUnicodeArray"],["charge(128+6*count);var keys=wnUnicodeArray","var keys=wnUnicodeArray"]]
+          for a,b in changes:
+              assert new.count(a.encode())==1,a
+              new=new.replace(a.encode(),b.encode())
+          assert hashlib.sha256(new).hexdigest()=='0a64c8e94d1705aa06dc0db5044bb83022918ee3f96c939cecf13cb719e398f5'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='fea77db8956aef507a6d5cf011ed7ef89717d5f86137ab711c6d172a9fbb9fee'
+          p.write_bytes(new)
+          h.write_bytes(html)
+          pathlib.Path('/tmp/24mb.sha256').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+chr(10) for p in sorted(root.iterdir()) if p.is_file()))
+          PY
+          sha256sum -c /tmp/24mb.sha256
+          for f in *.js; do node --check "$f"; done
+      - name: Restore pinned harness
+        run: |
+          mkdir -p /tmp/rd01-test
+          python - <<'PY'
+          import pathlib,hashlib,base64,json
+          p=pathlib.Path('stage06/rd01-v2-ci-payload.b64').read_bytes()
+          assert hashlib.sha256(p).hexdigest()=='fb54d9e990e6ca5d02c03775afeb135241912c60dd8dd3711ce16f9103117752'
+          for n,c in json.loads(base64.b64decode(p)).items():
+              assert n in {'accept.py','reconstruct_rd01.py','overlay.b64','candidate.sha256','PROTOCOL.md'}
+              (pathlib.Path('/tmp/rd01-test')/n).write_text(c)
+          PY
+          python -m pip install playwright==1.56.0 psutil==7.1.3
+          python -m playwright install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y poppler-utils
+      - name: Validate 24 MB candidate under active physical memory pressure
+        run: |
+          mkdir -p /tmp/evidence
+          cp /tmp/24mb.sha256 /tmp/evidence/candidate.sha256
+          mkdir -p /tmp/evidence
+          cat > /tmp/pressure.py <<'PY'
+          import pathlib, subprocess, sys, json, mmap
+          cg=pathlib.Path('/sys/fs/cgroup') / pathlib.Path(next(x.split(':',2)[2] for x in pathlib.Path('/proc/self/cgroup').read_text().splitlines() if x.startswith('0::'))).relative_to('/')
+          cap=1536*1024*1024
+          assert int((cg/'memory.max').read_text())==cap
+          assert (cg/'memory.swap.max').read_text().strip()=='0'
+          assert int((cg/'memory.high').read_text())==int(sys.argv[2])*1024*1024
+          before=(cg/'memory.events').read_text()
+          ballast=mmap.mmap(-1,128*1024*1024)
+          for i in range(0,len(ballast),4096): ballast[i]=1
+          rc=subprocess.call([sys.executable,'/tmp/rd01-test/accept.py','--candidate','/tmp/exact/candidate','--pins','/tmp/24mb.sha256','--engine',sys.argv[1],'--out','/tmp/evidence'])
+          after=(cg/'memory.events').read_text()
+          result=dict(high_mib=int(sys.argv[2]),ballast_mib=128,cap=cap,before=before,after=after,peak=(cg/'memory.peak').read_text().strip() if (cg/'memory.peak').exists() else None,exit=rc)
+          pathlib.Path('/tmp/evidence/pressure.json').write_text(json.dumps(result,indent=2))
+          print(result)
+          a=dict(x.split() for x in before.splitlines());b=dict(x.split() for x in after.splitlines())
+          assert rc==0 and all(a[k]==b[k] for k in ('oom','oom_kill'))
+          assert int(b['high'])>int(a['high']), 'No actual memory.high pressure observed'
+          ballast.close()
+          PY
+          case '${{ matrix.engine }}' in chromium) high=400;; firefox) high=620;; webkit) high=510;; esac
+          sudo systemd-run --scope -p MemoryHigh=${high}M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }} "$high"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rc04-unicode-pressure-${{ matrix.engine }}
+          path: /tmp/evidence/
+          if-no-files-found: error
