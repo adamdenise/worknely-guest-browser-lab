@@ -1,0 +1,26 @@
+name: RC04 semantic release gate
+on:
+  push:
+    branches: [security/rc04-24mb-cross-engine]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  semantic-release-gate:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Enforce fail-closed release decision
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          p=pathlib.Path('stage06/rc04-semantic-acceptance.json')
+          if not p.is_file():
+              print('HOLD: 604-position semantic evidence and independent review not approved')
+              sys.exit(1)
+          # An unsigned self-reported register is not authorization.
+          print('HOLD: independent reviewer trust and evidence verifier not configured')
+          sys.exit(1)
+          PY
