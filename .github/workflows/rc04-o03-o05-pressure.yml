@@ -2,7 +2,7 @@ name: RC04 O03-O05 unified transfer pressure
 on:
   push:
     branches: [security/rc04-24mb-cross-engine]
-    paths: ['.github/workflows/rc04-output-preservation-pressure.yml']
+    paths: ['.github/workflows/rc04-o03-o05-pressure.yml']
 permissions:
   contents: read
   actions: read
