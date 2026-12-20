@@ -1,5 +1,6 @@
 name: RC04 O03 residual alias pressure
 on:
+  workflow_dispatch:
   push:
     branches: [security/rc04-24mb-cross-engine]
     paths: ['.github/workflows/rc04-o03-residual-pressure.yml']
