@@ -20,7 +20,20 @@ jobs:
           if not p.is_file():
               print('HOLD: 604-position semantic evidence and independent review not approved')
               sys.exit(1)
-          # An unsigned self-reported register is not authorization.
-          print('HOLD: independent reviewer trust and evidence verifier not configured')
+          data=json.loads(p.read_text())
+          assert data.get('candidate_sha256')=='5d5a9721a19485b8621c0e73b067e25136e9805cc0ee97d97ce60d26d80bd4ad', 'Candidate mismatch'
+          rows=data.get('positions',[])
+          assert len(rows)==604 and {r.get('id') for r in rows}==set(range(1,605)), 'Incomplete registry'
+          import hashlib
+          for row in rows:
+              for prop in ('ownership','bounds','lifecycle'):
+                  proof=row.get(prop,{})
+                  assert proof.get('status')=='PASS', (row['id'],prop)
+                  name=proof.get('path','')
+                  f=pathlib.Path(name).resolve()
+                  root=pathlib.Path('stage06/evidence').resolve()
+                  assert f.is_relative_to(root) and f.is_file(), (row['id'],prop,'missing evidence')
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==proof.get('sha256'), 'Evidence digest mismatch'
+          print('Structural evidence checks passed; semantic truth and independent approval remain unverified')
           sys.exit(1)
           PY
