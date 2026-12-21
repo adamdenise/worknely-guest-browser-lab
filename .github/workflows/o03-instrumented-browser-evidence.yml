@@ -2,8 +2,8 @@ name: O03 Instrumented Browser Evidence
 on:
   workflow_dispatch:
   push:
-    branches: [security/o03-ownership-closure]
-    paths: ['.github/workflows/o03-ownership-closure.yml']
+    branches: [security/o03-instrumented-browser-evidence]
+    paths: ['.github/workflows/o03-instrumented-browser-evidence.yml']
 permissions:
   contents: read
   actions: read
