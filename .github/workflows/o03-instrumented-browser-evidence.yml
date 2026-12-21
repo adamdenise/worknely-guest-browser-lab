@@ -489,9 +489,16 @@ jobs:
             "  for lang in ['en','ro','it','de','fr','es']:",
             "   result=page.evaluate('''async ([c,lang])=>{const q=WorknelyPDFCoordinator.createCoordinator(WorknelyNativePDF);const r=await q.prepare(c,{templateId:'ats',paperFormat:'a4',documentLanguage:lang});const t=q.take({explicit:true});return {ok:r.ok,take:t.ok,reason:r.reason,traces:Object.entries(globalThis.__o03diagnostic||{}).flatMap(([file,a])=>a.splice(0).map(e=>({...e,file})))}}''',[fixture,lang])",
             "   trace_cases.append(result);(a.out/'o03-traces.json').write_text(json.dumps(trace_cases,indent=2));require(result['ok'] and result['take'],'diagnostic PDF '+lang)",
+            "  for template,fmt,lang in itertools.product(['ats','classic','executive','modern','creative'],['a4','letter'],['en','ro','it','de','fr','es']):",
+            "   result=page.evaluate('''async ([c,template,fmt,lang])=>{const q=WorknelyPDFCoordinator.createCoordinator(WorknelyNativePDF);const r=await q.prepare(c,{templateId:template,paperFormat:fmt,documentLanguage:lang});const t=q.take({explicit:true});return {scenario:'matrix',template,fmt,lang,ok:r.ok,take:t.ok,traces:Object.entries(globalThis.__o03diagnostic||{}).flatMap(([file,a])=>a.splice(0).map(e=>({...e,file})))}}''',[fixture,template,fmt,lang])",
+            "   trace_cases.append(result);require(result['ok'] and result['take'],'diagnostic matrix')",
+            "  for phase in ['error-render','error-inspect','cancel','timeout-render','timeout-inspect']:",
+            "   result=page.evaluate('''async ([c,phase])=>{let armed=false,ticks=0,q;q=WorknelyPDFCoordinator.createCoordinator({clock:()=>armed&&++ticks>=12?16000:0,render:async(r,s,l)=>{if(phase==='error-render')throw Error('test');if(phase==='cancel')q.clear();if(phase==='timeout-render')armed=true;return WorknelyNativePDF.render(r,s,l)},inspect:async(b,r,s,l)=>{if(phase==='error-inspect')throw Error('test');if(phase==='timeout-inspect'){armed=true;ticks=11}return WorknelyNativePDF.inspect(b,r,s,l)}});const r=await q.prepare(c,{templateId:'ats',paperFormat:'a4',documentLanguage:'en'});for(let n=0;q.state().busy&&n<500;n++)await new Promise(r=>setTimeout(r,10));const expected=phase==='cancel'?'CANCELLED':phase.startsWith('timeout')?'TIMEOUT':'GENERATION_FAILED';return {scenario:phase,reason:r.reason,ok:!r.ok&&r.reason===expected&&!q.state().busy&&!q.state().ready&&!q.take({explicit:true}).ok,traces:Object.entries(globalThis.__o03diagnostic||{}).flatMap(([file,a])=>a.splice(0).map(e=>({...e,file})))}}''',[fixture,phase])",
+            "   trace_cases.append(result);require(result['ok'],'diagnostic exception '+phase)",
+            "  (a.out/'o03-traces.json').write_text(json.dumps(trace_cases,indent=2))",
             "  rows=json.loads((a.out.parent/'o03-real-callers.json').read_text())['rows']",
             "  counts={r['id']:sum(e['id']==r['id'] for c in trace_cases for e in c['traces']) for r in rows}",
-            "  (a.out/'o03-instrumented-results.json').write_text(json.dumps({'observed':sum(v>0 for v in counts.values()),'counts':counts,'semanticAcceptance':'OPEN'},indent=2))",
+            "  (a.out/'o03-instrumented-results.json').write_text(json.dumps({'observed':sum(v>0 for v in counts.values()),'counts':counts,'unobserved':[k for k,v in counts.items() if not v],'scenarios':len(trace_cases),'semanticAcceptance':'OPEN'},indent=2))",
             "  rec(stage='diagnostic_trace',observed=sum(v>0 for v in counts.values()),status='PASS')"
           ]
           patched=s.replace(anchor,'\n'.join(probe)+'\n'+anchor)
@@ -559,7 +566,7 @@ jobs:
           assert (cg/'memory.swap.max').read_text().strip()=='0'
           assert int((cg/'memory.high').read_text())==int(sys.argv[2])*1024*1024
           before=(cg/'memory.events').read_text()
-          ballast_mib=160 if sys.argv[1]=='chromium' else 128
+          ballast_mib={'chromium':160,'firefox':128,'webkit':192}[sys.argv[1]]
           ballast=mmap.mmap(-1,ballast_mib*1024*1024)
           for i in range(0,len(ballast),4096): ballast[i]=1
           import time
