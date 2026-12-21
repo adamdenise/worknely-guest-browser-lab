@@ -583,11 +583,23 @@ jobs:
               for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v)}
             }
             walk(ast);
+            if(file==='jspdf-derived.js'){
+              const origins=['wnCompressionArray','wnUnicodeArray','wnOwnOutput'];
+              function allocations(n){if(!n||!n.type)return;
+                if(n.type==='FunctionDeclaration'&&origins.includes(n.id.name)){
+                  function returns(x){if(!x||!x.type)return;if(x!==n.body&&/Function/.test(x.type))return;
+                    if(x.type==='ReturnStatement'&&x.argument){edits.push([x.argument.start,x.argument.start,'__o03origin('+JSON.stringify(n.id.name+':'+x.start)+',(']);edits.push([x.argument.end,x.argument.end,'))']);}
+                    for(const v of Object.values(x)){if(Array.isArray(v))v.forEach(returns);else if(v&&typeof v==='object')returns(v);}
+                  }returns(n.body);
+                }
+                for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(allocations);else if(v&&typeof v==='object')allocations(v);}
+              }allocations(ast);
+            }
             assert.equal(matched.size,rows.filter(r=>r.file===file).length);
-            const pre='const __o03ids=new WeakMap();let __o03seq=0;const __o03trace=[];function __o03event(id,phase,args){if(__o03trace.length>=100000){globalThis.__o03overflow= true;return;}__o03trace.push({id,phase,args:args.map(a=>{if(ArrayBuffer.isView(a)){const b=a.buffer;if(!__o03ids.has(b))__o03ids.set(b,++__o03seq);return {type:a.constructor.name,buffer:__o03ids.get(b),length:a.length,offset:a.byteOffset}}return {type:typeof a}})})}function __o03wrap(id,fn){return function(...args){__o03event(id,"enter",args);try{const r=fn(...args);__o03event(id,"return",[r]);return r}catch(e){__o03event(id,"throw",[]);throw e}}}globalThis.__o03diagnostic=globalThis.__o03diagnostic||{};globalThis.__o03diagnostic['+JSON.stringify(file)+']=__o03trace;\n';
+            const pre='const __o03origins=new WeakMap();function __o03origin(site,a){if(ArrayBuffer.isView(a)&&!__o03origins.has(a.buffer))__o03origins.set(a.buffer,site);return a}const __o03ids=new WeakMap();let __o03seq=0;const __o03trace=[];function __o03event(id,phase,args){if(__o03trace.length>=100000){globalThis.__o03overflow= true;return;}__o03trace.push({id,phase,args:args.map(a=>{if(ArrayBuffer.isView(a)){const b=a.buffer;if(!__o03ids.has(b))__o03ids.set(b,++__o03seq);return {type:a.constructor.name,buffer:__o03ids.get(b),origin:__o03origins.get(b)||null,length:a.length,offset:a.byteOffset}}return {type:typeof a}})})}function __o03wrap(id,fn){return function(...args){__o03event(id,"enter",args);try{const r=fn(...args);__o03event(id,"return",[r]);return r}catch(e){__o03event(id,"throw",[]);throw e}}}globalThis.__o03diagnostic=globalThis.__o03diagnostic||{};globalThis.__o03diagnostic['+JSON.stringify(file)+']=__o03trace;\n';
             let out=src;const ordered=edits.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);let boundary=src.length;for(const [a,b,t] of ordered){assert.ok(b<=boundary,'Overlapping AST edits');out=out.slice(0,a)+t+out.slice(b);boundary=a;}
             fs.writeFileSync('/tmp/evidence/diagnostic-'+file,out);
-            out=pre+out;const suffix=file.replace(/[^a-z]/g,'');out=out.replace(/__o03(?:ids|seq|trace|event|wrap)\b/g,m=>m+'_'+suffix);try{acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'})}catch(e){console.error(file,e.loc,JSON.stringify(out.slice(Math.max(0,e.pos-160),e.pos+160)));throw e}assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
+            out=pre+out;const suffix=file.replace(/[^a-z]/g,'');out=out.replace(/__o03(?:ids|seq|trace|event|wrap|origins|origin)\b/g,m=>m+'_'+suffix);try{acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'})}catch(e){console.error(file,e.loc,JSON.stringify(out.slice(Math.max(0,e.pos-160),e.pos+160)));throw e}assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
           }
           fs.writeFileSync('index.html',html);
           JS
@@ -618,6 +630,9 @@ jobs:
             "  rows=json.loads((a.out.parent/'o03-real-callers.json').read_text())['rows']",
             "  counts={r['id']:sum(e['id']==r['id'] for c in trace_cases for e in c['traces']) for r in rows}",
             "  (a.out/'o03-instrumented-results.json').write_text(json.dumps({'observed':sum(v>0 for v in counts.values()),'counts':counts,'unobserved':[k for k,v in counts.items() if not v],'scenarios':len(trace_cases),'semanticAcceptance':'OPEN'},indent=2))",
+            "  provenance=[{'id':r['id'],'observations':sum(1 for c in trace_cases for e in c['traces'] if e['id']==r['id'] and e['phase']=='enter'),'origins':sorted(set(a['origin'] for c in trace_cases for e in c['traces'] if e['id']==r['id'] for a in e['args'] if a.get('origin'))),'unattributed':sum(1 for c in trace_cases for e in c['traces'] if e['id']==r['id'] and e['phase']=='enter' for a in e['args'] if 'buffer' in a and not a.get('origin'))} for r in rows]",
+            "  (a.out/'o03-reference-provenance.json').write_text(json.dumps({'rows':provenance,'semanticAcceptance':'OPEN'},indent=2))",
+            "  rec(stage='reference_provenance',observed=sum(bool(r['observations']) for r in provenance),attributed=sum(bool(r['origins']) for r in provenance),status='PASS')",
             "  rec(stage='diagnostic_trace',observed=sum(v>0 for v in counts.values()),status='PASS')"
           ]
           # Drain each scenario and isolate its page; preserve explicit overflow evidence.
