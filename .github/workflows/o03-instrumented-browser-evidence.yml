@@ -468,42 +468,38 @@ jobs:
             const pre='const __o03ids=new WeakMap();let __o03seq=0;const __o03trace=[];function __o03event(id,phase,args){if(__o03trace.length>=100000)throw Error("TRACE_LIMIT");__o03trace.push({id,phase,args:args.map(a=>{if(ArrayBuffer.isView(a)){const b=a.buffer;if(!__o03ids.has(b))__o03ids.set(b,++__o03seq);return {type:a.constructor.name,buffer:__o03ids.get(b),length:a.length,offset:a.byteOffset}}return {type:typeof a}})})}function __o03wrap(id,fn){return function(...args){__o03event(id,"enter",args);try{const r=fn(...args);__o03event(id,"return",[r]);return r}catch(e){__o03event(id,"throw",[]);throw e}}}globalThis.__o03diagnostic=globalThis.__o03diagnostic||{};globalThis.__o03diagnostic['+JSON.stringify(file)+']=__o03trace;\n';
             let out=src;const ordered=edits.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);let boundary=src.length;for(const [a,b,t] of ordered){assert.ok(b<=boundary,'Overlapping AST edits');out=out.slice(0,a)+t+out.slice(b);boundary=a;}
             fs.writeFileSync('/tmp/evidence/diagnostic-'+file,out);
-            out=pre+out;try{acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'})}catch(e){console.error(file,e.loc,JSON.stringify(out.slice(Math.max(0,e.pos-160),e.pos+160)));throw e}assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
+            out=pre+out;const suffix=file.replace(/[^a-z]/g,'');out=out.replace(/__o03(?:ids|seq|trace|event|wrap)\b/g,m=>m+'_'+suffix);try{acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'})}catch(e){console.error(file,e.loc,JSON.stringify(out.slice(Math.max(0,e.pos-160),e.pos+160)));throw e}assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
           }
           fs.writeFileSync('index.html',html);
           JS
           node --check jspdf-derived.js
           node --check coordinator.js
+          sha256sum * > /tmp/o03-diagnostic.sha256
+          mkdir -p /tmp/evidence/diagnostic-run
           python - <<'PY'
-          import pathlib,json,threading,http.server,functools,collections
-          from playwright.sync_api import sync_playwright
-          root=pathlib.Path('/tmp/o03-diagnostic')
-          headers={k.strip():v.strip() for k,v in (l.split(':',1) for l in (root/'_headers').read_text().splitlines()[1:] if ':' in l)}
-          class H(http.server.SimpleHTTPRequestHandler):
-              def end_headers(self):
-                  for k,v in headers.items(): self.send_header(k,v)
-                  super().end_headers()
-          srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(root)))
-          threading.Thread(target=srv.serve_forever,daemon=True).start()
-          rows=json.loads(pathlib.Path('/tmp/evidence/o03-real-callers.json').read_text())['rows']
-          counts=collections.Counter();cases=[];errors=[]
-          try:
-              with sync_playwright() as pw:
-                  b=getattr(pw,'${{ matrix.engine }}').launch()
-                  page=b.new_page()
-                  page.on('pageerror',lambda e:errors.append(str(e)))
-                  page.goto(f'http://127.0.0.1:{srv.server_port}/')
-                  for lang in ['en','ro','it','de','fr','es']:
-                      r=page.evaluate("""async lang=>{const q=WorknelyPDFCoordinator.createCoordinator(WorknelyNativePDF);const c={fullName:'Synthetic Science',professionalTitle:'Engineer',contact:'Contact',summary:'Profile',experience:'Experience',education:'Education',skills:'Skills'};const r=await q.prepare(c,{templateId:'ats',paperFormat:'a4',documentLanguage:lang});const t=q.take({explicit:true});if(t.ok&&t.dispose)t.dispose();return {ok:r.ok,take:t.ok,reason:r.reason,traces:Object.values(globalThis.__o03diagnostic||{}).flatMap(a=>a.splice(0))}}""",lang)
-                      traces=r.pop('traces');counts.update(e['id'] for e in traces);cases.append(dict(lang=lang,**r))
-                      pathlib.Path('/tmp/evidence/o03-trace-'+lang+'.json').write_text(json.dumps(traces))
-                  b.close()
-          finally:
-              result=dict(cases=cases,errors=errors,observed=sum(bool(counts[r['id']]) for r in rows),rows=[dict(id=r['id'],events=counts[r['id']],semanticAcceptance='OPEN') for r in rows])
-              pathlib.Path('/tmp/evidence/o03-instrumented-results.json').write_text(json.dumps(result,indent=2))
-              print(json.dumps(result))
-          assert len(cases)==6 and all(c['ok'] and c['take'] for c in cases) and not errors
+          from pathlib import Path
+          import ast
+          p=Path('/tmp/rd01-test/accept.py')
+          s=p.read_text()
+          anchor='  # Real coordinator with unchanged clock and native adapters; independent text extraction.'
+          assert s.count(anchor)==1
+          probe=[
+            "  require(page.evaluate('()=>typeof globalThis.WorknelyPDFCoordinator===\"object\" && typeof globalThis.WorknelyNativePDF===\"object\"'),'diagnostic bootstrap')",
+            "  trace_cases=[]",
+            "  for lang in ['en','ro','it','de','fr','es']:",
+            "   result=page.evaluate('''async ([c,lang])=>{const q=WorknelyPDFCoordinator.createCoordinator(WorknelyNativePDF);const r=await q.prepare(c,{templateId:'ats',paperFormat:'a4',documentLanguage:lang});const t=q.take({explicit:true});return {ok:r.ok,take:t.ok,reason:r.reason,traces:Object.entries(globalThis.__o03diagnostic||{}).flatMap(([file,a])=>a.splice(0).map(e=>({...e,file})))}}''',[fixture,lang])",
+            "   trace_cases.append(result);(a.out/'o03-traces.json').write_text(json.dumps(trace_cases,indent=2));require(result['ok'] and result['take'],'diagnostic PDF '+lang)",
+            "  rows=json.loads((a.out.parent/'o03-real-callers.json').read_text())['rows']",
+            "  counts={r['id']:sum(e['id']==r['id'] for c in trace_cases for e in c['traces']) for r in rows}",
+            "  (a.out/'o03-instrumented-results.json').write_text(json.dumps({'observed':sum(v>0 for v in counts.values()),'counts':counts,'semanticAcceptance':'OPEN'},indent=2))",
+            "  rec(stage='diagnostic_trace',observed=sum(v>0 for v in counts.values()),status='PASS')"
+          ]
+          patched=s.replace(anchor,'\n'.join(probe)+'\n'+anchor)
+          compile(ast.parse(patched),str(p),'exec')
+          Path('/tmp/rd01-test/diagnostic.py').write_text(patched)
           PY
+          python -m py_compile /tmp/rd01-test/diagnostic.py
+          python /tmp/rd01-test/diagnostic.py --candidate /tmp/o03-diagnostic --pins /tmp/o03-diagnostic.sha256 --engine ${{ matrix.engine }} --out /tmp/evidence/diagnostic-run
       - name: Add isolated browser fault probe to pinned acceptance harness
         run: |
           python - <<'PY'
