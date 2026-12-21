@@ -444,18 +444,36 @@ jobs:
           const sri=s=>'sha256-'+crypto.createHash('sha256').update(s).digest('base64');
           for(const file of new Set(rows.map(r=>r.file))){
             const src=fs.readFileSync(file,'utf8'),ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'module'}),edits=[];
-            function walk(n){if(!n||!n.type)return;for(const r of rows.filter(r=>r.file===file&&r.offset===n.start&&r.expression===src.slice(n.start,n.end))){
-              const id=JSON.stringify(r.id);
-              if(n.type==='CallExpression')edits.push([n.callee.start,n.callee.end,'__o03wrap('+id+','+n.callee.name+')']);
-              else {edits.push([n.start,n.start,'(__o03event('+id+',"observe",'+(n.type==='LogicalExpression'?'[b]':'[]')+'),(']);edits.push([n.end,n.end,'))']);}
-            }for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v)}}
+            const matched=new Set();
+            function walk(n){if(!n||!n.type)return;
+              for(const r of rows.filter(r=>r.file===file&&r.offset===n.start&&r.expression===src.slice(n.start,n.end))){
+                assert.ok(!matched.has(r.id));matched.add(r.id);
+                const id=JSON.stringify(r.id);
+                if(n.type==='CallExpression'){
+                  assert.equal(n.callee.type,'Identifier');
+                  edits.push([n.callee.start,n.callee.end,'(__o03wrap('+id+','+n.callee.name+'))']);
+                }else if(n.type==='AssignmentExpression'){
+                  // Preserve the assignment as an expression even in a comma chain.
+                  edits.push([n.start,n.start,'(__o03event('+id+',"observe",[]),(']);
+                  edits.push([n.end,n.end,'))']);
+                }else if(n.type==='LogicalExpression'){
+                  edits.push([n.start,n.start,'(__o03event('+id+',"observe",[b]),(']);
+                  edits.push([n.end,n.end,'))']);
+                }else throw Error('Unsupported AST row '+r.id);
+              }
+              for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v)}
+            }
             walk(ast);
+            assert.equal(matched.size,rows.filter(r=>r.file===file).length);
             const pre='const __o03ids=new WeakMap();let __o03seq=0;const __o03trace=[];function __o03event(id,phase,args){if(__o03trace.length>=100000)throw Error("TRACE_LIMIT");__o03trace.push({id,phase,args:args.map(a=>{if(ArrayBuffer.isView(a)){const b=a.buffer;if(!__o03ids.has(b))__o03ids.set(b,++__o03seq);return {type:a.constructor.name,buffer:__o03ids.get(b),length:a.length,offset:a.byteOffset}}return {type:typeof a}})})}function __o03wrap(id,fn){return function(...args){__o03event(id,"enter",args);try{const r=fn(...args);__o03event(id,"return",[r]);return r}catch(e){__o03event(id,"throw",[]);throw e}}}globalThis.__o03diagnostic=globalThis.__o03diagnostic||{};globalThis.__o03diagnostic['+JSON.stringify(file)+']=__o03trace;\n';
-            let out=src;for(const [a,b,t] of edits.sort((a,b)=>b[0]-a[0]))out=out.slice(0,a)+t+out.slice(b);
-            out=pre+out;acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'});assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
+            let out=src;const ordered=edits.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);let boundary=src.length;for(const [a,b,t] of ordered){assert.ok(b<=boundary,'Overlapping AST edits');out=out.slice(0,a)+t+out.slice(b);boundary=a;}
+            fs.writeFileSync('/tmp/evidence/diagnostic-'+file,out);
+            out=pre+out;try{acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'})}catch(e){console.error(file,e.loc,JSON.stringify(out.slice(Math.max(0,e.pos-160),e.pos+160)));throw e}assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
           }
           fs.writeFileSync('index.html',html);
           JS
+          node --check jspdf-derived.js
+          node --check coordinator.js
           python - <<'PY'
           import pathlib,json,threading,http.server,functools,collections
           from playwright.sync_api import sync_playwright
