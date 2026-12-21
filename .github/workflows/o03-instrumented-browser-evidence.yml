@@ -433,10 +433,13 @@ jobs:
           python -m playwright install --with-deps ${{ matrix.engine }}
           sudo apt-get install -y poppler-utils
       - name: Prove unconditional rejection paths and classify every AST position
+        id: semantic
+        continue-on-error: true
         run: |
           cd /tmp/exact/candidate
-          node <<'JS'
-          const fs=require('fs'),assert=require('assert'),crypto=require('crypto'),acorn=require('acorn'),vm=require('vm');
+          node --expose-internals -e "const p=require.resolve('internal/deps/acorn/acorn/dist/acorn'); const a=require(p); if(a.parse('const x=1',{ecmaVersion:'latest'}).type!=='Program') process.exit(1); console.log('Acorn resolved:',p,a.version)"
+          node --expose-internals - <<'JS'
+          const fs=require('fs'),assert=require('assert'),crypto=require('crypto'),acorn=require(require.resolve('internal/deps/acorn/acorn/dist/acorn')),vm=require('vm');
           const reg=JSON.parse(fs.readFileSync('/tmp/evidence/o03-real-callers.json','utf8'));
           assert.equal(reg.rows.length,56);
           const src=fs.readFileSync('jspdf-derived.js','utf8');
@@ -656,7 +659,9 @@ jobs:
           sudo systemd-run --scope -p MemoryHigh=${high}M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }} "$high"
       - name: Enforce diagnostic acceptance independently
         if: always()
-        run: test '${{ steps.diagnostic.outcome }}' = success
+        run: |
+          echo 'Semantic: ${{ steps.semantic.outcome }}; diagnostic: ${{ steps.diagnostic.outcome }}'
+          test '${{ steps.semantic.outcome }}' = success && test '${{ steps.diagnostic.outcome }}' = success
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
