@@ -433,6 +433,8 @@ jobs:
           python -m playwright install --with-deps ${{ matrix.engine }}
           sudo apt-get install -y poppler-utils
       - name: Collect real caller traces in isolated diagnostic copy
+        id: diagnostic
+        continue-on-error: true
         run: |
           cp -a /tmp/exact/candidate /tmp/o03-diagnostic
           cd /tmp/o03-diagnostic
@@ -465,7 +467,7 @@ jobs:
             }
             walk(ast);
             assert.equal(matched.size,rows.filter(r=>r.file===file).length);
-            const pre='const __o03ids=new WeakMap();let __o03seq=0;const __o03trace=[];function __o03event(id,phase,args){if(__o03trace.length>=100000)throw Error("TRACE_LIMIT");__o03trace.push({id,phase,args:args.map(a=>{if(ArrayBuffer.isView(a)){const b=a.buffer;if(!__o03ids.has(b))__o03ids.set(b,++__o03seq);return {type:a.constructor.name,buffer:__o03ids.get(b),length:a.length,offset:a.byteOffset}}return {type:typeof a}})})}function __o03wrap(id,fn){return function(...args){__o03event(id,"enter",args);try{const r=fn(...args);__o03event(id,"return",[r]);return r}catch(e){__o03event(id,"throw",[]);throw e}}}globalThis.__o03diagnostic=globalThis.__o03diagnostic||{};globalThis.__o03diagnostic['+JSON.stringify(file)+']=__o03trace;\n';
+            const pre='const __o03ids=new WeakMap();let __o03seq=0;const __o03trace=[];function __o03event(id,phase,args){if(__o03trace.length>=100000){globalThis.__o03overflow= true;return;}__o03trace.push({id,phase,args:args.map(a=>{if(ArrayBuffer.isView(a)){const b=a.buffer;if(!__o03ids.has(b))__o03ids.set(b,++__o03seq);return {type:a.constructor.name,buffer:__o03ids.get(b),length:a.length,offset:a.byteOffset}}return {type:typeof a}})})}function __o03wrap(id,fn){return function(...args){__o03event(id,"enter",args);try{const r=fn(...args);__o03event(id,"return",[r]);return r}catch(e){__o03event(id,"throw",[]);throw e}}}globalThis.__o03diagnostic=globalThis.__o03diagnostic||{};globalThis.__o03diagnostic['+JSON.stringify(file)+']=__o03trace;\n';
             let out=src;const ordered=edits.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);let boundary=src.length;for(const [a,b,t] of ordered){assert.ok(b<=boundary,'Overlapping AST edits');out=out.slice(0,a)+t+out.slice(b);boundary=a;}
             fs.writeFileSync('/tmp/evidence/diagnostic-'+file,out);
             out=pre+out;const suffix=file.replace(/[^a-z]/g,'');out=out.replace(/__o03(?:ids|seq|trace|event|wrap)\b/g,m=>m+'_'+suffix);try{acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'})}catch(e){console.error(file,e.loc,JSON.stringify(out.slice(Math.max(0,e.pos-160),e.pos+160)));throw e}assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
@@ -501,7 +503,22 @@ jobs:
             "  (a.out/'o03-instrumented-results.json').write_text(json.dumps({'observed':sum(v>0 for v in counts.values()),'counts':counts,'unobserved':[k for k,v in counts.items() if not v],'scenarios':len(trace_cases),'semanticAcceptance':'OPEN'},indent=2))",
             "  rec(stage='diagnostic_trace',observed=sum(v>0 for v in counts.values()),status='PASS')"
           ]
+          # Drain each scenario and isolate its page; preserve explicit overflow evidence.
+          for i,line in enumerate(probe):
+              if line.startswith('   result=page.evaluate'):
+                  probe[i]="   page.reload();wait_enabled(page,'#pdf-prepare')\n"+line
+              if line.startswith('   trace_cases.append'):
+                  probe[i]="   result['overflow']=page.evaluate('()=>Boolean(globalThis.__o03overflow)');require(not result['overflow'],'diagnostic trace overflow')\n"+line
+          probe.append("  page.reload();wait_enabled(page,'#pdf-prepare')")
           patched=s.replace(anchor,'\n'.join(probe)+'\n'+anchor)
+          # The original harness matrix also drains its diagnostic events after each case.
+          marker="matrix+=1;rec(stage='matrix'"
+          assert patched.count(marker)==1
+          patched=patched.replace(marker,"require(not page.evaluate('()=>Boolean(globalThis.__o03overflow)'),'matrix trace overflow');page.evaluate('()=>Object.values(globalThis.__o03diagnostic||{}).forEach(a=>a.splice(0))');matrix+=1;rec(stage='matrix'")
+          # Keep the persistent harness intact, draining trace metadata after each operation.
+          marker="mixed+=1;metrics.append(m)"
+          assert patched.count(marker)==1
+          patched=patched.replace(marker,"require(not page.evaluate('()=>Boolean(globalThis.__o03overflow)'),'persistent trace overflow');page.evaluate('()=>Object.values(globalThis.__o03diagnostic||{}).forEach(a=>a.splice(0))');mixed+=1;metrics.append(m)")
           compile(ast.parse(patched),str(p),'exec')
           Path('/tmp/rd01-test/diagnostic.py').write_text(patched)
           PY
@@ -591,6 +608,9 @@ jobs:
           PY
           case '${{ matrix.engine }}' in chromium) high=400;; firefox) high=620;; webkit) high=510;; esac
           sudo systemd-run --scope -p MemoryHigh=${high}M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }} "$high"
+      - name: Enforce diagnostic acceptance independently
+        if: always()
+        run: test '${{ steps.diagnostic.outcome }}' = success
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
