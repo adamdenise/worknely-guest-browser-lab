@@ -1,0 +1,497 @@
+name: O03 Browser Zeroization V82 Fix
+on:
+  workflow_dispatch:
+  push:
+    branches: [security/o03-browser-zeroization-v82-fix]
+    paths: ['.github/workflows/o03-browser-zeroization-v82-fix.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7d7cc46f4c172cd6ac120cba4d70527bfeffe29f
+          persist-credentials: false
+      - name: Restore exact candidate and apply verified 24 MB delta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16934033763/zip > /tmp/exact.zip
+          echo 'e5bf94fcb63d34ca4e8820d74abee96075a146b6a4a7deb8e2f2d45d0665b01a  /tmp/exact.zip' | sha256sum -c
+          unzip -q /tmp/exact.zip -d /tmp/exact
+          cd /tmp/exact/candidate
+          sha256sum -c ../rd01-test/handoff.sha256
+          python - <<'PY'
+          import pathlib,hashlib,base64
+          root=pathlib.Path('.')
+          h=root/'index.html'
+          html=h.read_bytes()
+          for name,count,expected in [('coordinator.js',1,'85787b10f63dbfa7874dac0e3f04cca8710359fac7496f3b3d4ee9c150d24a22'),('native-renderer.js',2,'919eb93c1fb3d757758a3f5c1457c454381475c850c787652d4fa72a2bc08d1e')]:
+              p=root/name
+              old=p.read_bytes()
+              assert old.count(b'AllocationLedger(32000000')==count
+              new=old.replace(b'AllocationLedger(32000000',b'AllocationLedger(24000000')
+              assert hashlib.sha256(new).hexdigest()==expected
+              token=lambda b:b'sha256-'+base64.b64encode(hashlib.sha256(b).digest())
+              assert html.count(token(old))==1
+              html=html.replace(token(old),token(new))
+              p.write_bytes(new)
+          assert hashlib.sha256(html).hexdigest()=='3718c17a031de8f992b52d0084edf1d449342325cf078c1fd4698b4750ac982e'
+          p=root/'jspdf-derived.js'
+          old=p.read_bytes()
+          assert hashlib.sha256(old).hexdigest()=='f7c20bce6f32a3f131a393dc8ee1cfe7952c6b168c7c128f976ad34ed9abba4b'
+          new=old
+          changes=[
+            ('let activeLedger=null, wnOwnedUnicode=null;function wnUnicodeArray(C,n){const a=new C(n);if(wnOwnedUnicode)wnOwnedUnicode.push(a);','let activeLedger=null, wnOwnedUnicode=null, wnCompressionBootstrap=true;function wnRequireLedger(){if(!(activeLedger instanceof AllocationLedger)||!wnOwnedUnicode)throw Error("LEDGER_REQUIRED");}function wnUnicodeArray(C,n){wnRequireLedger();if(!Number.isSafeInteger(n)||n<0||n>2000000)throw Error("UNICODE_ALLOCATION_LIMIT");const a=new C(n);wnOwnedUnicode.push(a);'),
+            ('function wnCompressionArray(C,v){if(!activeLedger)return new C(v);','function wnCompressionArray(C,v){if(wnCompressionBootstrap&&!activeLedger)return new C(v);wnRequireLedger();'),
+            ('throw Error("LEDGER_REENTRY");activeLedger=l;','throw Error("LEDGER_REENTRY");if(!(l instanceof AllocationLedger)||typeof fn!=="function")throw Error("LEDGER_REQUIRED");activeLedger=l;'),
+            ('function R(t){var e,n="string"','function R(t){wnRequireLedger();var e,n="string"'),
+            ('}(),t.AcroForm=St','}(),wnCompressionBootstrap=false;t.AcroForm=St')]
+          for a,b in changes:
+              assert new.count(a.encode())==1,a
+              new=new.replace(a.encode(),b.encode())
+          assert hashlib.sha256(new).hexdigest()=='495402efbcc4b95bbe7432d6a7b160f65aa6c409b3b050299f6a205fd4132cfe'
+          assert html.count(token(old))==1
+          html=html.replace(token(old),token(new))
+          p.write_bytes(new)
+          assert hashlib.sha256(html).hexdigest()=='96bdac475e7fe90629f68eef7e305ccd8db5634655358e2a05010ffb51cd0243'
+          prior=new
+          a=b'function wnRejectUnclassifiedAllocation(){if(activeLedger)activeLedger.reserve(-1)}'
+          b=b'function wnRejectUnclassifiedAllocation(){if(activeLedger)activeLedger.reserve(-1);throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")}'
+          assert prior.count(a)==1
+          new=prior.replace(a,b)
+          assert hashlib.sha256(new).hexdigest()=='7368a7e0a136b33d51de7439e6d21b0591fc4e7819cbbdcd5363210d3cb42965'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='d638abf5f2f75d7039d956283bcf20baf88dd68741534a5c1250640278a62fa8'
+          p.write_bytes(new)
+          prior=new
+          changes=[
+              ('function wnRequireLedger(){','function wnBootstrapOnly(){if(!wnCompressionBootstrap)wnRequireLedger();}function wnRequireLedger(){'),
+              ('function wnIndirectKeys(v){','function wnIndirectKeys(v){wnBootstrapOnly();'),
+              ('function wnIndirectAssign(v,...sources){','function wnIndirectAssign(v,...sources){wnBootstrapOnly();'),
+              ('function charge(n){if(activeLedger)activeLedger.reserve(n)}','function charge(n){if(activeLedger)activeLedger.reserve(n);else wnBootstrapOnly()}')
+          ]
+          for a,b in changes:
+              assert new.count(a.encode())==1,a
+              new=new.replace(a.encode(),b.encode())
+          import re
+          for name in ['wnCollection','wnCollectionFrom','wnResidualReplace','wnBoundedCallbackReplace','wnBoundedReplace','wnBoundedGrowth','wnBoundedSequence','wnBoundedString','wnBoundedJoin']:
+              pattern=rb'(function '+name.encode()+rb'\([^)]*\)\{)if\(!activeLedger\)return ([^;]+);'
+              new,n=re.subn(pattern,rb'\1if(!activeLedger){wnBootstrapOnly();return \2;}',new)
+              assert n==1,name
+          assert hashlib.sha256(new).hexdigest()=='64d8d5e92e7ef5fa45be8c2a3c08039168d00bacf6f88c25f71a856aaab6db06'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='e4c691baaccd9f94d7038bf160a5a86caa61c253241f9f57454fc2910fd7c2cb'
+          p.write_bytes(new)
+          prior=new
+          changes=[["const a=new C(n);wnOwnedUnicode.push(a);","if(C!==Uint8Array&&C!==Uint16Array&&C!==Uint32Array)wnRejectUnclassifiedAllocation();charge(n*C.BYTES_PER_ELEMENT+64);const a=new C(n);wnOwnedUnicode.push(a);"],["charge(h+128);var b=wnUnicodeArray","charge(64);var b=wnUnicodeArray"],["(charge(262208),wnUnicodeArray(Uint32Array,65536))","wnUnicodeArray(Uint32Array,65536)"],["charge(total+4*(e.length+1)+128);var a=wnUnicodeArray","var a=wnUnicodeArray"],["charge(64+4*count);var h=wnUnicodeArray","var h=wnUnicodeArray"],["charge(128+6*count);var keys=wnUnicodeArray","var keys=wnUnicodeArray"]]
+          for a,b in changes:
+              assert new.count(a.encode())==1,a
+              new=new.replace(a.encode(),b.encode())
+          assert hashlib.sha256(new).hexdigest()=='0a64c8e94d1705aa06dc0db5044bb83022918ee3f96c939cecf13cb719e398f5'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='fea77db8956aef507a6d5cf011ed7ef89717d5f86137ab711c6d172a9fbb9fee'
+          p.write_bytes(new)
+          prior=new
+          edits=[[4933,4933,"['sort','reverse','splice','unshift'].includes(m)||!"],[6734,6734,"['push','map'].includes(m)||!"],[7025,7025,"const cb=args[0],receiver=args[1];return Array.prototype.map.call(v,function(value,index,array){const result=Reflect.apply(cb,receiver,[value,index,array]);if(typeof result===\"string\"){if(result.length>2000000)wnRejectUnclassifiedAllocation();charge(64+2*result.length);}else if(result!==undefined&&result!==null&&typeof result!==\"boolean\"&&!(typeof result===\"number\"&&Number.isFinite(result)))wnRejectUnclassifiedAllocation();return result;});"],[7146,7154,""],[7157,7161,"!["],[7168,7168,",'slice','concat'].includes(m))wnRejectUnclassifiedAllocation();let n=0;if(m==='split'"],[7394,7394,")wnRejectUnclassifiedAllocation();if(sep instanceof RegExp&&sep[Symbol.split]!==RegExp.prototype[Symbol.split]"],[8160,8160,"!['substr','substring'].includes(m)||"],[9610,9610,"C!==Uint8Array&&C!==Uint16Array&&C!==Int32Array)wnRejectUnclassifiedAllocation();if(typeof v!==\"number\"&&!Array.isArray(v)&&!(v instanceof Uint8Array)&&!(v instanceof Uint16Array)&&!(v instanceof Int32Array))wnRejectUnclassifiedAllocation();const n=typeof v===\"number\"?v:v.length;if("],[9648,9648,"{if(!Number.isSafeInteger(n)||n<0||n>2000000)wnRejectUnclassifiedAllocation();"],[9664,9664,"}"],[9681,9720,""],[12060,12060,"var c="],[12068,14396,"(){throw Error(\"WORKNELY_EXPORT_MODE\")}"],[29963,29963,"charge(128);"],[57258,57262,""],[57272,57378,"){wnRequireLedger();if(t!==\"arraybuffer\")throw Error(\"WORKNELY_EXPORT_MODE\");"],[57388,57454,""],[57459,59988,"}"],[78593,78926,"){throw Error(\"WORKNELY_EXPORT_MODE\""],[81394,81394,"if(typeof t!==\"string\"||t.length!==1)wnRejectUnclassifiedAllocation();charge(256);"],[82735,82735,"if(typeof t!==\"string\"||t.length!==1)wnRejectUnclassifiedAllocation();charge(256);"],[85591,85591,"charge(80);"],[115964,115997,""],[116003,116007,""],[116014,116376,"WORKNELY_INTERACTIVE_PDF_UNSUPPORTED\")"],[142537,142537,"charge(72);"],[142942,142942,"charge(72);"],[153834,153834,"charge(256);"],[186461,186461,"if(typeof t!==\"string\"||t.length!==1)wnRejectUnclassifiedAllocation();charge(256);"],[378921,378921,"if(typeof t!==\"string\"||t.length>2000000||!Number.isSafeInteger(e))wnRejectUnclassifiedAllocation();charge(64+2*(t.length+1));"],[410355,410355,"if(typeof t!==\"string\"||t.length!==1)wnRejectUnclassifiedAllocation();charge(128);"]]
+          for i,j,v in reversed(edits):
+              new=new[:i]+v.encode()+new[j:]
+          assert hashlib.sha256(new).hexdigest()=='e4069c10a84916744286b66da2cf74a022f1e4aa1bc350ea0ffb7c81745adc36'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='e53fa5369dd89c29d01bb62da6f4013efa5c21fc49d9e9a163f85e600340e6df'
+          prior=new
+          a=b'onst result=Reflect.apply(cb,receiver,[value,index,array]);if(typeof result==="string"){if(result.length>2000000)wnRejectUnclassifiedAllocation();charge(64+'
+          b=b'harge(64);const result=Reflect.apply(cb,receiver,[value,index,array]);if(typeof result==="string"){if(result.length>2000000)wnRejectUnclassifiedAllocation();charge('
+          assert new[7203:7359]==a
+          new=new[:7203]+b+new[7359:]
+          assert hashlib.sha256(new).hexdigest()=='3c5eddb050ed7c9d72f2381d9d5ef33614da4c9ea1fe0a3172ff6fefd5e8e92a'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='359d9002c1b5ef6221bf779c07a6c0dab374e14e43c4c285477f2c9ada51e646'
+          prior=new
+          edits=[[7203,7211,"onst bound=args[2];if(typeof bound!==\"function\")wnRejectUnclassifiedAllocation();const units=bound(value,index);if(!Number.isSafeInteger(units)||units<0||units>2000000)wnRejectUnclassifiedAllocation();charge(64+2*units"],[7319,7382,"units)wnRejectUnclassifiedAllocation("],[28833,28833,",undefined,()=>1"],[37676,37676,",undefined,()=>400"],[47819,47819,",undefined,()=>400"],[61276,61276,",undefined,()=>0"],[69476,69476,",undefined,()=>400"],[77438,77438,",undefined,()=>2"],[182346,182346,",undefined,()=>2"],[374891,374891,",undefined,t=>typeof t===\"string\"?t.length+1:-1"],[375597,375597,",undefined,(t,e)=>{if(!Array.isArray(t))return -1;let n=Math.max(0,t.length-1)+(h&&e?b.length:0);for(const x of t){if(typeof x!==\"string\")return -1;n+=x.length}return n}"],[406413,406413,",undefined,()=>4"]]
+          for i,j,v in reversed(edits):
+              new=new[:i]+v.encode()+new[j:]
+          assert hashlib.sha256(new).hexdigest()=='2f3dd7fa148538e0c6b599f7afcb6d2932a175175a86dd4240d9559dd476afec'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='51e931143c35b9de4c3109ba42884b096db27127419c823451dbbea913175b24'
+          prior=new
+          old=b'function wnBoundedGrowth(v,m,...args)'
+          assert new.count(old)==1
+          new=new.replace(old,b'function wnBoundedGrowth(v,m,...args){if(m==="map"&&activeLedger)wnRejectUnclassifiedAllocation();return wnInternalGrowth(v,m,...args)}function wnInternalGrowth(v,m,...args)',1)
+          for i in reversed([29014,37937,48136,61623,69813,77618,182549,375135,376057,406878]):
+              assert new[i:i+len(b'wnBoundedGrowth(')]==b'wnBoundedGrowth('
+              new=new[:i]+b'wnInternalGrowth('+new[i+len(b'wnBoundedGrowth('):]
+          assert hashlib.sha256(new).hexdigest()=='6d854f79d0a7441c365a6768808677038852d25f538cefe68dc16fe31a961cf7'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='95f1b497d9bd16e07577151499cc992813bdd31785a1f0b5213340320f8884d5'
+          prior=new
+          assert hashlib.sha256(prior).hexdigest()=='6d854f79d0a7441c365a6768808677038852d25f538cefe68dc16fe31a961cf7'
+          edits=[[27747,27755,"typeof t!==\"number\""],[27757,27762,"!Number.isFinite(t)||!Number.isInteger"],[27765,27833,"||r<0||r>100)wnRejectUnclassifiedAllocation();charge(64+2*124"],[27841,27842,""],[38025,38027,"t"],[38029,38029,"typeof t===\"number\"&&Number.isFinite(t)?"],[38032,38032,":-1"],[48187,48189,"t"],[48191,48191,"typeof t===\"number\"&&Number.isFinite(t)?"],[48194,48194,":-1"],[61457,61457,"if(typeof t!==\"string\"||t.length>2000000)wnRejectUnclassifiedAllocation();"],[61663,61665,"t"],[61667,61668,"typeof t===\"string\"&&t.length<=2000000?0:-1"],[69880,69882,"t"],[69884,69884,"typeof t===\"number\"&&Number.isFinite(t)?"],[69887,69887,":-1"],[130878,130878,"charge(2*(i.length+1)),"],[130916,130916,",charge(2*(i.length+1))"],[131270,131270,"wnRequireLedger();if(typeof t!==\"string\"||t.length>2000000)wnRejectUnclassifiedAllocation();charge(128+8*t.length);"],[131468,131468,",charge(2*(c[n].length+1))"],[373463,373463,"wnRequireLedger();if(typeof t!==\"string\"||t.length>2000000)wnRejectUnclassifiedAllocation();charge(64);"],[374121,374121,"wnRequireLedger();if(typeof t!==\"string\"||t.length>2000000)wnRejectUnclassifiedAllocation();charge(64);"],[376130,376130,"||Object.getPrototypeOf(t)!==Array.prototype||t.length>2000000||typeof b!==\"string\"&&h"],[376192,376192,"let i=0;i<t.length;i++){charge(128);"],[376198,376206,"d=Object.getOwnPropertyDescriptor(t,i);"],[376209,376209,"!d||!Object.prototype.hasOwnProperty.call(d,\"value\")||"],[376216,376217,"d.value"],[376242,376243,"d.value"],[376250,376250,";if(n>2000000)return -1"],[424424,424424,"wnRequireLedger();if(typeof t!==\"string\"||t.length>2000000||!Number.isFinite(e)||e<=0||!Number.isFinite(n))wnRejectUnclassifiedAllocation();"],[440732,440732,"(charge(64),"],[440834,440834,")"]]
+          for i,j,v in reversed(edits):
+              new=new[:i]+v.encode()+new[j:]
+          assert hashlib.sha256(new).hexdigest()=='b0e07996be2f51a071c798627ff9715b854a3b2ba8541cdf3195cbb4d43ca81c'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='db1220a17f2b579b9f84538f1b9adb279e917ba95e1713cd95f3cf943c606ed3'
+          prior=new
+          assert hashlib.sha256(prior).hexdigest()=='b0e07996be2f51a071c798627ff9715b854a3b2ba8541cdf3195cbb4d43ca81c'
+          edits=[[35902,35902,"wnRequireLedger();"],[35905,35905,"e===undefined&&n===undefined&&r===undefined&&i===undefined&&a===undefined&&s===undefined){e=1;n=0;r=0;i=1;a=0;s=0;}if(typeof e"],[35906,35906,"==\"number\"||!Number.isFinite(e)||typeof n!==\"number\"||!Number.isFinite(n)||typeof r!==\"number\"||!Number.isFinite(r)||typeof i!==\"number\"||!Number.isFinite(i)||typeof a!==\"number\"||!Number.isFinite(a)||typeof s!==\"number\"||!Number.isFinite(s))wnRejectUnclassifiedAllocation();charge(256);if(!"],[35952,35965,"this._matrix=[e,n,r,i,a,s]};Object.defineProperty(Wt.prototype,\"sx\",{get:function(){return this._matrix[0]},set:function(t){wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();this._matrix[0]=t}}),Object.defineProperty(Wt.prototype,\"shy\",{get:function(){return this._matrix["],[35966,36013,"]},set:function(t){wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();this._matrix["],[36014,36022,"]=t}}),Object.defineProperty(Wt.prototype,\"shx\",{get:function(){return this._matrix[2]},set:function(t){wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();this._matrix[2]=t}}),Object.defineProperty(Wt.prototype,\"sy\",{get:function(){return this._matrix[3]},set:function(t){wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();this._matrix[3]=t}}),Object.defineProperty(Wt.prototype,\"tx\",{get:function(){return this._matrix[4]},set:function(t){wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();this._matrix[4]=t}}),Object.defineProperty(Wt.prototype,\"ty\",{get:function(){return this._matrix[5]},set:function(t){wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();this._matrix[5]=t}}),Object.defineProperty(Wt.prototype,\""],[36023,36048,"\",{get:function(){return "],[36060,36076,"[0]},set:function(t){wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();this._matrix[0]=t}}),"],[36112,36114,"b"],[36152,36153,"1"],[36172,36172,"wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();"],[36185,36186,"1"],[36229,36232,"c"],[36270,36271,"2"],[36290,36290,"wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();"],[36303,36304,"2"],[36347,36350,"d"],[36388,36389,"3"],[36408,36408,"wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();"],[36421,36422,"3"],[36465,36467,"e"],[36505,36506,"4"],[36525,36525,"wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();"],[36538,36539,"4"],[36582,36584,"f"],[36622,36623,"5"],[36642,37455,"wnRequireLedger();if(typeof t!==\"number\"||!Number.isFinite(t))wnRejectUnclassifiedAllocation();"],[39468,39468,");Object.freeze(Gt._matrix);Object.freeze(Gt"],[58118,58118,"if(i instanceof Wt)throw Error(\"WORKNELY_TEXT_TRANSFORM_UNSUPPORTED\");"],[58648,58648,"\");if(i.angle!==undefined&&i.angle!==null&&i.angle!==0)throw Error(\"WORKNELY_TEXT_ROTATION_UNSUPPORTED"],[69859,69864,"w"],[69877,69882,"w"],[134556,134561,"Object.defineProperty(this,\""],[134567,134594,"\",{get:function(){throw Error(\"WORKNELY_UNSUPPORTED_PDF_PATH\")}})"],[144974,144979,"Object.defineProperty(this,\""],[144988,145256,"\",{get:function(){throw Error(\"WORKNELY_UNSUPPORTED_PDF_PATH\")}})"]]
+          for i,j,v in reversed(edits):
+              new=new[:i]+v.encode()+new[j:]
+          assert hashlib.sha256(new).hexdigest()=='16b175c9609791a7675bc6dcb2eba10d32190d6d44cb37f0cb3de1ec9b9b9443'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='200e5d6d8f92fe4de3c4acb2313f9ecf664dfda157902ca66b88c0798cf2f235'
+          prior=new
+          a=b'try{const result=fn();l.reserve(0);return result}finally{for(const a of wnOwnedUnicode)a.fill(0);wnOwnedUnicode=null;activeLedger=null}'
+          b=b'let result;try{result=fn();l.reserve(0);return result}catch(error){if(result instanceof ArrayBuffer)new Uint8Array(result).fill(0);throw error}finally{try{for(const a of wnOwnedUnicode)a.fill(0)}finally{wnOwnedUnicode=null;activeLedger=null}}'
+          assert new.count(a)==1
+          new=new.replace(a,b)
+          rows=[[183381,"new TextDecoder","wnBootstrapOnly()"],[183645,"new TextDecoder(e)","wnRejectUnclassifiedAllocation()"],[207114,"new TextEncoder","wnBootstrapOnly()"],[207147,"new Uint8Array(4)","wnBootstrapOnly()"],[207174,"new Uint32Array(t.buffer)","wnBootstrapOnly()"],[213380,"new Uint8Array([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0])","wnBootstrapOnly()"],[213459,"new Uint8Array([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13])","wnBootstrapOnly()"],[213548,"new Uint8Array([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,7])","wnBootstrapOnly()"],[213607,"new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15])","wnBootstrapOnly()"],[220097,"new Uint32Array((()=>{let t,e=[];for(var n=0;n<256;n++){t=n;for(var r=0;r<8;r++)t=1&t?3988292384^t>>>1:t>>>1;e[n]=t}return e})())","wnBootstrapOnly()"],[238442,"new Uint8Array(1)","wnBootstrapOnly()"],[238486,"new Uint8Array(256)","wnBootstrapOnly()"],[238690,"new TextEncoder","wnRejectUnclassifiedAllocation()"],[239437,"new TextDecoder","wnRejectUnclassifiedAllocation()"],[244094,"new Uint16Array([3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0])","wnBootstrapOnly()"],[244206,"new Uint8Array([16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,72,78])","wnBootstrapOnly()"],[244320,"new Uint16Array([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0])","wnBootstrapOnly()"],[244458,"new Uint8Array([16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64])","wnBootstrapOnly()"],[262096,"new Uint16Array([255])","wnBootstrapOnly()"],[262128,"new Uint8Array(Qi.buffer)","wnBootstrapOnly()"],[262207,"new Uint16Array([255])","wnBootstrapOnly()"],[262239,"new Uint8Array(na.buffer)","wnBootstrapOnly()"],[262271,"new Uint8Array(0)","wnBootstrapOnly()"],[263179,'new TextDecoder("latin1")',"wnBootstrapOnly()"],[430673,"new DataView(b.buffer)","charge(64)"],[445898,"new DataView(h.buffer)","charge(64)"]]
+          src=new.decode()
+          for i,e,g in reversed(rows):
+              assert src[i:i+len(e)]==e
+              src=src[:i]+'('+g+','+e+')'+src[i+len(e):]
+          new=src.encode()
+          assert hashlib.sha256(new).hexdigest()=='f3dc5a64d91dab66e57f277f038e190922d54ffc9fc4e2b865b8aa7ef6a67583'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='ff20b7459eb5466877022e966522234d7f5ae577dc7430e479617a2d127663b4'
+          import re
+          prior=new
+          assert hashlib.sha256(prior).hexdigest()=='f3dc5a64d91dab66e57f277f038e190922d54ffc9fc4e2b865b8aa7ef6a67583'
+          matches=list(re.finditer(rb'wnBootstrapOnly\(\)',new))
+          assert len(matches)==34
+          for m in reversed(matches[13:]):
+              new=new[:m.start()]+b'wnStaticOnly()'+new[m.end():]
+          a=b'function wnBootstrapOnly()'
+          assert new.count(a)==1
+          new=new.replace(a,b'function wnStaticOnly(){if(!wnCompressionBootstrap)wnRejectUnclassifiedAllocation();}'+a)
+          assert hashlib.sha256(new).hexdigest()=='dd178a6c0cdb8f905f6abab44e308261c2381666d698e48a5c2c11390bcb7f3a'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='95e37a69f73d138d3e8c45da6f366774ba273e37155de5ad95821921bd15d210'
+          prior=new
+          a=b'if(result instanceof ArrayBuffer)new Uint8Array(result).fill(0);throw error'
+          b=b'if(result instanceof ArrayBuffer)new Uint8Array(result).fill(0);else if(result instanceof Uint8Array)result.fill(0);throw error'
+          assert new.count(a)==1
+          new=new.replace(a,b)
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(new).hexdigest()=='5d5a9721a19485b8621c0e73b067e25136e9805cc0ee97d97ce60d26d80bd4ad'
+          prior=new
+          for name,n in [('je',576),('Ee',60),('Oe',512),('Be',256),('Me',29),('Re',30)]:
+              a=f'{name}=new Array({n})'.encode()
+              b=f'{name}=(wnStaticOnly(),new Array({n}))'.encode()
+              assert new.count(a)==1,(name,new.count(a))
+              new=new.replace(a,b)
+          for a,b in [
+              ('t.withAllocationLedger=function(l,fn)','let wnPendingOutputs=null;function wnOwnOutput(a){wnRequireLedger();wnPendingOutputs.push(a);return a;}t.withAllocationLedger=function(l,fn)'),
+              ('activeLedger=l;wnOwnedUnicode=[];let result;','activeLedger=l;wnOwnedUnicode=[];wnPendingOutputs=[];let result,committed=false;'),
+              ('result=fn();l.reserve(0);return result','result=fn();l.reserve(0);committed=true;return result'),
+              ('for(const a of wnOwnedUnicode)a.fill(0)}finally{wnOwnedUnicode=null;activeLedger=null}','for(const a of wnOwnedUnicode)a.fill(0);for(const a of wnPendingOutputs)if(!committed||result!==a.buffer)a.fill(0)}finally{wnPendingOutputs=null;wnOwnedUnicode=null;activeLedger=null}'),
+              ('this.#buffer=new Uint8Array(capacity)','this.#buffer=wnOwnOutput(new Uint8Array(capacity))'),
+              ('const out=new Uint8Array(n);let pos=0','const out=wnOwnOutput(new Uint8Array(n));let pos=0')]:
+              a,b=a.encode(),b.encode()
+              assert new.count(a)==1
+              new=new.replace(a,b)
+          assert hashlib.sha256(new).hexdigest()=='44706cafec05f0791f32de8292a6836bb6c53cc6ebd822108b9ce9ca8b10fda2'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='b20627ebcb6a059bd7047d5fd462ca820c970d36795421817c806da8cc666530'
+          prior=new
+          a=b'result!==a.buffer'
+          b=b'(result!==a.buffer&&!(result instanceof Uint8Array&&result.buffer===a.buffer&&result.byteOffset===0&&result.byteLength===a.byteLength))'
+          assert new.count(a)==1
+          new=new.replace(a,b)
+          assert hashlib.sha256(new).hexdigest()=='7fee7e7934c84cc49608190c6c2099ac3530ff3e513aa8c913ed06befcae1835'
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(html).hexdigest()=='d92f6907d1ecd896541e1a9bf30ea736fa2ec0ad67e1f22ae003cd2b6381ff52'
+          prior=new
+          a="result=fn();l.reserve(0);committed=true;return result}catch(error){if(result instanceof ArrayBuffer)new Uint8Array(result).fill(0);else if(result instanceof Uint8Array)result.fill(0);throw error}".encode()
+          b="result=fn();if(result!==null&&typeof result!==\"undefined\"&&typeof result!==\"number\"&&typeof result!==\"boolean\"&&typeof result!==\"string\"&&!wnPendingOutputs.some(a=>result===a.buffer||(result instanceof Uint8Array&&result.buffer===a.buffer&&result.byteOffset===0&&result.byteLength===a.byteLength)))throw Error(\"WORKNELY_TRANSFER_DENIED\");l.reserve(0);committed=true;return result}catch(error){throw error}".encode()
+          assert new.count(a)==1
+          new=new.replace(a,b)
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(new).hexdigest()=='08a9e9d67283d700403f7b97247bbbc954fe20ff6ac0ac0ced6a95045a2ea249'
+          assert hashlib.sha256(html).hexdigest()=='aad6a58de4bcb7a619e8f3b0f2dcb250a8566748bb19aceb89082c62d55a6ffb'
+          prior=new
+          for expr in ["t.pending_buf.set(t.window.subarray(e,e+n),","t.output.set(e.pending_buf.subarray(e.pending_out,e.pending_out+n),","e.set(t.input.subarray(t.next_in,t.next_in+i),","t.window.set(t.window.subarray(e,e+e-r),","t.strm.output.set(t.window.subarray(t.block_start,t.block_start+r),","t.window.set(t.strm.input.subarray(t.strm.next_in-t.w_size,t.strm.next_in),","t.window.set(t.window.subarray(t.w_size,t.w_size+t.strstart),","t.window.set(t.strm.input.subarray(t.strm.next_in-o,t.strm.next_in),","n.pending_buf.set(n.gzhead.extra.subarray(n.gzindex,n.gzindex+i),","n.pending_buf.set(i.subarray(n.gzindex,n.gzindex+r),","t.set(e.subarray(n-r.w_size,n),","a.window.set(e.subarray(n-a.wsize,n),","a.window.set(e.subarray(n-r,n-r+i),","a.window.set(e.subarray(n-r,n),","n.head.extra.set(r.subarray(a,a+d),","i.set(r.subarray(a,a+d),","n.output.set(n.output.subarray(t,t+e),"]:
+              a=expr.encode()
+              assert new.count(a)>=1,expr
+              target,rest=expr.split('.set(',1)
+              new=new.replace(a,('wnBorrowedCopy('+target+','+rest).encode())
+          assert new.count(b'function wnOwnOutput(a)')==1
+          new=new.replace(b'function wnOwnOutput(a)',"function wnBorrowedCopy(dst,view,offset){wnRequireLedger();if(!ArrayBuffer.isView(dst)||!ArrayBuffer.isView(view)||!wnOwnedUnicode.some(a=>a.buffer===dst.buffer)&&!wnPendingOutputs.some(a=>a.buffer===dst.buffer))wnRejectUnclassifiedAllocation();if(!Number.isSafeInteger(offset)||offset<0||offset+view.length>dst.length)wnRejectUnclassifiedAllocation();Object.getPrototypeOf(Uint8Array.prototype).set.call(dst,view,offset);}function wnOwnOutput(a)".encode(),1)
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(new).hexdigest()=='c77a599981e3987df24ebf2524f4f9d59ef26a15df1030af72a41d06d0d9bd4a'
+          assert hashlib.sha256(html).hexdigest()=='d6a680aa0f84a3456fc4bfe3330d7e239c58599fa070d049a65bd5452d1b76f0'
+          prior=new
+          assert new.count(b'this.onData(')==6
+          new=new.replace(b'this.onData(',b'wnCodecChunk(this,')
+          for cls in ['jr','Oi']:
+              a=(cls+'.prototype.onData=function(t){ wnBoundedGrowth(this.chunks,"push",t)}').encode()
+              assert new.count(a)==1
+              new=new.replace(a,(cls+'.prototype.onData=function(){wnRejectUnclassifiedAllocation()}').encode())
+          new=new.replace(b'function wnBorrowedCopy(',"function wnCodecChunk(codec,value){wnRequireLedger();if(!(codec instanceof jr)&&!(codec instanceof Oi))wnRejectUnclassifiedAllocation();if(typeof value===\"string\"){wnBoundedGrowth(codec.chunks,\"push\",value);return;}if(!(value instanceof Uint8Array)||!wnOwnedUnicode.some(a=>a.buffer===value.buffer))wnRejectUnclassifiedAllocation();const copy=wnCompressionArray(Uint8Array,value);wnBoundedGrowth(codec.chunks,\"push\",copy);}function wnBorrowedCopy(".encode(),1)
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          assert hashlib.sha256(new).hexdigest()=='80281e2a31a821a8b424b9f5842faca669c169737da234a5610ef0a14b91ce68'
+          assert hashlib.sha256(html).hexdigest()=='db3e1b525c410e906ccc400ea55663ea2157e30b7012d3dfbfac74b4b05d50c1'
+          prior=new
+          for a,b in [["n.subarray(0,r)","wnOwnedView(n,0,r)"],["o.subarray(r,o.length-i)","wnOwnedView(o,r,o.length-i)"],["t.subarray(h,h+l)","wnOwnedView(t,h,h+l)"],["e.dictionary.subarray(-32768)","wnOwnedView(e.dictionary,Math.max(0,e.dictionary.length-32768),e.dictionary.length)"],["t.subarray(N,Z)","wnOwnedView(t,N,Z)"],["t.subarray(l,l+e)","wnOwnedView(t,l,l+e)"],["b.subarray(h,h+u.length)","wnOwnedView(b,h,h+u.length)"]]:
+              assert new.count(a.encode())==1,a
+              new=new.replace(a.encode(),b.encode())
+          assert new.count(b'function wnBorrowedCopy(')==1
+          new=new.replace(b'function wnBorrowedCopy(',"function wnOwnedView(a,start,end){wnRequireLedger();if(!(a instanceof Uint8Array)&&!(a instanceof Uint16Array)&&!(a instanceof Int32Array))wnRejectUnclassifiedAllocation();if(!wnOwnedUnicode.some(b=>b.buffer===a.buffer)&&!wnPendingOutputs.some(b=>b.buffer===a.buffer))wnRejectUnclassifiedAllocation();if(!Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(end)||end<start||end>a.length)wnRejectUnclassifiedAllocation();activeLedger.reserve(64);return Object.getPrototypeOf(Uint8Array.prototype).subarray.call(a,start,end);}function wnBorrowedCopy(".encode(),1)
+          assert html.count(token(prior))==1
+          html=html.replace(token(prior),token(new))
+          cp=root/'coordinator.js'
+          co=cp.read_bytes()
+          a=b"String.fromCharCode(...b.subarray(0,5))!='%PDF-'"
+          a=b"String.fromCharCode(...b.subarray(0,5))!=='%PDF-'"
+          assert co.count(a)==1
+          cn=co.replace(a,b'(b[0]!==37||b[1]!==80||b[2]!==68||b[3]!==70||b[4]!==45)')
+          assert html.count(token(co))==1
+          html=html.replace(token(co),token(cn))
+          assert hashlib.sha256(cn).hexdigest()=='fe3d2441524ac57b7d274c57d8bbc27e46e3f899896b42d74f312d01a80ce61b'
+          assert hashlib.sha256(new).hexdigest()=='efa591b8f368aaed51ef0c62657c88e056b6a6c88ede11b34791507d0e994d51'
+          assert hashlib.sha256(html).hexdigest()=='36dad37b151b263a6d47e2061ec985e74453a8c192918cd48182a5ca47ce007b'
+          cp.write_bytes(cn)
+          print('Residual candidate SHA256:',hashlib.sha256(new).hexdigest())
+          p.write_bytes(new)
+          h.write_bytes(html)
+          pathlib.Path('/tmp/24mb.sha256').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+chr(10) for p in sorted(root.iterdir()) if p.is_file()))
+          PY
+          sha256sum -c /tmp/24mb.sha256
+          for f in *.js; do node --check "$f"; done
+      - name: Apply preventive source ownership and view accounting
+        run: |
+          cd /tmp/exact/candidate
+          node --expose-internals - <<'JS'
+          const fs=require('fs'),assert=require('node:assert/strict'),crypto=require('crypto'),acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const p='jspdf-derived.js',old=fs.readFileSync(p,'utf8');
+          const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+          assert.equal(hash(old),'efa591b8f368aaed51ef0c62657c88e056b6a6c88ede11b34791507d0e994d51');
+          const ast=acorn.parse(old,{ecmaVersion:'latest',sourceType:'module'}),edits=[];
+          function walk(n){
+            if(!n||typeof n.type!=='string')return;
+            if(n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='wnBorrowedCopy'){
+              const v=n.arguments[1];
+              if(v?.type==='CallExpression'&&v.callee.type==='MemberExpression'&&!v.callee.computed&&v.callee.property.name==='subarray'){
+                assert.equal(v.arguments.length,2);
+                const parts=[v.callee.object,...v.arguments].map(x=>old.slice(x.start,x.end));
+                edits.push({start:v.start,end:v.end,replacement:'wnOwnedView('+parts.join(',')+')'});
+              }
+            }
+            for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v)}
+          }
+          walk(ast);
+          assert.ok(edits.length>0);
+          let next=old;
+          for(const e of edits.sort((a,b)=>b.start-a.start))next=next.slice(0,e.start)+e.replacement+next.slice(e.end);
+          const anchor='if(!Number.isSafeInteger(offset)||offset<0||offset+view.length>dst.length)wnRejectUnclassifiedAllocation();';
+          assert.equal(next.split(anchor).length,2);
+          next=next.replace(anchor,'if(!wnOwnedUnicode.some(a=>a.buffer===view.buffer)&&!wnPendingOutputs.some(a=>a.buffer===view.buffer))wnRejectUnclassifiedAllocation();'+anchor);
+          acorn.parse(next,{ecmaVersion:'latest',sourceType:'module'});
+          const sri=s=>'sha256-'+crypto.createHash('sha256').update(s).digest('base64');
+          let html=fs.readFileSync('index.html','utf8');
+          assert.equal(html.split(sri(old)).length,2);
+          html=html.replace(sri(old),sri(next));
+          fs.writeFileSync(p,next);fs.writeFileSync('index.html',html);
+          fs.mkdirSync('/tmp/evidence',{recursive:true});
+          fs.writeFileSync('/tmp/evidence/o03-v5-delta.json',JSON.stringify({old:hash(old),candidate:hash(next),edits,sourceOwnershipGuard:true,semanticAcceptance:'OPEN'},null,2));
+          JS
+          for f in *.js; do node --check "$f"; done
+          sha256sum * > /tmp/24mb.sha256
+          sha256sum -c /tmp/24mb.sha256
+      - name: Harden exceptional cleanup and verify real ledger lifecycle
+        run: |
+          cd /tmp/exact/candidate
+          node --expose-internals - <<'JS'
+          const fs=require('fs'),assert=require('node:assert/strict'),crypto=require('crypto'),acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const p='jspdf-derived.js',old=fs.readFileSync(p,'utf8');
+          const anchor='try{for(const a of wnOwnedUnicode)a.fill(0);for(const a of wnPendingOutputs)if(!committed||(result!==a.buffer&&!(result instanceof Uint8Array&&result.buffer===a.buffer&&result.byteOffset===0&&result.byteLength===a.byteLength)))a.fill(0)}finally{wnPendingOutputs=null;wnOwnedUnicode=null;activeLedger=null}';
+          assert.equal(old.split(anchor).length,2);
+          const replacement='let cleanupFailed=false;const wipe=a=>{try{Object.getPrototypeOf(Uint8Array.prototype).fill.call(a,0)}catch(error){cleanupFailed=true;try{const length=a.length;for(let i=0;i<length;i++)a[i]=0;for(let i=0;i<length;i++)if(a[i]!==0)throw Error("ZEROIZATION_FAILED");}catch(fallbackError){cleanupFailed=true}}};try{for(const a of wnOwnedUnicode)wipe(a);for(const a of wnPendingOutputs)if(!committed||(result!==a.buffer&&!(result instanceof Uint8Array&&result.buffer===a.buffer&&result.byteOffset===0&&result.byteLength===a.byteLength)))wipe(a);if(cleanupFailed){for(const a of wnPendingOutputs)wipe(a);throw Error("RESOURCE_CLEANUP_FAILED")}}finally{wnPendingOutputs=null;wnOwnedUnicode=null;activeLedger=null}';
+          const next=old.replace(anchor,replacement);
+          acorn.parse(next,{ecmaVersion:'latest',sourceType:'module'});
+          const sri=s=>'sha256-'+crypto.createHash('sha256').update(s).digest('base64');
+          let html=fs.readFileSync('index.html','utf8');assert.equal(html.split(sri(old)).length,2);
+          fs.writeFileSync(p,next);fs.writeFileSync('index.html',html.replace(sri(old),sri(next)));
+          fs.writeFileSync('/tmp/evidence/o03-v6-cleanup.json',JSON.stringify({before:sri(old),after:sri(next),cleanupContinuesAfterFailure:true,outputRevocationOnCleanupFailure:true,semanticAcceptance:'OPEN'},null,2));
+          JS
+          node --check jspdf-derived.js
+          sha256sum * > /tmp/24mb.sha256
+          sha256sum -c /tmp/24mb.sha256
+      - name: Execute actual ledger cleanup fault paths
+        run: |
+          cd /tmp/exact/candidate
+          node --expose-internals - <<'JS'
+          const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const source=fs.readFileSync('jspdf-derived.js','utf8'),ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'module'});
+          let ledger,wrapper;
+          function walk(n){if(!n||typeof n.type!=='string')return;if(n.type==='ClassDeclaration'&&n.id.name==='AllocationLedger')ledger=source.slice(n.start,n.end);if(n.type==='AssignmentExpression'&&source.slice(n.left.start,n.left.end)==='t.withAllocationLedger')wrapper=source.slice(n.start,n.end);for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v)}}
+          walk(ast);assert.ok(ledger&&wrapper);
+          const ctx=vm.createContext({});
+          vm.runInContext(ledger+';let activeLedger=null,wnOwnedUnicode=null,wnPendingOutputs=null,t={};'+wrapper,ctx);
+          const cases=[
+            ['normal','return out','',false],
+            ['callback-error','throw Error("CALLBACK")','',true],
+            ['transfer-denied','return {}','',true],
+            ['cleanup-first-error','return out','structuredFault=true',true],
+            ['cleanup-last-error','return out','lastFault=true',true]
+          ],results=[];
+          for(const [name,body,fault,throws] of cases){
+            const result=vm.runInContext('(()=>{let a=new Uint8Array([9]),b=new Uint8Array([8]),out=new Uint8Array([7]),structuredFault=false,lastFault=false,error=null,value;'+fault+';const proto=Object.getPrototypeOf(Uint8Array.prototype),original=proto.fill;let calls=0;proto.fill=function(...args){calls++;if((structuredFault&&this===a)||(lastFault&&this===b))throw Error("INJECTED");return original.apply(this,args)};try{value=t.withAllocationLedger(new AllocationLedger(24000000),()=>{wnOwnedUnicode.push(a,b);wnPendingOutputs.push(out);'+body+'})}catch(e){error=e.message}finally{proto.fill=original}return {error,returned:value!==undefined,a:a[0],b:b[0],out:out[0],calls,reset:activeLedger===null&&wnOwnedUnicode===null&&wnPendingOutputs===null,reentry:t.withAllocationLedger(new AllocationLedger(24000000),()=>42)}})()',ctx);
+            assert.equal(!!result.error,throws);assert.equal(result.reset,true);assert.equal(result.reentry,42);
+            assert.equal(result.a,0);assert.equal(result.b,0);
+            assert.equal(result.out,throws?0:7);assert.equal(result.returned,!throws);
+            if(name.startsWith('cleanup-'))assert.equal(result.error,'RESOURCE_CLEANUP_FAILED');
+            results.push({name,...result,verdict:'PASS'});
+          }
+          fs.writeFileSync('/tmp/evidence/o03-v7-fault-paths.json',JSON.stringify({scope:'actual extracted ledger class and wrapper in Node VM; injected buffer registrations and intrinsic failure',results,semanticAcceptance:'OPEN'},null,2));
+          JS
+      - name: Capture real caller and lifecycle source evidence
+        run: |
+          mkdir -p /tmp/evidence
+          cd /tmp/exact/candidate
+          node --expose-internals - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          const acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const rows=[], lifecycle=[];
+          for(const file of ['jspdf-derived.js','coordinator.js','native-renderer.js','pdf-ui.js']){
+            const source=fs.readFileSync(file,'utf8');
+            const ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'module',locations:true});
+            function walk(n,anc=[]){
+              if(!n||typeof n.type!=='string')return;
+              const fn=[...anc].reverse().find(x=>/Function|MethodDefinition/.test(x.type));
+              const expr=source.slice(n.start,n.end);
+              const name=n.type==='CallExpression'&&n.callee.type==='Identifier'?n.callee.name:'';
+              if(['wnBorrowedCopy','wnOwnedView','wnCodecChunk'].includes(name)||n.type==='AssignmentExpression'&&/^(jr|Oi)\.prototype\.onData=/.test(expr)||n.type==='LogicalExpression'&&expr==='b[0]!==37||b[1]!==80||b[2]!==68||b[3]!==70||b[4]!==45'){
+                rows.push({file,offset:n.start,expression:expr,caller:fn?source.slice(fn.start,fn.end):null,caller_offset:fn?.start??null,arguments:n.arguments?.map(a=>source.slice(a.start,a.end)),enclosing_try:anc.filter(x=>x.type==='TryStatement').map(x=>({offset:x.start,finally:x.finalizer?source.slice(x.finalizer.start,x.finalizer.end):null})),ownership:'OPEN',bounds:'OPEN',normal_release:'OPEN',exception_release:'OPEN',verdict:'PARTIAL'});
+              }
+              if(n.type==='TryStatement'&&n.finalizer) lifecycle.push({file,offset:n.start,finally:source.slice(n.finalizer.start,n.finalizer.end)});
+              for(const [k,v] of Object.entries(n)){if(k==='loc')continue;if(Array.isArray(v))v.forEach(x=>walk(x,[...anc,n]));else if(v&&typeof v==='object')walk(v,[...anc,n]);}
+            }
+            walk(ast);
+            fs.copyFileSync(file,'/tmp/evidence/source-'+file);
+          }
+          rows.forEach((r,i)=>r.id='O03-AST-'+String(i+1).padStart(3,'0'));
+          fs.writeFileSync('/tmp/evidence/o03-real-callers.json',JSON.stringify({historical_equivalence:'OPEN',observed:rows.length,rows,lifecycle},null,2));
+          console.log('AST positions:',rows.length,'finally blocks:',lifecycle.length);
+          if(!rows.length)throw Error('Empty register');
+          JS
+      - name: Restore pinned harness
+        run: |
+          mkdir -p /tmp/rd01-test
+          python - <<'PY'
+          import pathlib,hashlib,base64,json
+          p=pathlib.Path('stage06/rd01-v2-ci-payload.b64').read_bytes()
+          assert hashlib.sha256(p).hexdigest()=='fb54d9e990e6ca5d02c03775afeb135241912c60dd8dd3711ce16f9103117752'
+          for n,c in json.loads(base64.b64decode(p)).items():
+              assert n in {'accept.py','reconstruct_rd01.py','overlay.b64','candidate.sha256','PROTOCOL.md'}
+              (pathlib.Path('/tmp/rd01-test')/n).write_text(c)
+          PY
+          python -m pip install playwright==1.56.0 psutil==7.1.3
+          python -m playwright install --with-deps ${{ matrix.engine }}
+          sudo apt-get install -y poppler-utils
+      - name: Add isolated browser fault probe to pinned acceptance harness
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/rd01-test/accept.py')
+          s=p.read_text()
+          anchor='  # Real coordinator with unchanged clock and native adapters; independent text extraction.'
+          assert s.count(anchor)==1
+          probe="""  fault=page.evaluate('''async c=>{
+            const settings={templateId:'ats',paperFormat:'a4',documentLanguage:'en'};
+            const q=WorknelyPDFCoordinator.createCoordinator(WorknelyNativePDF);
+            const proto=Object.getPrototypeOf(Uint8Array.prototype),original=proto.fill;
+            let affected=null,attempts=0,nonzero=false,r;
+            proto.fill=function(value,...args){
+              if(value===0 && this.length>0 && !affected && this.some(x=>x!==0)){
+                affected=this;nonzero=true;attempts++;throw Error('INJECTED_FILL_FAILURE');
+              }
+              return original.call(this,value,...args);
+            };
+            try{r=await q.prepare(c,settings)}finally{proto.fill=original}
+            const zero=affected!==null&&affected.length>0&&affected.every(x=>x===0);
+            const rejected=!r.ok&&!q.state().ready&&!q.take({explicit:true}).ok;
+            if(!nonzero||attempts!==1||!zero||!rejected)throw Error(JSON.stringify({r,zero,rejected,attempts}));
+            const good=await q.prepare(c,settings);
+            if(!good.ok||!q.take({explicit:true}).ok)throw Error('recovery failed');
+            return {attempts,zero,rejected,recovery:true,reason:r.reason};
+          }''',fixture)
+          (a.out/'o03-v82-browser-fault.json').write_text(json.dumps(fault,indent=2))
+          rec(stage='browser_zeroization',**fault,status='PASS')
+          """
+          import textwrap
+          probe=textwrap.indent(textwrap.dedent(probe),'  ')
+          patched=s.replace(anchor,probe+anchor)
+          compile(patched,str(p),'exec')
+          p.write_text(patched)
+          PY
+          python -m py_compile /tmp/rd01-test/accept.py
+      - name: Validate 24 MB candidate under active physical memory pressure
+        run: |
+          mkdir -p /tmp/evidence
+          cp /tmp/24mb.sha256 /tmp/evidence/candidate.sha256
+          mkdir -p /tmp/evidence
+          cat > /tmp/pressure.py <<'PY'
+          import pathlib, subprocess, sys, json, mmap
+          cg=pathlib.Path('/sys/fs/cgroup') / pathlib.Path(next(x.split(':',2)[2] for x in pathlib.Path('/proc/self/cgroup').read_text().splitlines() if x.startswith('0::'))).relative_to('/')
+          cap=1536*1024*1024
+          assert int((cg/'memory.max').read_text())==cap
+          assert (cg/'memory.swap.max').read_text().strip()=='0'
+          assert int((cg/'memory.high').read_text())==int(sys.argv[2])*1024*1024
+          before=(cg/'memory.events').read_text()
+          ballast_mib=160 if sys.argv[1]=='chromium' else 128
+          ballast=mmap.mmap(-1,ballast_mib*1024*1024)
+          for i in range(0,len(ballast),4096): ballast[i]=1
+          import time
+          cmd=[sys.executable,'/tmp/rd01-test/accept.py','--candidate','/tmp/exact/candidate','--pins','/tmp/24mb.sha256','--engine',sys.argv[1],'--out','/tmp/evidence']
+          proc=subprocess.Popen(cmd)
+          with pathlib.Path('/tmp/evidence/reclaim-telemetry.jsonl').open('w') as log:
+              while proc.poll() is None:
+                  sample={'monotonic':time.monotonic()}
+                  for name in ('memory.current','memory.events','memory.stat','memory.pressure'):
+                      sample[name]=(cg/name).read_text()
+                  log.write(json.dumps(sample)+'\n');log.flush()
+                  time.sleep(0.25)
+          rc=proc.wait()
+          after=(cg/'memory.events').read_text()
+          result=dict(high_mib=int(sys.argv[2]),ballast_mib=ballast_mib,cap=cap,before=before,after=after,peak=(cg/'memory.peak').read_text().strip() if (cg/'memory.peak').exists() else None,exit=rc)
+          pathlib.Path('/tmp/evidence/pressure.json').write_text(json.dumps(result,indent=2))
+          print(result)
+          a=dict(x.split() for x in before.splitlines());b=dict(x.split() for x in after.splitlines())
+          assert rc==0 and all(a[k]==b[k] for k in ('oom','oom_kill'))
+          assert int(b['high'])>int(a['high']), 'No actual memory.high pressure observed'
+          ballast.close()
+          PY
+          case '${{ matrix.engine }}' in chromium) high=400;; firefox) high=620;; webkit) high=510;; esac
+          sudo systemd-run --scope -p MemoryHigh=${high}M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }} "$high"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: o03-browser-zeroization-v82-${{ matrix.engine }}
+          path: /tmp/evidence/
+          if-no-files-found: error
