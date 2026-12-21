@@ -446,7 +446,7 @@ jobs:
             const src=fs.readFileSync(file,'utf8'),ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'module'}),edits=[];
             const matched=new Set();
             function walk(n){if(!n||!n.type)return;
-              for(const r of rows.filter(r=>r.file===file&&r.offset===n.start&&r.expression===src.slice(n.start,n.end))){
+              for(const r of rows.filter(r=>r.file===file&&r.offset===n.start&&r.offset+r.expression.length===n.end&&r.expression===src.slice(n.start,n.end)&&((n.type==='CallExpression'&&n.callee.type==='Identifier'&&['wnBorrowedCopy','wnOwnedView','wnCodecChunk'].includes(n.callee.name))||(n.type==='AssignmentExpression'&&/^(jr|Oi)\.prototype\.onData=/.test(r.expression))||(n.type==='LogicalExpression'&&r.expression==='b[0]!==37||b[1]!==80||b[2]!==68||b[3]!==70||b[4]!==45')))){
                 assert.ok(!matched.has(r.id));matched.add(r.id);
                 const id=JSON.stringify(r.id);
                 if(n.type==='CallExpression'){
