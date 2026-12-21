@@ -457,18 +457,29 @@ jobs:
             if(blocked.has(id)){
               const fn=nodes.find(n=>['FunctionExpression','ArrowFunctionExpression'].includes(n.type)&&n.start===row.caller_offset&&src.slice(n.start,n.end)===row.caller);
               assert(fn&&fn.body.type==='BlockStatement');
-              const first=fn.body.body[0];assert(first.type==='VariableDeclaration');
-              const decl=first.declarations.find(d=>d.init&&d.init.type==='SequenceExpression'&&d.init.expressions[0].type==='CallExpression'&&d.init.expressions[0].callee.name==='wnRejectUnclassifiedAllocation');
-              // Some callers declare locals before the unconditional rejecting allocation.
-              const stmt=decl?first:fn.body.body[1];
-              assert(stmt&&stmt.type==='VariableDeclaration');
-              const guard=stmt.declarations.find(d=>d.init&&d.init.type==='SequenceExpression'&&d.init.expressions[0].type==='CallExpression'&&d.init.expressions[0].callee.name==='wnRejectUnclassifiedAllocation');
-              assert(guard&&guard.start<row.offset);
-              assert(fn.body.body.slice(0,fn.body.body.indexOf(stmt)).every(n=>n.type==='VariableDeclaration'));
+              // Only certify a direct unconditional guard, never assume statement shape.
+              const isGuard=n=>n&&n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='wnRejectUnclassifiedAllocation';
+              const leading=n=>n&&n.type==='SequenceExpression'?leading(n.expressions[0]):n;
+              let guard=null;
+              for(const stmt of fn.body.body){
+                if(stmt.start>=row.offset)break;
+                if(stmt.type==='ExpressionStatement'&&isGuard(leading(stmt.expression))){guard=leading(stmt.expression);break;}
+                if(stmt.type==='VariableDeclaration'){
+                  for(const d of stmt.declarations){if(isGuard(leading(d.init))){guard=leading(d.init);break;}}
+                  if(guard)break;
+                  continue;
+                }
+                // Do not infer dominance across branches, returns or loops.
+                break;
+              }
+              if(!guard||guard.start>=row.offset){
+                item.reason='No supported unconditional guard proof';report.push(item);continue;
+              }
               const ctx=vm.createContext({activeLedger:null});
               const f=vm.runInContext(rejectSource+';('+row.caller+')',ctx);
-              assert.throws(()=>f(new Uint8Array(8),2,0,null),/WORKNELY_UNCLASSIFIED_ALLOCATION/);
-              item.verdict='DIRECT_CALLER_REJECTION_PROVEN';item.guardOffset=guard.init.expressions[0].start;item.scope='unconditional entry rejection; isolated caller body, no global reachability claim';
+              try{assert.throws(()=>f(new Uint8Array(8),2,0,null),/WORKNELY_UNCLASSIFIED_ALLOCATION/);}
+              catch(e){item.reason='Isolated caller probe inconclusive: '+e.message;report.push(item);continue;}
+              item.verdict='DIRECT_CALLER_REJECTION_PROVEN';item.guardOffset=guard.start;item.scope='unconditional entry rejection; isolated caller body, no global reachability claim';
             }
             if(id===37||id===53){
               const n=nodes.find(n=>n.type==='AssignmentExpression'&&n.start===row.offset&&src.slice(n.start,n.end)===row.expression);
@@ -480,6 +491,7 @@ jobs:
             report.push(item);
           }
           fs.writeFileSync('/tmp/evidence/o03-targeted-semantic.json',JSON.stringify({rows:report,proved:report.filter(r=>r.verdict!=='OPEN').length,semanticAcceptance:'OPEN'},null,2));
+          const pending=report.filter(r=>blocked.has(Number(r.id.slice(-3)))&&r.verdict==='OPEN');console.log('Targeted proof pending:',JSON.stringify(pending));assert.equal(pending.length,0,'Targeted proof incomplete; see per-row report');
           JS
       - name: Collect real caller traces in isolated diagnostic copy
         id: diagnostic
