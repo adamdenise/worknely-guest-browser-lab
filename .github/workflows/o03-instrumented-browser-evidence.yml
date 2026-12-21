@@ -471,17 +471,29 @@ jobs:
                 const target=nodes.find(n=>n.type==='CallExpression'&&n.start===row.offset);
                 assert(target&&target.callee.name==='wnOwnedView');
                 assert.deepEqual(target.arguments.map(n=>src.slice(n.start,n.end)),['t','l','l+e']);
-                assert.equal(reject.body.body.length,1);
-                assert.equal(reject.body.body[0].type,'ThrowStatement');
-                const ctx=vm.createContext({});
-                const f=vm.runInContext(rejectSource+';('+row.caller+')',ctx);
+                assert.equal(reject.body.body.length,2);
+                const [check,terminal]=reject.body.body;
+                assert.equal(check.type,'IfStatement');
+                assert.equal(src.slice(check.test.start,check.test.end),'activeLedger');
+                assert.equal(src.slice(check.consequent.start,check.consequent.end),'activeLedger.reserve(-1);');
+                assert.equal(check.alternate,null);
+                assert.equal(terminal.type,'ThrowStatement');
+                assert.equal(src.slice(terminal.argument.start,terminal.argument.end),'Error("WORKNELY_UNCLASSIFIED_ALLOCATION")');
+                const ledger=nodes.find(n=>n.type==='ClassDeclaration'&&n.id.name==='AllocationLedger');
+                assert(ledger);
+                const ctx=vm.createContext({activeLedger:null});
+                const f=vm.runInContext(src.slice(ledger.start,ledger.end)+';'+rejectSource+';('+row.caller+')',ctx);
                 for(const [length,width] of [[0,1],[8,2],[8,0],[7,3],[8,-1]]){
+                  ctx.activeLedger=null;
                   assert.throws(()=>f(new Uint8Array(length),width,0,null),/WORKNELY_UNCLASSIFIED_ALLOCATION/);
+                  ctx.activeLedger=vm.runInContext('new AllocationLedger(1024)',ctx);
+                  assert.throws(()=>f(new Uint8Array(length),width,0,null),/GLOBAL_BUDGET/);
+                  assert.throws(()=>ctx.activeLedger.reserve(0),/LEDGER_FAILED/);
                 }
                 item.verdict='DIRECT_CALLER_REJECTION_PROVEN';
                 item.guardOffset=leading(d.init).start;
                 item.scope='ForStatement initializer rejects before allocation and body; ownership and bounds of unreachable view not asserted; exceptional path allocates no destination buffer';
-                item.probes=5;report.push(item);continue;
+                item.probes=10;report.push(item);continue;
               }
               for(const stmt of fn.body.body){
                 if(stmt.start>=row.offset)break;
