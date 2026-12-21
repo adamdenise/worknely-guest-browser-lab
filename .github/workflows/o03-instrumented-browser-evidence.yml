@@ -432,6 +432,52 @@ jobs:
           python -m pip install playwright==1.56.0 psutil==7.1.3
           python -m playwright install --with-deps ${{ matrix.engine }}
           sudo apt-get install -y poppler-utils
+      - name: Prove unconditional rejection paths and classify every AST position
+        run: |
+          cd /tmp/exact/candidate
+          node <<'JS'
+          const fs=require('fs'),assert=require('assert'),crypto=require('crypto'),acorn=require('acorn'),vm=require('vm');
+          const reg=JSON.parse(fs.readFileSync('/tmp/evidence/o03-real-callers.json','utf8'));
+          assert.equal(reg.rows.length,56);
+          const src=fs.readFileSync('jspdf-derived.js','utf8');
+          const ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'module'});
+          const nodes=[];function walk(n){if(!n||!n.type)return;nodes.push(n);for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v)}}walk(ast);
+          const reject=nodes.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='wnRejectUnclassifiedAllocation');
+          assert(reject);const rejectSource=src.slice(reject.start,reject.end);
+          assert(rejectSource.includes('throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")'));
+          const blocked=new Set([44,45,46,47,54]);
+          const report=[];
+          for(const row of reg.rows){
+            const id=Number(row.id.slice(-3));const source=fs.readFileSync(row.file,'utf8');
+            assert.equal(source.slice(row.offset,row.offset+row.expression.length),row.expression);
+            const item={id:row.id,expression:row.expression,callerHash:crypto.createHash('sha256').update(row.caller).digest('hex'),verdict:'OPEN'};
+            if(blocked.has(id)){
+              const fn=nodes.find(n=>['FunctionExpression','ArrowFunctionExpression'].includes(n.type)&&n.start===row.caller_offset&&src.slice(n.start,n.end)===row.caller);
+              assert(fn&&fn.body.type==='BlockStatement');
+              const first=fn.body.body[0];assert(first.type==='VariableDeclaration');
+              const decl=first.declarations.find(d=>d.init&&d.init.type==='SequenceExpression'&&d.init.expressions[0].type==='CallExpression'&&d.init.expressions[0].callee.name==='wnRejectUnclassifiedAllocation');
+              // Some callers declare locals before the unconditional rejecting allocation.
+              const stmt=decl?first:fn.body.body[1];
+              assert(stmt&&stmt.type==='VariableDeclaration');
+              const guard=stmt.declarations.find(d=>d.init&&d.init.type==='SequenceExpression'&&d.init.expressions[0].type==='CallExpression'&&d.init.expressions[0].callee.name==='wnRejectUnclassifiedAllocation');
+              assert(guard&&guard.start<row.offset);
+              assert(fn.body.body.slice(0,fn.body.body.indexOf(stmt)).every(n=>n.type==='VariableDeclaration'));
+              const ctx=vm.createContext({activeLedger:null});
+              const f=vm.runInContext(rejectSource+';('+row.caller+')',ctx);
+              assert.throws(()=>f(new Uint8Array(8),2,0,null),/WORKNELY_UNCLASSIFIED_ALLOCATION/);
+              item.verdict='DIRECT_CALLER_REJECTION_PROVEN';item.guardOffset=guard.init.expressions[0].start;item.scope='unconditional entry rejection; isolated caller body, no global reachability claim';
+            }
+            if(id===37||id===53){
+              const n=nodes.find(n=>n.type==='AssignmentExpression'&&n.start===row.offset&&src.slice(n.start,n.end)===row.expression);
+              assert(n&&n.right.type==='FunctionExpression');
+              const f=vm.runInNewContext(rejectSource+';('+src.slice(n.right.start,n.right.end)+')',{activeLedger:null});
+              assert.throws(()=>f(),/WORKNELY_UNCLASSIFIED_ALLOCATION/);
+              item.verdict='CALLBACK_BODY_REJECTION_PROVEN';item.scope='isolated actual callback body';
+            }
+            report.push(item);
+          }
+          fs.writeFileSync('/tmp/evidence/o03-targeted-semantic.json',JSON.stringify({rows:report,proved:report.filter(r=>r.verdict!=='OPEN').length,semanticAcceptance:'OPEN'},null,2));
+          JS
       - name: Collect real caller traces in isolated diagnostic copy
         id: diagnostic
         continue-on-error: true
