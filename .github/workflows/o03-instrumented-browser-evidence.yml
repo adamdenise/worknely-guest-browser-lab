@@ -461,6 +461,28 @@ jobs:
               const isGuard=n=>n&&n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='wnRejectUnclassifiedAllocation';
               const leading=n=>n&&n.type==='SequenceExpression'?leading(n.expressions[0]):n;
               let guard=null;
+              if(id===54){
+                const loop=fn.body.body[0];
+                assert(loop.type==='ForStatement'&&loop.init.type==='VariableDeclaration');
+                assert(row.offset>=loop.body.start&&row.offset<loop.body.end);
+                const d=loop.init.declarations.find(d=>isGuard(leading(d.init)));
+                assert(d&&d.init.type==='SequenceExpression'&&d.init.expressions[1].type==='NewExpression');
+                assert.equal(d.init.expressions[1].callee.name,'Uint8Array');
+                const target=nodes.find(n=>n.type==='CallExpression'&&n.start===row.offset);
+                assert(target&&target.callee.name==='wnOwnedView');
+                assert.deepEqual(target.arguments.map(n=>src.slice(n.start,n.end)),['t','l','l+e']);
+                assert.equal(reject.body.body.length,1);
+                assert.equal(reject.body.body[0].type,'ThrowStatement');
+                const ctx=vm.createContext({});
+                const f=vm.runInContext(rejectSource+';('+row.caller+')',ctx);
+                for(const [length,width] of [[0,1],[8,2],[8,0],[7,3],[8,-1]]){
+                  assert.throws(()=>f(new Uint8Array(length),width,0,null),/WORKNELY_UNCLASSIFIED_ALLOCATION/);
+                }
+                item.verdict='DIRECT_CALLER_REJECTION_PROVEN';
+                item.guardOffset=leading(d.init).start;
+                item.scope='ForStatement initializer rejects before allocation and body; ownership and bounds of unreachable view not asserted; exceptional path allocates no destination buffer';
+                item.probes=5;report.push(item);continue;
+              }
               for(const stmt of fn.body.body){
                 if(stmt.start>=row.offset)break;
                 if(stmt.type==='ExpressionStatement'&&isGuard(leading(stmt.expression))){guard=leading(stmt.expression);break;}
