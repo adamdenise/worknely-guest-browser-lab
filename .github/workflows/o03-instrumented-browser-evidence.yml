@@ -748,6 +748,31 @@ jobs:
           PY
           case '${{ matrix.engine }}' in chromium) high=400;; firefox) high=620;; webkit) high=510;; esac
           sudo systemd-run --scope -p MemoryHigh=${high}M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }} "$high"
+      - name: Mandatory AST-008 and AST-009 provenance gate
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('/tmp/evidence')
+          rows=json.loads((root/'o03-real-callers.json').read_text())['rows']
+          cases=json.loads((root/'diagnostic-run/o03-traces.json').read_text())
+          expected={'O03-AST-008':('wnBorrowedCopy(t.output,wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n),t.next_out)',[0,1]),'O03-AST-009':('wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n)',[0])}
+          report=[]
+          for ident,(expr,indices) in expected.items():
+              matches=[r for r in rows if r['id']==ident and r['file']=='jspdf-derived.js' and r['expression']==expr]
+              events=[e for c in cases for e in c['traces'] if e['id']==ident and e['file']=='jspdf-derived.js' and e['phase']=='enter']
+              def attributed(e):
+                  args=e['args']
+                  return all(i<len(args) and 'buffer' in args[i] and bool(args[i].get('origin')) for i in indices)
+              missing=sum(not attributed(e) for e in events)
+              passed=len(matches)==1 and bool(events) and missing==0 and bool(cases) and all(c.get('overflow') is False for c in cases)
+              report.append(dict(id=ident,expression_match=len(matches)==1,observations=len(events),unattributed_events=missing,verdict='PASS' if passed else 'FAIL'))
+          (root/'o03-008-009-mandatory-gate.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          if not all(r['verdict']=='PASS' for r in report):
+              raise SystemExit('Mandatory individual provenance gate failed')
+          PY
       - name: Enforce diagnostic acceptance independently
         if: always()
         run: |
