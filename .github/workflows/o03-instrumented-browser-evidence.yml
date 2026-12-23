@@ -410,6 +410,25 @@ jobs:
           JS
           node --check /tmp/exact/candidate/coordinator.js
           (cd /tmp/exact/candidate && sha256sum * > /tmp/24mb.sha256 && sha256sum -c /tmp/24mb.sha256)
+      - name: Bind compression state to its originating stream
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),assert=require('assert/strict'),crypto=require('crypto');
+          const root='/tmp/exact/candidate/',p=root+'jspdf-derived.js',old=fs.readFileSync(p,'utf8');
+          let next=old;
+          function replace(a,b){assert.equal(next.split(a).length,2,a);next=next.replace(a,b)}
+          replace('const Vn=t=>{const e=t.state;', 'const wnCompressionStates=new WeakMap();const wnAuthenticCompressionState=t=>!!t&&wnCompressionStates.has(t)&&wnCompressionStates.get(t)===t.state&&t.state.strm===t;const Vn=t=>{if(!wnAuthenticCompressionState(t))wnRejectUnclassifiedAllocation();const e=t.state;');
+          replace('const ir=t=>{if(!t)return 1;', 'const ir=t=>{if(!wnAuthenticCompressionState(t))return 1;');
+          replace('const o=new rr;return t.state=o,', 'wnCompressionStates.delete(t);t.state=null;const o=new rr;try{return t.state=o,');
+          replace('o.strategy=a,o.method=n,sr(t)};var hr=or', 'o.strategy=a,o.method=n,wnCompressionStates.set(t,o),(()=>{const result=sr(t);if(result!==xn){wnCompressionStates.delete(t);t.state=null}return result})()}catch(error){wnCompressionStates.delete(t);t.state=null;throw error}};var hr=or');
+          replace('return t.state=null,e===Tn?', 'return wnCompressionStates.delete(t),t.state=null,e===Tn?');
+          const sri=x=>'sha256-'+crypto.createHash('sha256').update(x).digest('base64');
+          const html=fs.readFileSync(root+'index.html','utf8');assert.equal(html.split(sri(old)).length,2);
+          fs.writeFileSync(p,next);fs.writeFileSync(root+'index.html',html.replace(sri(old),sri(next)));
+          fs.writeFileSync('/tmp/evidence/o03-compression-authenticity-delta.json',JSON.stringify({before:sri(old),after:sri(next),semanticAcceptance:'OPEN'},null,2));
+          JS
+          node --check /tmp/exact/candidate/jspdf-derived.js
+          (cd /tmp/exact/candidate && sha256sum * > /tmp/24mb.sha256 && sha256sum -c /tmp/24mb.sha256)
       - name: Capture real caller and lifecycle source evidence
         run: |
           mkdir -p /tmp/evidence
