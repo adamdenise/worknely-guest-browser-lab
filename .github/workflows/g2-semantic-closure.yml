@@ -1,0 +1,515 @@
+name: G2 Semantic Acceptance — Incremental Evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [security/g2-semantic-closure]
+    paths: ['.github/workflows/g2-semantic-closure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-incremental-evidence:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Retrieve four immutable evidence archives without rebuilding candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/g2/{base,current,evidence,out}
+          cd /tmp/g2
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16934033763/zip > historical.zip
+          echo 'e5bf94fcb63d34ca4e8820d74abee96075a146b6a4a7deb8e2f2d45d0665b01a  historical.zip' | sha256sum -c
+          unzip -q historical.zip -d historical
+          for f in jspdf-derived.js native-renderer.js coordinator.js pdf-ui.js; do cp "historical/candidate/$f" "base/$f"; done
+          python - <<'PY'
+          from pathlib import Path
+          for name,count,expected in [('coordinator.js',1,'85787b10f63dbfa7874dac0e3f04cca8710359fac7496f3b3d4ee9c150d24a22'),('native-renderer.js',2,'919eb93c1fb3d757758a3f5c1457c454381475c850c787652d4fa72a2bc08d1e')]:
+              import hashlib
+              p=Path('base')/name
+              old=p.read_bytes()
+              assert old.count(b'AllocationLedger(32000000')==count
+              new=old.replace(b'AllocationLedger(32000000',b'AllocationLedger(24000000')
+              assert hashlib.sha256(new).hexdigest()==expected
+              p.write_bytes(new)
+          PY
+          for item in 'chromium:17795444907:2872b6a023ddfa4a5c99cb42a48c5568d7f51ca539f7e35cf646b9f4819e81fc' 'firefox:17796949742:310ea1384dfffd4cea483e37920a689da969fccc695d23927aa1a02315d33237' 'webkit:17796879848:8cc2d7c1a3914d26dd6bcdcc4fdf679063fab91fa234c6387f8bb8662af04982'; do
+            IFS=: read -r engine id digest <<< "$item"
+            gh api "repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/$id/zip" > "$engine.zip"
+            echo "$digest  $engine.zip" | sha256sum -c
+            mkdir -p "evidence/$engine"
+            unzip -q "$engine.zip" -d "evidence/$engine"
+          done
+          for f in jspdf-derived.js native-renderer.js coordinator.js pdf-ui.js; do cp "evidence/chromium/source-$f" "current/$f"; done
+      - name: Reconcile historical semantic register and certify exact target properties
+        run: |
+          set -euo pipefail
+          cd /tmp/g2
+          cat > historical-register.b64 <<'BASE64'
+          H4sIAAAAAAACA+2de1/bSLL334qWs89gg/Cor1JnNrufhJAdzsltgcyePZCTleU21sSWvJIMYZK896dbNmCiNuvM6GfmjzOQ8d3o
+          29VdXV1dVX36aSsdbD0i/tYwHeutR1s/l9PBcG+gi/RCD3o/l1v+VhJX+jwvrsyrT98+f35w9P710fufDg/+bl7TH6eFLss0z8yr
+          mb709jtZ1zyfjwfv8+Gw1NXWIxZS5m+Vo5gKad41DBMa9BMth4zGbEgYiZligyTSmiRDHSpBE9knMkrChNBoqEIZDxjXAxX3+zHv
+          b33x5xdN17zoJ/v7r9++Ojl89Vd74fsvDp68evvm62tPRnFxrjuM7tKdD72xzs6r0dcgnAQBAoQBQCRvXn0oEFfPN3P1NOKIqxeQ
+          q98lcqcxDriMKAJBYhAY3bnolekvusGhIsgwCDEcdGcSf/yaQTAKkUUE6k5WFm6lJIQkCBIFIDF/sHH5kkIunwQYSXBXb5IBg4wI
+          QhBCkDvmtlzRnSQLQggKhSnaVSNDchJBUBDzdWO2CDloYCDma7ozy9Kq3G3O21HAMEJYd+J+ffKjsVj3X786Pjl6u3/yurZeX785
+          OHpycvj61dc8ce/nPM06pZ42QAiDmE9EblYeMsTII9y0PMIAYhCSVqfwOKnMh1/owbkueuZpXVzozh5pwmBsc9LqLD6cZQYnzzqV
+          r7ufzrby/s86qc62Hj+urqY6H3rm3XlRld99d7Y1ywZ6mGZ6cLb1h+uXJ/lgNtZ/0Z3F+7qPzm6+c+lb5h/87rv5bS+eDP4yv9s5
+          PdtafPRs6525hke606keu//Y+Tjvx+OTUVr+5fbuo+rz51KPh91e3RyPP33pfulU5gX/ls2QZck4LkvvyXicmzYyz84F6JlXvP+Y
+          lXrwOPjB+4+pjj/Ud4axaeLB42E8LrV5OE4naWVuk5FOPkxN961+MJ9L8qysillS5UWnfod/+/rjTvfxn821fEqHncXl3774h8eP
+          l5vp8+c/vJpN+qY7peVxPNSHmRGiXnxn9/Pn+vZPpFuNivzSOygK8/e2D1/99OTF4bP3Lw5fHp5sd3+wyL35hT6eX+78maVLWrr6
+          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
+          BASE64
+          base64 -d historical-register.b64 | gzip -d > historical-register.json
+          echo "38f7381bf9f656e221ef8e5992bfceab7d2ed36200e69928ba0884a9df95359d  historical-register.json" | sha256sum -c
+          cat > audit.cjs <<'JS'
+          'use strict';
+          const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),assert=require('node:assert/strict'),cp=require('node:child_process');
+          const acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const [base,current,registry,evidence,out]=process.argv.slice(2);
+          const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const src=(s,n)=>s.slice(n.start,n.end);
+          const rows=read(registry);
+          assert.equal(rows.length,604);assert.deepEqual(rows.map(x=>x.id),Array.from({length:604},(_,i)=>i+1));
+          const files=['jspdf-derived.js','native-renderer.js','coordinator.js','pdf-ui.js'];
+          const manifest=Object.fromEntries(fs.readFileSync(path.join(evidence,'chromium','candidate.sha256'),'utf8').trim().split('\n').map(l=>{const [h,f]=l.trim().split(/\s+/);return [f,h]}));
+          for(const eng of ['chromium','firefox','webkit']){
+           const e=path.join(evidence,eng);
+           assert.equal(fs.readFileSync(path.join(e,'candidate.sha256'),'utf8'),fs.readFileSync(path.join(evidence,'chromium','candidate.sha256'),'utf8'));
+           assert.equal(read(path.join(e,'summary.json')).status,'PASS');
+           assert.equal(read(path.join(e,'diagnostic-run','summary.json')).status,'PASS');
+           assert.equal(read(path.join(e,'pressure.json')).exit,0);
+           const gates=read(path.join(e,'o03-008-009-mandatory-gate.json'));
+           assert.deepEqual(gates.map(g=>g.id),['O03-AST-008','O03-AST-009']);
+           for(const g of gates)assert(g.verdict==='PASS'&&g.classification==='PROVEN_INACCESSIBLE'&&g.sourceSha256===manifest['jspdf-derived.js']&&g.static_certificate&&g.browser_negative_probes);
+           for(const f of files)assert.equal(sha(fs.readFileSync(path.join(e,'source-'+f))),manifest[f]);
+          }
+          function model(s){
+           const tokens=[],tree=acorn.parse(s,{ecmaVersion:'latest',sourceType:'module',onToken:tokens});
+           const ts=tokens.filter(t=>t.type.label!=='eof').map(t=>({start:t.start,end:t.end,key:JSON.stringify([t.type.label,s.slice(t.start,t.end)])}));
+           const nodes=[],parent=new Map(),edge=new Map(),bySpan=new Map();
+           function walk(n,p=null,k=null){if(!n||typeof n.type!=='string')return;nodes.push(n);parent.set(n,p);edge.set(n,k);const key=n.start+':'+n.end;const list=bySpan.get(key)||[];list.push(n);bySpan.set(key,list);for(const [k,v] of Object.entries(n)){if(Array.isArray(v))v.forEach(x=>walk(x,n,k));else if(v&&typeof v==='object')walk(v,n,k)}}
+           walk(tree);
+           const starts=new Map(ts.map((t,i)=>[t.start,i])),ends=new Map(ts.map((t,i)=>[t.end,i]));
+           const lines=ts.map(t=>t.key);
+           return {s,tree,ts,nodes,parent,edge,bySpan,starts,ends,lines,joined:'\n'+lines.join('\n')+'\n'};
+          }
+          function align(a,b){
+           const dir=fs.mkdtempSync(path.join(os.tmpdir(),'g2-align-'));
+           const p=path.join(dir,'before'),q=path.join(dir,'after');
+           fs.writeFileSync(p,a.lines.join('\n')+'\n');fs.writeFileSync(q,b.lines.join('\n')+'\n');
+           const diff=cp.spawnSync('git',['diff','--no-index','--no-ext-diff','--unified=0','--minimal','--',p,q],{encoding:'utf8',maxBuffer:32*1024*1024});
+           fs.rmSync(dir,{recursive:true,force:true});assert([0,1].includes(diff.status),diff.stderr);
+           const map=new Int32Array(a.ts.length).fill(-1),rev=new Int32Array(b.ts.length).fill(-1);
+           let ai=0,bi=0;
+           function identical(aEnd,bEnd){assert.equal(aEnd-ai,bEnd-bi);while(ai<aEnd){assert.equal(a.lines[ai],b.lines[bi]);map[ai]=bi;rev[bi]=ai;ai++;bi++;}}
+           const h=Array.from(diff.stdout.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm));
+           for(const m of h){const ac=m[2]===undefined?1:Number(m[2]),bc=m[4]===undefined?1:Number(m[4]),as=Number(m[1])-(ac?1:0),bs=Number(m[3])-(bc?1:0);identical(as,bs);ai+=ac;bi+=bc;}
+           identical(a.ts.length,b.ts.length);
+           return {map,rev,hunks:h.length};
+          }
+          function contiguous(map,i,j){if(i<0||j<i||j>=map.length||map[i]<0)return false;return map[j]===map[i]+j-i&&Array.from(map.slice(i,j+1)).every((v,k)=>v===map[i]+k)}
+          function uniqueWindow(a,b,map,i,j){
+           if(!contiguous(map,i,j))return false;
+           const needle='\n'+a.lines.slice(i,j+1).join('\n')+'\n';
+           return a.joined.indexOf(needle)===a.joined.lastIndexOf(needle)&&a.joined.includes(needle)&&b.joined.includes(needle)&&b.joined.indexOf(needle)===b.joined.lastIndexOf(needle);
+          }
+          function anchor(a,b,map,i,j){
+           // Prove a unique unchanged token context, not merely unique text.
+           for(const n of [12,20,32,48])for(const [l,r] of [[n,0],[0,n],[n,n]]){const x=i-l,y=j+r;if(x>=0&&y<a.ts.length&&uniqueWindow(a,b,map,x,y))return {oldTokenStart:x,oldTokenEnd:y,newTokenStart:map[x],newTokenEnd:map[y],contextSha256:sha(a.lines.slice(x,y+1).join('\n'))}}
+           return null;
+          }
+          function findSide(a,b,map,k,direction){
+           for(let gap=0;gap<=90;gap++){const x=k+direction*gap;for(const n of [12,20,32]){const i=direction<0?x-n+1:x,j=direction<0?x:x+n-1;if(i>=0&&j<a.ts.length&&uniqueWindow(a,b,map,i,j))return {oldTokenStart:i,oldTokenEnd:j,newTokenStart:map[i],newTokenEnd:map[j],gap,contextSha256:sha(a.lines.slice(i,j+1).join('\n'))}}}return null;
+          }
+          function atomic(m,start,end,expectedType=null){
+           const ns=(m.bySpan.get(start+':'+end)||[]).filter(n=>expectedType?n.type===expectedType:/Expression$/.test(n.type)||n.type==='MemberExpression');
+           if(ns.length!==1)return null;return ns[0];
+          }
+          function mapRow(r,a,b,al){
+           assert.equal(a.s.slice(r.old_offset,r.old_offset+r.expression.length),r.expression,'historical anchor '+r.id);
+           const on=atomic(a,r.old_offset,r.old_offset+r.expression.length);
+           if(!on)return {mapping:'NON_ATOMIC_HISTORICAL_ANCHOR',oldType:null};
+           const i=a.starts.get(on.start),j=a.ends.get(on.end);assert(i!==undefined&&j!==undefined);
+           const stable=anchor(a,b,al.map,i,j);
+           if(stable){
+            const n=atomic(b,b.ts[al.map[i]].start,b.ts[al.map[j]].end,on.type);
+            if(n&&src(b.s,n)===r.expression)return {mapping:'EXACT_UNIQUE_TOKEN_CONTEXT',oldType:on.type,node:n,anchor:stable};
+           }
+           const l=findSide(a,b,al.map,i-1,-1),rt=findSide(a,b,al.map,j+1,1);
+           if(l&&rt&&l.newTokenEnd<rt.newTokenStart){
+            const from=b.ts[l.newTokenEnd].end,to=b.ts[rt.newTokenStart].start;
+            return {mapping:'CHANGED_BRACKETED_NOT_ACCEPTED',oldType:on.type,from,to,left:l,right:rt};
+           }
+           return {mapping:'UNRESOLVED',oldType:on.type};
+          }
+          function isCall(n,name){return n?.type==='CallExpression'&&!n.optional&&n.callee.type==='Identifier'&&n.callee.name===name&&n.arguments.length===0}
+          const directGuard=n=>isCall(n,'wnRejectUnclassifiedAllocation');
+          function leading(n){return n?.type==='SequenceExpression'?leading(n.expressions[0]):n}
+          function rejectingStatement(st){
+           if(st?.type==='ExpressionStatement'&&directGuard(leading(st.expression)))return leading(st.expression);
+           if(st?.type==='VariableDeclaration')for(const d of st.declarations){if(d.init&&directGuard(leading(d.init)))return leading(d.init)}
+           return null;
+          }
+          function proofFor(m,n){
+           let child=n;
+           for(let p=m.parent.get(child);p;child=p,p=m.parent.get(p)){
+            if(/Function/.test(p.type))break;
+            if(p.type==='SequenceExpression'){
+             const i=p.expressions.indexOf(child);assert(i>=0);
+             for(const g of p.expressions.slice(0,i))if(directGuard(leading(g)))return {rule:'EARLIER_SEQUENCE_OPERAND_ALWAYS_THROWS',guard:leading(g),region:p};
+            }
+            if(p.type==='BlockStatement'){
+             const i=p.body.indexOf(child);assert(i>=0);
+             for(const st of p.body.slice(0,i)){const g=rejectingStatement(st);if(g)return {rule:'EARLIER_BLOCK_STATEMENT_ALWAYS_THROWS',guard:g,region:p}}
+            }
+            if(p.type==='ForStatement'&&child!==p.init){
+             const g=p.init?.type==='VariableDeclaration'?rejectingStatement(p.init):directGuard(leading(p.init))?leading(p.init):null;
+             if(g)return {rule:'FOR_INITIALIZER_ALWAYS_THROWS',guard:g,region:p};
+            }
+           }
+           return null;
+          }
+          function rejectInvariant(m){
+           const ds=m.nodes.filter(n=>n.type==='FunctionDeclaration'&&n.id.name==='wnRejectUnclassifiedAllocation');
+           assert.equal(ds.length,1);const d=ds[0];assert.equal(src(m.s,d),'function wnRejectUnclassifiedAllocation(){if(activeLedger)activeLedger.reserve(-1);throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")}');
+           const refs=m.nodes.filter(n=>n.type==='Identifier'&&n.name==='wnRejectUnclassifiedAllocation');
+           for(const n of refs)if(n!==d.id)assert(directGuard(m.parent.get(n))&&m.parent.get(n).callee===n,'reject ref must be direct call');
+           assert(!m.nodes.some(n=>n.type==='WithStatement'||n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='eval'));
+           return {sourceSha256:sha(m.s),guardOffset:d.start,guardHash:sha(src(m.s,d)),directCallReferences:refs.length-1,semantic:'always abrupt; no reassignment, alias or lexical eval'};
+          }
+          const report=[],models={};let rejection;
+          for(const f of files){
+           const a=model(fs.readFileSync(path.join(base,f),'utf8')),b=model(fs.readFileSync(path.join(current,f),'utf8'));
+           assert.equal(sha(b.s),manifest[f]);
+           for(const r of rows.filter(x=>x.file===f))assert.equal(sha(a.s),r.sha256);
+           const al=align(a,b);models[f]={a,b,al};
+           if(f==='jspdf-derived.js')rejection=rejectInvariant(b);
+           for(const r of rows.filter(x=>x.file===f)){
+            const m=mapRow(r,a,b,al),{node,...mapping}=m;
+            const item={id:r.id,file:f,category:r.category,historical:{offset:r.old_offset,expression:r.expression,sha256:r.sha256},candidateSha256:manifest[f],...mapping,semantic:'OPEN',ownership:'OPEN',bounds:'OPEN',normalRelease:'OPEN',exceptionRelease:'OPEN'};
+            if(node){
+             item.candidateOffset=node.start;item.candidateExpression=src(b.s,node);item.candidateNodeType=node.type;
+             const proof=f==='jspdf-derived.js'?proofFor(b,node):null;
+             if(proof){
+              item.semantic='PROVEN_UNREACHABLE';item.ownership='NOT_APPLICABLE_NO_TARGET_ALLOCATION';item.bounds='NOT_APPLICABLE_UNREACHABLE';item.normalRelease='NO_TARGET_ALLOCATION';item.exceptionRelease='NO_TARGET_ALLOCATION';
+              item.proof={rule:proof.rule,guardOffset:proof.guard.start,regionOffset:proof.region.start,regionEnd:proof.region.end,regionSha256:sha(src(b.s,proof.region))};
+             }
+            }
+            report.push(item);
+           }
+          }
+
+          // Rebind only transforms whose exact original and replacement ASTs are known,
+          // and retain the prior cross-engine scope (do not promote observations alone).
+          const {a:oldJ,b:newJ}=models['jspdf-derived.js'];
+          const priorRows=read(path.join(evidence,'chromium','o03-real-callers.json')).rows;
+          const priorProof=read(path.join(evidence,'chromium','o03-008-009-static-proof.json'));
+          assert.equal(priorProof.sourceSha256,manifest['jspdf-derived.js']);
+          const priorTargeted=read(path.join(evidence,'chromium','o03-targeted-semantic.json')).rows;
+          for(const engine of ['firefox','webkit']){
+           for(const file of ['o03-real-callers.json','o03-008-009-static-proof.json','o03-targeted-semantic.json']){
+            assert.equal(sha(fs.readFileSync(path.join(evidence,engine,file))),sha(fs.readFileSync(path.join(evidence,'chromium',file))),engine+' '+file);
+           }
+          }
+          function acceptNoAllocation(item,kind,proof){
+           item.semantic=kind;item.ownership='NOT_APPLICABLE_NO_TARGET_ALLOCATION';item.bounds='NOT_APPLICABLE_NO_TARGET_ALLOCATION';item.normalRelease='NO_TARGET_ALLOCATION';item.exceptionRelease='NO_TARGET_ALLOCATION';item.proof=proof;
+          }
+          function enclosingFunction(m,n){for(let p=m.parent.get(n);p;p=m.parent.get(p))if(/Function/.test(p.type))return p;return null;}
+          for(const item of report.filter(r=>r.file==='jspdf-derived.js'&&r.mapping==='CHANGED_BRACKETED_NOT_ACCEPTED')){
+           const n=atomic(oldJ,item.historical.offset,item.historical.offset+item.historical.expression.length,'CallExpression');
+           if(!n||n.callee.type!=='MemberExpression'||n.callee.computed||n.callee.property.name!=='subarray')continue;
+           // Only literal argument-preserving transforms; special arity changes stay open.
+           if(n.arguments.length!==2)continue;
+           const expected='wnOwnedView('+[n.callee.object,...n.arguments].map(x=>src(oldJ.s,x)).join(',')+')';
+           const matches=newJ.nodes.filter(x=>x.type==='CallExpression'&&x.start>=item.from&&x.end<=item.to&&src(newJ.s,x)===expected);
+           if(matches.length!==1)continue;
+           const target=matches[0];
+           item.mapping='TRANSFORMED_VIEW_UNIQUE_BRACKET';item.candidateOffset=target.start;item.candidateExpression=expected;item.candidateNodeType=target.type;
+           const prior=priorRows.filter(x=>x.file===item.file&&x.offset===target.start&&x.expression===expected);
+           if(prior.length!==1)continue;
+           const pr=prior[0];item.priorO03=pr.id;
+           const caller=enclosingFunction(newJ,target);
+           assert(caller&&caller.start===pr.caller_offset&&sha(src(newJ.s,caller))===sha(pr.caller));
+           const formal=priorProof.rows.find(x=>x.id===pr.id&&x.offset===target.start&&x.expression===expected&&x.callerHash===sha(pr.caller)&&x.proof==='INACCESSIBLE_BY_CONSTRUCTION');
+           if(formal){acceptNoAllocation(item,'REUSED_PROVEN_INACCESSIBLE',{rule:'PREVIOUS_CROSS_ENGINE_AST_CERTIFICATE',id:pr.id,run:51657137398,proofSha256:sha(fs.readFileSync(path.join(evidence,'chromium','o03-008-009-static-proof.json')))});continue}
+           const targeted=priorTargeted.find(x=>x.id===pr.id&&x.expression===expected&&x.callerHash===sha(pr.caller)&&x.verdict==='DIRECT_CALLER_REJECTION_PROVEN');
+           if(targeted){
+            // Bind the previous proof to the SAME caller and already validated guard;
+            // no new runtime test or promotion from a mere trace.
+            assert(Number.isInteger(targeted.guardOffset)&&targeted.guardOffset>=caller.start&&targeted.guardOffset<target.start);
+            assert(newJ.nodes.some(x=>x.start===targeted.guardOffset&&directGuard(x)));
+            acceptNoAllocation(item,'REUSED_PROVEN_INACCESSIBLE',{rule:'PREVIOUS_TARGETED_CALLER_REJECTION',id:pr.id,run:51657137398,callerHash:targeted.callerHash,guardOffset:targeted.guardOffset});continue
+           }
+           const proof=proofFor(newJ,target);
+           if(proof)acceptNoAllocation(item,'PROVEN_UNREACHABLE',{rule:proof.rule,guardOffset:proof.guard.start,regionOffset:proof.region.start,regionEnd:proof.region.end,regionSha256:sha(src(newJ.s,proof.region))});
+          }
+
+          // Propagate the already verified empty private registry to direct legacy
+          // deflate entry guards. This is a new interprocedural inference, not a rerun.
+          const factory=enclosingFunction(newJ,newJ.nodes.find(n=>n.type==='VariableDeclarator'&&n.id.name==='wnCompressionStates'));
+          assert(factory);
+          const outerDecl=name=>{
+           const ds=newJ.nodes.filter(n=>n.type==='VariableDeclarator'&&n.id.type==='Identifier'&&n.id.name===name&&enclosingFunction(newJ,n)===factory);
+           assert.equal(ds.length,1,name+' lexical factory declaration');return ds[0];
+          };
+          const authentic=outerDecl('wnAuthenticCompressionState'),ir=outerDecl('ir');
+          assert.equal(newJ.parent.get(authentic).kind,'const');
+          assert.equal(newJ.parent.get(ir).kind,'const');
+          assert.equal(src(newJ.s,authentic.init),'t=>!!t&&wnCompressionHas(t)&&wnCompressionGet(t)===t.state&&t.state.strm===t');
+          assert.equal(src(newJ.s,ir.init.body.body[0]),'if(!wnAuthenticCompressionState(t))return 1;');
+          assert(priorProof.registryWriters===0&&priorProof.registryEscapes===0&&priorProof.capabilitiesBoundAtBootstrap&&priorProof.immutableAuthenticity);
+          const entriesToProve={cr:'if(ir(t)||e>_n||e<0)return t?qn(t,Ln):Ln;',fr:'if(ir(t))return Ln;'};
+          const entryProofs=[];
+          for(const [name,guard] of Object.entries(entriesToProve)){
+           const d=outerDecl(name),fn=d.init;
+           assert(fn.type==='ArrowFunctionExpression'&&fn.body.type==='BlockStatement');
+           assert.equal(fn.params[0].name,'t');
+           const g=fn.body.body.filter(n=>n.type==='IfStatement'&&src(newJ.s,n)===guard);
+           assert.equal(g.length,1,name+' guard');assert(g[0].consequent.type==='ReturnStatement');
+           // No local shadowing of ir, and condition starts with direct ir(t).
+           assert(!newJ.nodes.some(n=>n.type==='VariableDeclarator'&&n.id.type==='Identifier'&&n.id.name==='ir'&&enclosingFunction(newJ,n)===fn));
+           assert(!fn.params.some(n=>n.type==='Identifier'&&n.name==='ir'));
+           let test=g[0].test;while(test.type==='LogicalExpression'){assert.equal(test.operator,'||');test=test.left;}
+           assert(test.type==='CallExpression'&&test.callee.name==='ir'&&test.arguments.length===1&&test.arguments[0].name==='t');
+           const prior=fn.body.body.slice(0,fn.body.body.indexOf(g[0]));
+           assert(prior.length===0||name==='fr'&&prior.length===1&&src(newJ.s,prior[0])==='let n=e.length;');
+           entryProofs.push({name,guardOffset:g[0].start,callerHash:sha(src(newJ.s,fn)),irHash:sha(src(newJ.s,ir.init)),registryCertificate:priorProof.sourceSha256});
+           for(const item of report.filter(r=>r.file==='jspdf-derived.js'&&r.semantic==='OPEN'&&Number.isInteger(r.candidateOffset))){
+            const target=atomic(newJ,item.candidateOffset,item.candidateOffset+item.candidateExpression.length,item.candidateNodeType);
+            if(!target||target.start<=g[0].end||enclosingFunction(newJ,target)!==fn)continue;
+            acceptNoAllocation(item,'PROVEN_UNREACHABLE',{rule:'EMPTY_PRIVATE_REGISTRY_IMPLIES_LEGACY_ENTRY_RETURN',entry:name,guardOffset:g[0].start,callerHash:sha(src(newJ.s,fn)),irHash:sha(src(newJ.s,ir.init)),priorRun:51657137398});
+           }
+          }
+          // Legacy initializer's prior allocation/charge sites were intentionally removed.
+          // Verify the old initializer prefix and exact current fail-closed replacement,
+          // not the absence of an expression in an arbitrary location.
+          const init=(m,needle)=>{
+           const ds=m.nodes.filter(n=>n.type==='VariableDeclarator'&&n.id.name==='or'&&n.init?.type==='ArrowFunctionExpression'&&src(m.s,n.init).includes(needle));
+           assert.equal(ds.length,1);return ds[0].init;
+          };
+          const oldInit=init(oldJ,'o.window='),newInit=init(newJ,'wnCompressionDelete(t)');
+          const oldInitSource=src(oldJ.s,oldInit),newInitSource=src(newJ.s,newInit);
+          assert.equal(oldInitSource.split('const o=new rr;').length,2);
+          assert.equal(newInitSource,oldInitSource.split('const o=new rr;')[0]+'wnCompressionDelete(t);t.state=null;wnRejectUnclassifiedAllocation();}');
+          assert(priorProof.registryWriters===0&&priorProof.initializerRejectsBeforeAllocation&&priorProof.rejectionAlwaysAbrupt);
+          for(const id of [335,336,337,338,339,340,341,342]){
+           const item=report.find(x=>x.id===id);const n=atomic(oldJ,item.historical.offset,item.historical.offset+item.historical.expression.length);
+           assert(n&&n.start>=oldInit.start+oldInitSource.indexOf('const o=new rr;')&&n.end<=oldInit.end);
+           assert(!newInitSource.includes(item.historical.expression));
+           item.mapping='REMOVED_LEGACY_INITIALIZER_EXACT';item.candidateOffset=newInit.start;item.candidateExpression=newInitSource;
+           acceptNoAllocation(item,'PROVEN_REMOVED',{rule:'EXACT_INITIALIZER_REPLACED_BEFORE_ANY_LEGACY_ALLOCATION',oldCallerHash:sha(oldInitSource),currentCallerHash:sha(newInitSource),priorRun:51657137398,priorCertificateSha256:sha(fs.readFileSync(path.join(evidence,'chromium','o03-008-009-static-proof.json')))});
+          }
+          // The coordinator replaced the header's temporary subarray with five scalar reads.
+          // Bound this proof to the exact old and new guards, preserving the existing length checks.
+          {
+           const item=report.find(x=>x.id===587),{a,b}=models['coordinator.js'];
+           const oldExpr="String.fromCharCode(...b.subarray(0,5))!=='%PDF-'";
+           const newExpr='(b[0]!==37||b[1]!==80||b[2]!==68||b[3]!==70||b[4]!==45)';
+           const prefix='if(!(b instanceof Uint8Array)||b.byteLength<100||b.byteLength>limits.bytes||';
+           const suffix=")throw Error('OUTPUT_DENIED');";
+           const oldFull=prefix+oldExpr+suffix,newFull=prefix+newExpr+suffix;
+           assert.equal(a.s.split(oldFull).length,2);assert.equal(b.s.split(newFull).length,2);
+           assert(a.s.indexOf(oldFull)<item.historical.offset&&item.historical.offset<a.s.indexOf(oldFull)+oldFull.length);
+           const target=b.s.indexOf(newFull);assert(target>=0);
+           assert(b.nodes.some(n=>n.type==='IfStatement'&&n.start===target&&src(b.s,n)===newFull));
+           item.mapping='REMOVED_TEMPORARY_VIEW_EXACT';item.candidateOffset=target;item.candidateExpression=newFull;
+           acceptNoAllocation(item,'PROVEN_REMOVED',{rule:'HEADER_VIEW_REPLACED_BY_BOUNDED_SCALAR_READS',oldGuardSha256:sha(oldFull),newGuardSha256:sha(newFull),priorRun:51657137398});
+          }
+          // Mutation controls for the new AST proof checker. Do not execute real browser tests again.
+          const mutations=[];
+          const control=(name,fn)=>{fn();mutations.push({name,verdict:'PASS'})};
+          control('reject capability cannot be reassigned',()=>assert.throws(()=>rejectInvariant(model(newJ.s.replace('function wnRejectUnclassifiedAllocation(){','wnRejectUnclassifiedAllocation=()=>{};function wnRejectUnclassifiedAllocation(){')))));
+          control('reject capability cannot return normally',()=>assert.throws(()=>rejectInvariant(model(newJ.s.replace('throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")','return null')))));
+          control('reject capability cannot escape as alias',()=>assert.throws(()=>rejectInvariant(model(newJ.s.replace('function wnRejectUnclassifiedAllocation(){','const rejectedAlias=wnRejectUnclassifiedAllocation;function wnRejectUnclassifiedAllocation(){')))));
+          function synthetic(code,expected){const m=model(code),target=m.nodes.find(n=>n.type==='NewExpression'&&src(m.s,n)==='new Uint8Array(8)');assert(target);assert.equal(Boolean(proofFor(m,target)),expected)}
+          control('preceding comma guard dominates',()=>synthetic('function f(){return (wnRejectUnclassifiedAllocation(),new Uint8Array(8))}',true));
+          control('removed guard does not certify target',()=>synthetic('function f(){return new Uint8Array(8)}',false));
+          control('conditional guard does not certify target',()=>synthetic('function f(x){if(x)wnRejectUnclassifiedAllocation();return new Uint8Array(8)}',false));
+          control('nested callable not certified from outer guard',()=>synthetic('function f(){wnRejectUnclassifiedAllocation();function g(){return new Uint8Array(8)}return g}',false));
+          control('catch target not certified from try guard',()=>synthetic('function f(){try{wnRejectUnclassifiedAllocation()}catch(e){return new Uint8Array(8)}}',false));
+          control('loop initializer guard dominates body',()=>synthetic('function f(){for(let x=(wnRejectUnclassifiedAllocation(),0);x<2;x++)new Uint8Array(8)}',true));
+          report.sort((a,b)=>a.id-b.id);
+          assert.equal(report.length,604);
+          const counts=(arr,key)=>Object.fromEntries([...new Set(arr.map(x=>x[key]))].map(k=>[k,arr.filter(x=>x[key]===k).length]));
+          const result={schema:1,baselineRegisterSha256:sha(fs.readFileSync(registry)),candidateManifest:manifest,derivedFromRun:51657137398,sourceRejectionInvariant:rejection,interproceduralEntryProofs:entryProofs,mutationControls:mutations,mapping:counts(report,'mapping'),semantic:counts(report,'semantic'),rows:report,G2:report.some(r=>r.semantic==='OPEN')?'PARTIAL':'SUCCESS',releaseGate:report.some(r=>r.semantic==='OPEN')?'HOLD':'ELIGIBLE_FOR_INDEPENDENT_REVIEW',scope:'Each accepted row is only the exact target expression and not a claim about prior allocations or overall PDF lifecycle.'};
+          fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'g2-semantic-closure.json'),JSON.stringify(result,null,2));
+          console.log(JSON.stringify({mapping:result.mapping,semantic:result.semantic,G2:result.G2,proofIds:report.filter(r=>r.semantic!=='OPEN').map(r=>r.id)}));
+          JS
+          node --expose-internals audit.cjs base current historical-register.json evidence out
+          # The workflow only validates incremental evidence; it never declares full G2 success.
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('out/g2-semantic-closure.json');d=json.loads(p.read_text())
+          assert len(d['rows'])==604 and len(d['mutationControls'])==9
+          assert all(x['verdict']=='PASS' for x in d['mutationControls'])
+          assert d['semantic']=={'OPEN':486,'PROVEN_UNREACHABLE':105,'REUSED_PROVEN_INACCESSIBLE':4,'PROVEN_REMOVED':9}
+          assert d['G2']=='PARTIAL' and d['releaseGate']=='HOLD'
+          assert sum(d['semantic'].values())==604
+          summary={'G2':d['G2'],'releaseGate':d['releaseGate'],'semantic':d['semantic'],'mapping':d['mapping'],'sourceRun':d['derivedFromRun'],'browserReruns':0,'candidateSourceChanges':0}
+          Path('out/g2-summary.json').write_text(json.dumps(summary,indent=2))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## G2: PARTIAL — Release HOLD\n\n118 target-level proofs; 486 unresolved positions. Prior cross-engine evidence reused. No browser re-runs.\n')
+          print(json.dumps(summary))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: g2-semantic-closure-evidence
+          path: /tmp/g2/out/
+          if-no-files-found: error
