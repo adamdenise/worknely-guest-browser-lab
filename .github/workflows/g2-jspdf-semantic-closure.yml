@@ -1,0 +1,426 @@
+name: G2 jsPDF Semantic Closure — Incremental Evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [security/g2-semantic-closure]
+    paths: ['.github/workflows/g2-jspdf-semantic-closure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-jspdf-increment:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve immutable accepted register and pinned candidate evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/g2-jspdf/{prior,evidence,current,out}
+          cd /tmp/g2-jspdf
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/17798041987/zip > prior.zip
+          echo '9aa1802fb4deb31aaf8dcbc225991989ea2a36c902853f8049356f2b16b4ab64  prior.zip' | sha256sum -c
+          unzip -q prior.zip -d prior
+          for item in 'chromium:17795444907:2872b6a023ddfa4a5c99cb42a48c5568d7f51ca539f7e35cf646b9f4819e81fc' 'firefox:17796949742:310ea1384dfffd4cea483e37920a689da969fccc695d23927aa1a02315d33237' 'webkit:17796879848:8cc2d7c1a3914d26dd6bcdcc4fdf679063fab91fa234c6387f8bb8662af04982'; do
+            IFS=: read -r engine id digest <<< "$item"
+            gh api "repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/$id/zip" > "$engine.zip"
+            echo "$digest  $engine.zip" | sha256sum -c
+            mkdir -p "evidence/$engine"
+            unzip -q "$engine.zip" -d "evidence/$engine"
+            echo "9c859977f0efdb3a4d524b0000861313df65d74cd96110727cbf6462c2181a2b  evidence/$engine/source-jspdf-derived.js" | sha256sum -c
+            python -c 'import json,sys; assert json.load(open(sys.argv[1]))["status"]=="PASS"' "evidence/$engine/summary.json"
+          done
+          cp evidence/chromium/source-jspdf-derived.js current/jspdf-derived.js
+      - name: Verify lexical reference frontier, checked borrow and output lifecycle
+        run: |
+          set -euo pipefail
+          cd /tmp/g2-jspdf
+          cat > closure.cjs <<'G2JS'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),vm=require('node:vm');
+          const acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const [priorPath,evidence,out]=process.argv.slice(2);
+          const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const prior=read(priorPath);
+          assert.equal(sha(fs.readFileSync(priorPath)),'0c160717e5ec775a5a8c4106336026295b87833b98bf3f8724e79b6d2fa16705');
+          assert.equal(prior.rows.length,604);assert.equal(prior.semantic.OPEN,459);
+          const file='jspdf-derived.js',s=fs.readFileSync(path.join(evidence,file),'utf8');
+          assert.equal(sha(s),prior.candidateManifest[file]);assert.equal(sha(s),'9c859977f0efdb3a4d524b0000861313df65d74cd96110727cbf6462c2181a2b');
+          function analyze(s){
+           const tree=acorn.parse(s,{ecmaVersion:'latest',sourceType:'script'}),nodes=[],p=new Map(),edges=new Map(),scopes=new Map(),declIds=new Set(),bindings=[],allScopes=[];
+           const source=n=>s.slice(n.start,n.end);
+           const fn=n=>n&&['FunctionDeclaration','FunctionExpression','ArrowFunctionExpression'].includes(n.type);
+           const cls=n=>n&&['ClassDeclaration','ClassExpression'].includes(n.type);
+           const scope=(parent,kind,node)=>{const a={parent,kind,node,bindings:new Map()};allScopes.push(a);return a};
+           const root=scope(null,'program',tree);
+           const bind=(sc,id,decl,kind,init)=>{if(!id||id.type!=='Identifier')return;declIds.add(id);let b=sc.bindings.get(id.name);if(!b){b={name:id.name,scope:sc,decls:[],refs:[],writes:[],possibleAmbiguity:false};sc.bindings.set(id.name,b);bindings.push(b)}b.decls.push({id,decl,kind,init});return b};
+           function pattern(sc,n,decl,kind,init){
+            if(!n)return;
+            switch(n.type){
+             case 'Identifier':bind(sc,n,decl,kind,init);break;
+             case 'RestElement':pattern(sc,n.argument,decl,kind,null);break;
+             case 'AssignmentPattern':pattern(sc,n.left,decl,kind,null);break;
+             case 'ArrayPattern':for(const v of n.elements)pattern(sc,v,decl,kind,null);break;
+             case 'ObjectPattern':for(const v of n.properties)pattern(sc,v.type==='RestElement'?v.argument:v.value,decl,kind,null);break;
+            }
+           }
+           const varScope=sc=>{while(sc.kind!=='function'&&sc.kind!=='program')sc=sc.parent;return sc};
+           function visit(n,par,edge,sc){
+            if(!n||typeof n.type!=='string')return;
+            nodes.push(n);p.set(n,par);edges.set(n,edge);
+            const old=sc;
+            if(fn(n)){
+             if(n.type==='FunctionDeclaration'&&n.id){
+              let target=sc,kind='function';
+              if(par?.type==='BlockStatement'&&fn(p.get(par))&&p.get(par).body===par)target=varScope(sc);
+              else if(par?.type!=='Program'){kind='annexB-ambiguous';target=varScope(sc);bind(sc,n.id,n,kind,n)}
+              bind(target,n.id,n,kind,n);
+             }
+             sc=scope(sc,'function',n);
+             if(n.type==='FunctionExpression'&&n.id)bind(sc,n.id,n,'self',n);
+             for(const a of n.params)pattern(sc,a,n,'parameter',null);
+            }else if(cls(n)){
+             if(n.type==='ClassDeclaration'&&n.id)bind(sc,n.id,n,'class',n);
+             sc=scope(sc,'class',n);
+             if(n.id)bind(sc,n.id,n,'class-self',n);
+            }else if(n.type==='BlockStatement'){
+             // Direct function body shares var/parameter binding domain; lexical conflicts
+             // are conservatively treated as redeclarations, never as dead candidates.
+             if(!(fn(par)&&par.body===n))sc=scope(sc,'block',n);
+            }else if(['ForStatement','ForInStatement','ForOfStatement','SwitchStatement'].includes(n.type))sc=scope(sc,'block',n);
+            else if(n.type==='CatchClause'){sc=scope(sc,'catch',n);pattern(sc,n.param,n,'catch-param',null)}
+            if(n.type==='VariableDeclaration')for(const d of n.declarations)pattern(n.kind==='var'?varScope(sc):sc,d.id,d,n.kind,d.id.type==='Identifier'?d.init:null);
+            scopes.set(n,sc);
+            for(const [k,v] of Object.entries(n)){if(Array.isArray(v))for(const x of v)visit(x,n,k,sc);else if(v&&typeof v==='object')visit(v,n,k,sc)}
+           }
+           visit(tree,null,null,root);
+           const directEval=nodes.some(n=>n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='eval');
+           const withStatement=nodes.some(n=>n.type==='WithStatement');
+           assert(!directEval&&!withStatement,'dynamic lexical scope is not supported');
+           function ref(n){if(n.type!=='Identifier'||declIds.has(n))return false;
+            const par=p.get(n),k=edges.get(n);
+            if(!par)return false;
+            if(['MemberExpression','Property','MethodDefinition','PropertyDefinition'].includes(par.type)&&!par.computed&&(k==='property'||k==='key'))return false;
+            if(['LabeledStatement','BreakStatement','ContinueStatement','MetaProperty'].includes(par.type))return false;
+            return true;
+           }
+           function isWrite(n){let a=n,par=p.get(a);while(par&&['ArrayPattern','ObjectPattern','Property','RestElement','AssignmentPattern'].includes(par.type)){if(par.type==='Property'&&edges.get(a)!=='value')return false;if(par.type==='AssignmentPattern'&&edges.get(a)!=='left')return false;a=par;par=p.get(a)}
+            return Boolean(par&&((par.type==='AssignmentExpression'&&par.left===a)||(par.type==='UpdateExpression'&&par.argument===a)||(['ForInStatement','ForOfStatement'].includes(par.type)&&par.left===a)));
+           }
+           function inDefault(n){let a=n;for(let q=p.get(a);q;a=q,q=p.get(q)){if(fn(q)){if(edges.get(a)==='params')return true;break}}return false}
+           function inSwitchDiscriminant(n){let a=n;for(let q=p.get(a);q;a=q,q=p.get(q)){if(q.type==='SwitchStatement'&&q.discriminant===a)return true;if(fn(q))break}return false}
+           const resolved=new Map();
+           for(const n of nodes.filter(ref)){let first=null;const candidates=[];for(let sc=scopes.get(n);sc;sc=sc.parent){const b=sc.bindings.get(n.name);if(b){first??=b;candidates.push(b);if(!inDefault(n)&&!inSwitchDiscriminant(n)&&!b.decls.some(d=>d.kind==='annexB-ambiguous'))break}}
+            if(first)resolved.set(n,first);
+            for(const b of candidates){b.refs.push(n);if(isWrite(n))b.writes.push(n);if(candidates.length>1)b.possibleAmbiguity=true}
+           }
+           // No binding proof depends on a direct eval, or a mutated/ambiguous name.
+           const reject=bindings.find(b=>b.name==='wnRejectUnclassifiedAllocation'&&b.decls.length===1&&b.decls[0].kind==='function');
+           if(reject){assert(!reject.writes.length&&!reject.possibleAmbiguity);const f=reject.decls[0].init;assert(f.body.body.at(-1).type==='ThrowStatement');assert.equal(source(f.body.body.at(-1)),'throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")');}
+           const isDirectReject=n=>Boolean(reject&&n?.type==='CallExpression'&&!n.optional&&n.callee.type==='Identifier'&&resolved.get(n.callee)===reject);
+           function optionalSpine(n){if(!n)return false;if(n.type==='ChainExpression'||n.optional)return true;if(n.type==='MemberExpression')return optionalSpine(n.object);if(n.type==='CallExpression')return optionalSpine(n.callee);return false}
+           function mustThrow(n){if(!n)return false;if(isDirectReject(n))return true;
+            switch(n.type){
+             case 'SequenceExpression':return n.expressions.some(mustThrow);
+             case 'AssignmentExpression':return ['=','+=','-=','*=','/=','%=','**=','<<=','>>=','>>>=','&=','|=','^='].includes(n.operator)&&mustThrow(n.right);
+             case 'BinaryExpression':return mustThrow(n.left)||mustThrow(n.right);
+             case 'UnaryExpression':return ['void','typeof','!','~','+','-'].includes(n.operator)&&mustThrow(n.argument);
+             case 'ConditionalExpression':return mustThrow(n.test)||(mustThrow(n.consequent)&&mustThrow(n.alternate));
+             case 'LogicalExpression':return mustThrow(n.left);
+             case 'ArrayExpression':return n.elements.some(v=>v&&v.type!=='SpreadElement'&&mustThrow(v));
+             case 'CallExpression':case 'NewExpression':return !optionalSpine(n)&&(mustThrow(n.callee)||n.arguments.some(v=>v.type!=='SpreadElement'&&mustThrow(v)))&&n.callee.type!=='ChainExpression';
+             default:return false;
+            }
+           }
+           function abrupt(st){if(!st)return false;switch(st.type){
+            case 'ThrowStatement':case 'ReturnStatement':return true;
+            case 'ExpressionStatement':return mustThrow(st.expression);
+            case 'VariableDeclaration':return st.declarations.some(d=>mustThrow(d.init));
+            case 'BlockStatement':return st.body.some(abrupt);
+            case 'IfStatement':return mustThrow(st.test)||Boolean(st.alternate&&abrupt(st.consequent)&&abrupt(st.alternate));
+            default:return false;
+           }}
+           const abruptMemo=new Map();
+           function controlProof(n){
+            if(abruptMemo.has(n))return abruptMemo.get(n);
+            let child=n,ans=null;
+            for(let q=p.get(child);q;child=q,q=p.get(q)){
+             // Hoisted function declarations can be invoked from BEFORE the guard; only
+             // crossing function expressions (which have to be evaluated) is permitted.
+             if(child.type==='FunctionDeclaration')break;
+             // Do not infer direct unreachable from a class declaration's position for
+             // methods via hoisting; conservatively stop at the class boundary.
+             if(child.type==='ClassDeclaration')break;
+             if(q.type==='BlockStatement'||q.type==='Program'){
+              const i=q.body.indexOf(child);if(i>=0){const st=q.body.slice(0,i).find(abrupt);if(st){ans={rule:'UNCONDITIONAL_ABRUPT_PRECEDING_STATEMENT',guard:st,region:q};break}}
+             }
+             if(q.type==='SequenceExpression'){const i=q.expressions.indexOf(child);if(i>=0){const g=q.expressions.slice(0,i).find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_SEQUENCE_OPERAND',guard:g,region:q};break}}}
+             if(q.type==='VariableDeclaration'){const i=q.declarations.indexOf(child);if(i>=0){const g=q.declarations.slice(0,i).find(d=>mustThrow(d.init));if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_INITIALIZER',guard:g,region:q};break}}}
+             if((q.type==='CallExpression'||q.type==='NewExpression')&&!q.optional&&!q.callee.optional&&q.callee.type!=='ChainExpression'){
+              const i=q.arguments.indexOf(child);
+              if(i>=0){const g=[q.callee,...q.arguments.slice(0,i)].find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_CALL_OPERAND',guard:g,region:q};break}}
+             }
+             if(q.type==='ArrayExpression'){const i=q.elements.indexOf(child);if(i>=0){const g=q.elements.slice(0,i).find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_ARRAY_OPERAND',guard:g,region:q};break}}}
+             if(q.type==='ForStatement'&&q.init&&child!==q.init&&(q.init.type==='VariableDeclaration'?abrupt(q.init):mustThrow(q.init))){ans={rule:'ALWAYS_THROWING_LOOP_INITIALIZER',guard:q.init,region:q};break}
+             if(q.type==='BinaryExpression'&&child===q.right&&mustThrow(q.left)){ans={rule:'ALWAYS_THROWING_LEFT_OPERAND',guard:q.left,region:q};break}
+             // A finally or catch can execute after an abrupt try body, so we never
+             // derive a proof from a sibling try block. Optional-chain branches likewise.
+            }
+            abruptMemo.set(n,ans);return ans;
+           }
+           const candidates=new Map(),entryOwners=new Map(),setupRefs=new Map();
+           function prototypeSetup(ref){
+            const first=p.get(ref),second=p.get(first),assign=p.get(second);
+            if(first?.type!=='MemberExpression'||first.object!==ref||first.computed||first.optional||first.property.name!=='prototype')return null;
+            if(second?.type!=='MemberExpression'||second.object!==first||second.computed||second.optional||second.property.type!=='Identifier'||['__proto__','constructor'].includes(second.property.name))return null;
+            if(assign?.type!=='AssignmentExpression'||assign.operator!=='='||assign.left!==second||!fn(assign.right)||assign.right.type==='ArrowFunctionExpression')return null;
+            // Assignment value must be discarded; it must not escape through a nested
+            // expression, variable binding, or return. A sequence's non-final operand
+            // also discards its value. Walk only these explicit loss-of-value positions.
+            const outer=p.get(assign);
+            if(!(outer?.type==='ExpressionStatement'||(outer?.type==='SequenceExpression'&&outer.expressions.indexOf(assign)<outer.expressions.length-1)))return null;
+            return {method:second.property.name,assignment:assign,region:assign.right};
+           }
+           for(const b of bindings){
+            if(b.scope.kind==='program'||b.decls.length!==1||b.writes.length||b.possibleAmbiguity)continue;
+            const d=b.decls[0],v=d.init;
+            if(!v||!['function','var','let','const','class'].includes(d.kind))continue;
+            if(fn(v)){
+             const setups=b.refs.map(ref=>[ref,prototypeSetup(ref)]).filter(x=>x[1]);
+             const regions=[v,...setups.map(x=>x[1].region)];
+             candidates.set(b,{binding:b,node:v,regions,type:'function'});
+             for(const region of regions)entryOwners.set(region,b);
+             for(const [ref,setup] of setups)setupRefs.set(ref,{binding:b,...setup});
+            }else if(cls(v)){
+             // No static field/block or computed key may cause a method invocation at
+             // class initialization. Only method execution regions are candidates.
+             if(v.body.body.some(e=>e.computed||e.type==='StaticBlock'||(e.type==='PropertyDefinition'&&e.static)||!['MethodDefinition','PropertyDefinition'].includes(e.type)))continue;
+             const regions=v.body.body.filter(e=>e.type==='MethodDefinition'||(e.type==='PropertyDefinition'&&e.value)).map(e=>e.value).filter(Boolean);
+             if(!regions.length)continue;
+             candidates.set(b,{binding:b,node:v,regions,type:'class-methods'});for(const q of regions)entryOwners.set(q,b);
+            }
+           }
+           function containingCandidates(n){const owners=[];for(let q=n;q;q=p.get(q)){const b=entryOwners.get(q);if(b)owners.push(b)}return owners}
+           // Greatest fixed point: discard any candidate having a lexically reachable
+           // reference outside the remaining candidate execution regions. No root
+           // can acquire a function/class in the resulting closed set. Recursive SCCs
+           // are allowed only if their full incoming reference frontier is closed.
+           const dead=new Set(candidates.keys()),dependencies=new Map();let iterations=0,changed=true;
+           while(changed){changed=false;iterations++;for(const b of [...dead]){
+             const live=b.refs.find(n=>setupRefs.get(n)?.binding!==b&&!controlProof(n)&&!containingCandidates(n).some(x=>dead.has(x)));
+             if(live){dead.delete(b);changed=true}
+           }}
+           for(const b of dead){
+            const refs=b.refs.map(n=>{const setup=setupRefs.get(n);if(setup?.binding===b)return {offset:n.start,kind:'PRIVATE_PROTOTYPE_METHOD_SETUP_ONLY',method:setup.method,assignmentOffset:setup.assignment.start,assignmentSha256:sha(source(setup.assignment))};const c=controlProof(n);if(c)return {offset:n.start,kind:'CONTROL_DEAD',guard:c.guard.start};const o=containingCandidates(n).filter(x=>dead.has(x));assert(o.length);return {offset:n.start,kind:'DEAD_BINDING_REGION',owners:o.map(x=>x.decls[0].id.start)}});
+            dependencies.set(b,{name:b.name,bindingOffset:b.decls[0].id.start,definitionOffset:candidates.get(b).node.start,definitionSha256:sha(source(candidates.get(b).node)),type:candidates.get(b).type,references:refs});
+           }
+           function proof(n){
+            const c=controlProof(n);if(c)return {rule:c.rule,guardOffset:c.guard.start,guardSha256:sha(source(c.guard)),regionOffset:c.region.start,regionSha256:sha(source(c.region))};
+            const b=containingCandidates(n).find(x=>dead.has(x));if(b)return {rule:'CLOSED_LEXICAL_REFERENCE_FRONTIER',bindingOffset:b.decls[0].id.start,name:b.name,certificate:dependencies.get(b)};
+            return null;
+           }
+           return {nodes,source,proof,dead,dependencies,candidates,iterations,tree,p,controlProof,bindings,resolved};
+          }
+          const m=analyze(s);
+          const controls=[];
+          function test(name,source,expect){const a=analyze(source),target=a.nodes.find(n=>n.type==='NewExpression'&&a.source(n)==='new Uint8Array(8)');assert(target,name);assert.equal(Boolean(a.proof(target)),expect,name);controls.push({name,verdict:'PASS'})}
+          test('direct throw dominates optional code','function entry(){throw Error("DENIED"); return new Uint8Array(8)} entry()',true);
+          test('conditional throw does not dominate','function entry(x){if(x)throw Error("DENIED"); return new Uint8Array(8)} entry(false)',false);
+          test('hoisted declaration can execute before throw','function entry(){g();throw Error("DENIED");function g(){return new Uint8Array(8)}} entry()',false);
+          test('unreachable function expression cannot escape','function entry(){throw Error("DENIED");return function(){return new Uint8Array(8)}} entry()',true);
+          test('catch may execute after abrupt try','function entry(){try{throw Error("DENIED")}catch(e){return new Uint8Array(8)}} entry()',false);
+          test('finally remains executable','function entry(){try{throw Error("DENIED")}finally{return new Uint8Array(8)}} entry()',false);
+          test('private unreferenced function','(function(){function hidden(){return new Uint8Array(8)}})()',true);
+          test('escape via object alias','(function(){function hidden(){return new Uint8Array(8)} globalThis.exposed={hidden}})()',false);
+          test('reachable indirect call through alias','(function(){function hidden(){return new Uint8Array(8)}const alias=hidden;alias()})()',false);
+          test('recursive closed frontier','(function(){function a(){return b()}function b(){new Uint8Array(8);return a()}})()',true);
+          test('recursive frontier with reachable entry','(function(){function a(){return b()}function b(){new Uint8Array(8);return a()}a()})()',false);
+          test('shadowed parameter does not make private binding reachable','(function(){function hidden(){return new Uint8Array(8)}function other(hidden){hidden()}other(()=>{})})()',true);
+          test('binding reassignment not accepted','(function(){let hidden=function(){return new Uint8Array(8)};hidden=()=>{}})()',false);
+          test('class instance only via denied caller','(function(){class Hidden{m(){return new Uint8Array(8)}} function caller(){throw Error("DENIED");return new Hidden()}caller()})()',true);
+          test('class escapes through constructor alias','(function(){class Hidden{m(){return new Uint8Array(8)}}globalThis.Leak=Hidden})()',false);
+          test('class static initialization may call method','(function(){class Hidden{static m(){return new Uint8Array(8)}static x=this.m()}})()',false);
+          test('return operand is reachable','function entry(){return new Uint8Array(8)}entry()',false);
+          test('default param outer binding conservatively retained','(function(){function hidden(){return new Uint8Array(8)}function f(x=hidden()){let hidden=0;return x}f()})()',false);
+          test('direct property getter exposure remains open','(function(){function hidden(){return new Uint8Array(8)}globalThis.obj={get x(){return hidden()}}})()',false);
+          test('instance field initialization is unreachable when class never escapes','(function(){class Hidden{x=new Uint8Array(8)}})()',true);
+          test('derived constructor can trigger base initialization','(function(){class Hidden{x=new Uint8Array(8)} class Child extends Hidden{}new Child()})()',false);
+          test('switch discriminant can access outer binding','(function(){function hidden(){return new Uint8Array(8)}switch(hidden()){case 1:let hidden=0;break}})()',false);
+          test('optional chain can skip throwing operand','(function(){function wnRejectUnclassifiedAllocation(){throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")}function f(x){x?.a.b(wnRejectUnclassifiedAllocation());return new Uint8Array(8)}f(null)})()',false);
+          test('private prototype method cannot be reached without constructor escape','(function(){function Hidden(){}Hidden.prototype.m=function(){return new Uint8Array(8)};})()',true);
+          test('prototype method alias escapes','(function(){function Hidden(){}Hidden.prototype.m=function(){return new Uint8Array(8)};globalThis.fn=Hidden.prototype.m;})()',false);
+          test('prototype setup assignment result escapes','(function(){function Hidden(){}globalThis.fn=Hidden.prototype.m=function(){return new Uint8Array(8)};})()',false);
+          test('public constructor makes prototype method potentially reachable','(function(){function Hidden(){}Hidden.prototype.m=function(){return new Uint8Array(8)};globalThis.Hidden=Hidden;})()',false);
+          test('prototype mutation outside setup blocks certificate','(function(){function Hidden(){}Hidden.prototype.m=function(){return new Uint8Array(8)};Object.setPrototypeOf(Hidden.prototype,{});})()',false);
+          const rows=prior.rows.map(r=>({...r})),accepted=[];
+          for(const r of rows.filter(r=>r.file===file&&r.semantic==='OPEN'&&['EXACT_UNIQUE_TOKEN_CONTEXT','TRANSFORMED_VIEW_UNIQUE_BRACKET'].includes(r.mapping))){
+           const targets=m.nodes.filter(n=>n.start===r.candidateOffset&&n.type===r.candidateNodeType&&m.source(n)===r.candidateExpression);
+           assert.equal(targets.length,1,'target '+r.id);
+           const p=m.proof(targets[0]);if(!p)continue;
+           Object.assign(r,{semantic:'PROVEN_UNREACHABLE_INTERPROCEDURAL',ownership:'NOT_APPLICABLE_NO_TARGET_ALLOCATION',bounds:'NOT_APPLICABLE_UNREACHABLE_TARGET',normalRelease:'NO_TARGET_ALLOCATION',exceptionRelease:'NO_TARGET_ALLOCATION',interproceduralCertificate:{...p,candidateOffset:r.candidateOffset,candidateExpressionSha256:sha(r.candidateExpression),sourceSha256:sha(s)}});
+           accepted.push(r.id);
+          }
+          // Positive scoped ownership certificates bind the exact helper, every specific
+          // target AST, and the normal/exceptional owner protocol. No browser re-run.
+          const positive=[];
+          function def(name){
+           const bs=m.bindings.filter(b=>b.name===name&&b.decls.length===1&&b.decls[0].kind==='function'&&b.decls[0].init?.type==='FunctionDeclaration');
+           assert.equal(bs.length,1,name);const b=bs[0];assert(!b.writes.length&&!b.possibleAmbiguity,name);return b;
+          }
+          const names=['wnRequireLedger','wnUnicodeArray','wnCompressionArray','wnOwnedView','wnBorrowedCopy','wnCodecChunk','wnOwnOutput','charge','wnRejectUnclassifiedAllocation','wnBoundedGrowth'];
+          const helpers=Object.fromEntries(names.map(name=>[name,def(name)]));
+          function exactDirect(n,name){return n?.type==='CallExpression'&&!n.optional&&n.callee.type==='Identifier'&&m.resolved.get(n.callee)===helpers[name]}
+          for(const name of names){const b=helpers[name];assert(b.refs.every(n=>exactDirect(m.p.get(n),name)),name+' alias or escape');}
+          const defsrc=name=>m.source(helpers[name].decls[0].init);
+          const ordered=(text,parts)=>{let i=0;for(const part of parts){const j=text.indexOf(part,i);assert(j>=0,'missing '+part);i=j+part.length}};
+          ordered(defsrc('wnUnicodeArray'),['wnRequireLedger()','!Number.isSafeInteger(n)||n<0||n>2000000','C!==Uint8Array&&C!==Uint16Array&&C!==Uint32Array','charge(n*C.BYTES_PER_ELEMENT+64)','const a=new C(n)','wnOwnedUnicode.push(a)','return a']);
+          ordered(defsrc('wnCompressionArray'),['C!==Uint8Array&&C!==Uint16Array&&C!==Int32Array','const n=typeof v==="number"?v:v.length','if(wnCompressionBootstrap&&!activeLedger)','wnRequireLedger()','!Number.isSafeInteger(n)||n<0||n>2000000','charge(n*C.BYTES_PER_ELEMENT+64)','const a=new C(v)','wnOwnedUnicode.push(a)','return a']);
+          ordered(defsrc('wnOwnedView'),['wnRequireLedger()','a instanceof Uint8Array','wnOwnedUnicode.some(b=>b.buffer===a.buffer)','wnPendingOutputs.some(b=>b.buffer===a.buffer)','!Number.isSafeInteger(start)||start<0||!Number.isSafeInteger(end)||end<start||end>a.length','activeLedger.reserve(64)','return Object.getPrototypeOf(Uint8Array.prototype).subarray.call(a,start,end)']);
+          ordered(defsrc('wnBorrowedCopy'),['wnRequireLedger()','ArrayBuffer.isView(dst)','ArrayBuffer.isView(view)','wnOwnedUnicode.some(a=>a.buffer===dst.buffer)','wnPendingOutputs.some(a=>a.buffer===dst.buffer)','wnOwnedUnicode.some(a=>a.buffer===view.buffer)','wnPendingOutputs.some(a=>a.buffer===view.buffer)','!Number.isSafeInteger(offset)||offset<0||offset+view.length>dst.length','Object.getPrototypeOf(Uint8Array.prototype).set.call(dst,view,offset)']);
+          ordered(defsrc('wnCodecChunk'),['wnRequireLedger()','codec instanceof jr','codec instanceof Oi','value instanceof Uint8Array','wnOwnedUnicode.some(a=>a.buffer===value.buffer)','const copy=wnCompressionArray(Uint8Array,value)','wnBoundedGrowth(codec.chunks,"push",copy)']);
+          ordered(defsrc('wnOwnOutput'),['wnRequireLedger()','wnPendingOutputs.push(a)','return a']);
+          const wrapperNode=m.nodes.find(n=>n.type==='AssignmentExpression'&&m.source(n.left)==='t.withAllocationLedger'&&n.right.type==='FunctionExpression');
+          assert(wrapperNode);
+          const wrapper=m.source(wrapperNode.right);ordered(wrapper,['if(activeLedger)throw','activeLedger=l;wnOwnedUnicode=[];wnPendingOutputs=[]','result=fn()','WORKNELY_TRANSFER_DENIED','l.reserve(0);committed=true;return result','finally{let cleanupFailed=false','for(const a of wnOwnedUnicode)wipe(a)','for(const a of wnPendingOutputs)if(!committed','if(cleanupFailed){for(const a of wnPendingOutputs)wipe(a);throw Error','finally{wnPendingOutputs=null;wnOwnedUnicode=null;activeLedger=null}']);
+          const outputFn=m.nodes.find(n=>n.type==='AssignmentExpression'&&m.source(n.left)==='w.__private__.getArrayBuffer'&&n.right.type==='FunctionExpression');
+          assert(outputFn);
+          const arenaFn=m.source(outputFn.right);
+          ordered(arenaFn,['class Arena','!Number.isSafeInteger(capacity)||capacity<1||capacity>2000000','wnOwnOutput(new Uint8Array(capacity))','n>this.#buffer.length-this.#used','this.#buffer.subarray(0,this.#used)','this.#buffer.fill(0)','if(t.length>2000000||t.length<1)','charge(t.length);const arena=new Arena(t.length)','try{arena.binary(t);return arena.finish().buffer}catch(e){arena.clear();throw e}']);
+          const row87=rows[86],target87=m.nodes.find(n=>n.start===row87.candidateOffset&&m.source(n)===row87.candidateExpression);
+          assert(target87);let serializerNode=target87;while(serializerNode&&serializerNode.type!=='ArrowFunctionExpression')serializerNode=m.p.get(serializerNode);assert(serializerNode);
+          const serializer=m.source(serializerNode);ordered(serializer,['const n=it-1;if(n<1||n>2000000)','charge(n);const out=wnOwnOutput(new Uint8Array(n))','line.length>n-pos','if(c>255)throw','if(pos!==n)throw','return out.buffer','catch(e){out.fill(0);throw e}','finally{rt.length=0}']);
+          const ledgerClass=m.nodes.find(n=>n.type==='ClassDeclaration'&&n.id?.name==='AllocationLedger');
+          const bootstrap=m.nodes.filter(n=>n.type==='AssignmentExpression'&&m.source(n)==='wnCompressionBootstrap=false');assert.equal(bootstrap.length,1);
+          const prefix=s.slice(ledgerClass.start,wrapperNode.end)+';'+m.source(bootstrap[0])+';';
+          const track=[];const U8=new Proxy(Uint8Array,{construct(t,args){const a=Reflect.construct(t,args,t);track.push(a);return a}});
+          const ctx=vm.createContext({Uint8Array:U8,Uint16Array,Uint32Array,Int32Array,ArrayBuffer});
+          vm.runInContext('const t={};'+prefix+'globalThis.__g2={AllocationLedger,wnUnicodeArray,wnCompressionArray,wnOwnedView,wnBorrowedCopy,wnOwnOutput,charge,withLedger:t.withAllocationLedger,arena:'+arenaFn+',serialize:(it,rt)=>('+serializer+')(),active:()=>[activeLedger,wnOwnedUnicode,wnPendingOutputs]};',ctx);
+          const api=ctx.__g2,L=api.AllocationLedger,zero=a=>a.every(x=>x===0),reset=()=>assert(Array.from(api.active()).every(x=>x===null));
+          const check=(name,ids,fn)=>{fn();reset();controls.push({name,verdict:'PASS',ids,scope:'Exact-source Node diagnostic; no browser replay'})};
+          const borrowIds=[295,306,307,308,309,310,311,312,384,385,386,399];
+          const chunkIds=[366,367,368,400];
+          check('owned_view_exact_range_zero_length_and_overlap',borrowIds.concat(chunkIds,[1,23,24]),()=>{
+           let a,b,view;const l=new L(24000000);api.withLedger(l,()=>{
+            a=api.wnUnicodeArray(U8,8);a.set([1,2,3,4,5,6,7,8]);b=api.wnUnicodeArray(U8,8);view=api.wnOwnedView(a,2,6);assert.equal(view.buffer,a.buffer);assert.deepEqual(Array.from(view),[3,4,5,6]);
+            const empty=api.wnOwnedView(a,8,8);assert.equal(empty.length,0);api.wnBorrowedCopy(b,view,2);assert.deepEqual(Array.from(b),[0,0,3,4,5,6,0,0]);api.wnBorrowedCopy(a,api.wnOwnedView(a,0,4),2);assert.deepEqual(Array.from(a),[1,2,1,2,3,4,7,8]);
+            const c=api.wnCompressionArray(U8,view);assert.notEqual(c.buffer,view.buffer);assert.deepEqual(Array.from(c),Array.from(view));
+            return 7;
+           });assert(zero(a)&&zero(b)&&zero(view));assert(l.used>0);
+          });
+          check('view_denies_unregistered_and_invalid_bounds',borrowIds.concat(chunkIds),()=>{
+           for(const bad of ['unregistered','negative','reversed','too-large','fraction','unknown-destination','destination-overrun']){
+            let a,b;const l=new L(24000000);
+            assert.throws(()=>api.withLedger(l,()=>{
+             a=api.wnUnicodeArray(U8,8);a.fill(9);b=api.wnUnicodeArray(U8,8);b.fill(7);
+             if(bad==='unregistered')api.wnOwnedView(new Uint8Array(8),0,1);
+             if(bad==='negative')api.wnOwnedView(a,-1,1);
+             if(bad==='reversed')api.wnOwnedView(a,4,3);
+             if(bad==='too-large')api.wnOwnedView(a,0,9);
+             if(bad==='fraction')api.wnOwnedView(a,0.5,2);
+             if(bad==='unknown-destination')api.wnBorrowedCopy(new Uint8Array(8),api.wnOwnedView(a,0,2),0);
+             if(bad==='destination-overrun')api.wnBorrowedCopy(b,api.wnOwnedView(a,0,4),6);
+            }),/GLOBAL_BUDGET|WORKNELY_UNCLASSIFIED_ALLOCATION/);assert(zero(a)&&zero(b));reset();
+           }
+          });
+          check('borrowed_view_cannot_be_committed_as_independent_unicode_output',borrowIds.concat(chunkIds),()=>{
+           let a,v;assert.throws(()=>api.withLedger(new L(24000000),()=>{a=api.wnUnicodeArray(U8,32);a.fill(12);v=api.wnOwnedView(a,0,32);return v}),/WORKNELY_TRANSFER_DENIED/);assert(zero(a)&&zero(v));
+          });
+          check('typed_owner_precharge_rejects_before_constructor_and_zeroes_after_fault',[1,23,24],()=>{
+           let start=track.length;assert.throws(()=>api.withLedger(new L(70),()=>api.wnUnicodeArray(U8,8)),/GLOBAL_BUDGET/);assert.equal(track.length,start);
+           assert.throws(()=>api.withLedger(new L(24000000),()=>api.wnUnicodeArray(U8,2000001)),/UNICODE_ALLOCATION_LIMIT/);
+           let a,c;assert.throws(()=>api.withLedger(new L(24000000),()=>{a=api.wnUnicodeArray(U8,8);a.fill(17);c=api.wnCompressionArray(U8,a);assert.notEqual(a.buffer,c.buffer);throw Error('CONTROLLED_STOP')}),/CONTROLLED_STOP/);assert(zero(a)&&zero(c));
+          });
+          check('arena_exact_bytes_and_handoff_or_fault_cleanup',[56,60,61,62,63],()=>{
+           for(const str of ['a','abc\xff','x'.repeat(2000000)]){
+            const before=track.length,out=api.withLedger(new L(24000000),()=>api.arena(str));assert(out instanceof ArrayBuffer&&out.byteLength===str.length);assert.equal(track.length,before+1);assert.equal(out,track.at(-1).buffer);assert.equal(new Uint8Array(out)[0],str.charCodeAt(0));
+           }
+           for(const str of ['', 'x'.repeat(2000001)]){const before=track.length;assert.throws(()=>api.withLedger(new L(24000000),()=>api.arena(str)),/PDF_SERIALIZATION_BUDGET/);assert.equal(track.length,before)}
+           let before=track.length;assert.throws(()=>api.withLedger(new L(24000000),()=>api.arena('a\u0100')),/BINARY/);assert.equal(track.length,before+1);assert(zero(track.at(-1)));
+           before=track.length;assert.throws(()=>api.withLedger(new L(2),()=>api.arena('abc')),/GLOBAL_BUDGET/);assert.equal(track.length,before);
+          });
+          check('serializer_exact_layout_and_exceptional_zeroization',[87,88,89],()=>{
+           let lines=['ab','c'],before=track.length;const out=api.withLedger(new L(24000000),()=>api.serialize(5,lines));assert.deepEqual(Array.from(new Uint8Array(out)),[97,98,10,99]);assert.equal(lines.length,0);assert.equal(out,track.at(-1).buffer);
+           for(const [it,rt] of [[4,['abc','d']],[4,['a\u0100b']],[5,['a']]]){before=track.length;assert.throws(()=>api.withLedger(new L(24000000),()=>api.serialize(it,rt)),/PDF_SERIALIZATION_BUDGET|BINARY/);assert.equal(track.length,before+1);assert(zero(track.at(-1)));assert.equal(rt.length,0)}
+           before=track.length;assert.throws(()=>api.withLedger(new L(24000000),()=>api.serialize(2000002,['x'])),/PDF_SERIALIZATION_BUDGET/);assert.equal(track.length,before);
+          });
+          check('commit_checkpoint_failure_revokes_owned_output',[25,26,56,88],()=>{
+           let out,calls=0;const l=new L(24000000,()=>{if(++calls===2)throw Error('FINAL_CHECKPOINT')});
+           assert.throws(()=>api.withLedger(l,()=>{out=api.arena('abc');return out}),/FINAL_CHECKPOINT/);assert(zero(new Uint8Array(out)));assert.equal(calls,2);
+          });
+          function exactRow(id,replacement=null,region=null){
+           const r=rows[id-1];assert(r.id===id&&r.semantic==='OPEN');let ns;
+           if(replacement!==null){
+            assert.equal(r.mapping,'CHANGED_BRACKETED_NOT_ACCEPTED');ns=m.nodes.filter(n=>['CallExpression','NewExpression'].includes(n.type)&&m.source(n)===replacement&&n.start>=r.from&&n.end<=r.to);
+           }else{
+            assert(['EXACT_UNIQUE_TOKEN_CONTEXT','TRANSFORMED_VIEW_UNIQUE_BRACKET'].includes(r.mapping));ns=m.nodes.filter(n=>n.start===r.candidateOffset&&n.type===r.candidateNodeType&&m.source(n)===r.candidateExpression);
+           }
+           assert.equal(ns.length,1,'row '+id);
+           if(region)assert(ns[0].start>=region.start&&ns[0].end<=region.end,'region '+id);
+           return [r,ns[0]];
+          }
+          const helperHashes=Object.fromEntries(names.map(n=>[n,sha(defsrc(n))]));
+          const ownershipScope='Pinned standard intrinsic semantics, trusted native renderer and synchronous allocation scope; ownership is of the exact target backing buffer, borrowed alias or scalar reservation. No physical GC timing claim, no claim of safety against foreign scripts or intrinsic tampering.';
+          function closePositive(r,n,kind,property,owner,normal,exception,additional){
+           const tests=controls.filter(c=>c.ids?.includes(r.id)).map(c=>c.name);assert(tests.length,'missing control for '+r.id);
+           Object.assign(r,{semantic:'PROVEN_SCOPED_JSPDF_LIFECYCLE',ownership:owner,bounds:'PROVEN_CHECKED_OWNER_OR_BUDGET_BOUND',normalRelease:normal,exceptionRelease:exception,jspdfLifecycleCertificate:{kind,property,nodeOffset:n.start,nodeEnd:n.end,expression:m.source(n),expressionSha256:sha(m.source(n)),sourceSha256:sha(s),helperHashes,wrapperSha256:sha(wrapper),controls:tests,scope:ownershipScope,...additional}});
+           positive.push(r.id);
+          }
+          for(const id of borrowIds.concat(chunkIds)){
+           const [r,n]=exactRow(id);assert(exactDirect(n,'wnOwnedView'));
+           let consumer=m.p.get(n);
+           if(id===400){assert(consumer.type==='ConditionalExpression'&&consumer.alternate===n);consumer=m.p.get(consumer);assert.equal(consumer.arguments[1].type,'ConditionalExpression');}
+           const borrow=borrowIds.includes(id);
+           assert(exactDirect(consumer,borrow?'wnBorrowedCopy':'wnCodecChunk'));
+           assert(id===400||consumer.arguments[1]===n);
+           closePositive(r,n,borrow?'IMMEDIATE_CHECKED_BORROWED_COPY':'IMMEDIATE_COPY_INTO_OWNED_CODEC_CHUNK',
+            'Exact view is created only after registered backing identity, range, and 64-byte precharge; used only as immediate argument to a non-retaining copy operation. Codec copy (if selected) receives separate tracked backing; no independent ownership of the view.',
+            'BORROWED_ALIAS_TO_REGISTERED_OWNER','NO_INDEPENDENT_BACKING; OWNER_WIPED_OR_FULL_OUTPUT_AUTHORIZED','NO_INDEPENDENT_BACKING; REGISTERED_OWNER_WIPED',{consumerOffset:consumer.start,consumerSha256:sha(m.source(consumer)),consumerHelper:borrow?'wnBorrowedCopy':'wnCodecChunk'});
+          }
+          for(const [id,replacement,name] of [[1,'new C(n)','wnUnicodeArray'],[23,null,'wnCompressionArray'],[24,null,'wnCompressionArray']]){
+           const [r,n]=exactRow(id,replacement,helpers[name].decls[0].init);
+           closePositive(r,n,'REGISTERED_TYPED_OWNER_OR_PRECHARGE','Checked type and length; runtime allocation preceded by scalar ledger charge, registered locally before returning; withAllocationLedger zeroizes registered internal typed arrays on both outcomes.',id===23?'SCALAR_LEDGER_NO_INDEPENDENT_BYTE_OWNER':'REGISTERED_TYPED_ARRAY_OWNER','OWNER_ZEROIZED_AT_SCOPE_EXIT','OWNER_ZEROIZED_ON_EXCEPTION',{helper:name});
+          }
+          for(const [id,replacement] of [[56,'new Uint8Array(capacity)'],[60,null],[61,null],[62,null],[63,null],[87,null],[88,'new Uint8Array(n)'],[89,null]]){
+           const isArena=id<80;const [r,n]=exactRow(id,replacement,isArena?outputFn.right:serializerNode);
+           const scalar=[62,87].includes(id),alias=id===60;
+           closePositive(r,n,isArena?'BOUNDED_PRIVATE_ARENA':'BOUNDED_BINARY_SERIALIZER','Exact output allocation/operation is scoped to an admitted string under the trusted renderer (Arena) or checked serialized length (binary serializer), with a 2,000,000-byte limit and precharge; owner registered before byte writes; exceptional output is wiped, success transfers full registered backing only.',
+           scalar?'SCALAR_LEDGER_NO_INDEPENDENT_BYTE_OWNER':alias?'BORROWED_VIEW_OF_PRIVATE_ARENA':'PRIVATE_REGISTERED_OUTPUT_OWNER',
+           'AUTHORIZED_FULL_OUTPUT_TRANSFER_OR_OWNER_ZEROIZATION','EXCEPTIONAL_OUTPUT_ZEROIZATION_AND_NO_TRANSFER',{regionSha256:sha(isArena?arenaFn:serializer)});
+          }
+          for(const [id,replacement] of [[25,'l.reserve(0)'],[26,'Object.getPrototypeOf(Uint8Array.prototype).fill.call(a,0)']]){
+           const [r,n]=exactRow(id,replacement,wrapperNode.right);
+           closePositive(r,n,'COMMIT_CHECKPOINT_AND_OWNER_WIPE','Final checkpoint occurs before commit; registered owners are wiped on every failed outcome; cleanup failures revoke pending output and reset owner registry. Physical memory reclamation is not asserted.',id===25?'SCALAR_LEDGER_NO_INDEPENDENT_BYTE_OWNER':'REGISTERED_OWNER_CLEANUP','NORMAL_OWNER_WIPE_OR_AUTHORIZED_OUTPUT','OUTPUT_REVOCATION_AND_OWNER_WIPE',{wrapperSourceSha256:sha(wrapper)});
+          }
+          const semantic={};for(const r of rows)semantic[r.semantic]=(semantic[r.semantic]||0)+1;
+          assert.equal(accepted.length,67);assert.equal(positive.length,29);assert.equal(semantic.OPEN,363);assert.equal(controls.length,35);
+          const result={schema:3,priorRun:51659967390,priorReportSha256:sha(fs.readFileSync(priorPath)),sourceRun:51657137398,candidateManifest:prior.candidateManifest,sourceSha256:sha(s),accepted,positive,controls,graph:{eligibleBindings:m.candidates.size,closedBindings:m.dead.size,iterations:m.iterations,closedReferenceFrontier:[...m.dependencies.values()]},semantic,rows,G2:'PARTIAL',releaseGate:'HOLD',candidateSourceChanges:0,browserReruns:0,scope:'Incremental target-level proof: unreachable targets have no allocation; positive targets have a scoped backing owner, checked range or ledger reservation and defined normal/exceptional lifecycle. Standard JavaScript lexical semantics and pinned trusted bundle. No direct eval, with, mutable or ambiguous candidate bindings, or static class initialization inference; private prototype setup assumes standard untampered prototypes. Node diagnostics execute the exact extracted helper/serializer source, not a browser or complete PDF. No proof for remaining unresolved mappings, unrelated allocations or physical garbage collection timing.'};
+          fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'g2-jspdf-semantic-closure.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(out,'g2-jspdf-summary.json'),JSON.stringify({G2:result.G2,releaseGate:result.releaseGate,semantic,accepted,positive,controls:controls.length,eligibleBindings:m.candidates.size,closedBindings:m.dead.size,iterations:m.iterations,candidateSourceChanges:0,browserReruns:0},null,2));
+          console.log(JSON.stringify({semantic,accepted,positive,controls:controls.length,eligibleBindings:m.candidates.size,closedBindings:m.dead.size,iterations:m.iterations}));
+          G2JS
+          node --expose-internals closure.cjs prior/g2-reachable-closure.json current out
+          python - <<'PYG2'
+          import json,os,collections
+          d=json.load(open('out/g2-jspdf-semantic-closure.json'))
+          p=json.load(open('prior/g2-reachable-closure.json'))
+          assert d['G2']=='PARTIAL' and d['releaseGate']=='HOLD'
+          assert len(d['rows'])==len(p['rows'])==604
+          assert d['semantic']['OPEN']==363
+          assert d['semantic']['PROVEN_UNREACHABLE_INTERPROCEDURAL']==67 and d['semantic']['PROVEN_SCOPED_JSPDF_LIFECYCLE']==29
+          assert len(d['accepted'])==67 and len(d['positive'])==29
+          assert set(d['accepted']).isdisjoint(d['positive'])
+          assert all(a==b for a,b in zip(p['rows'],d['rows']) if a['semantic']!='OPEN')
+          assert len(d['controls'])==35 and all(c['verdict']=='PASS' for c in d['controls'])
+          assert d['browserReruns']==d['candidateSourceChanges']==0
+          files=dict(collections.Counter(r['file'] for r in d['rows'] if r['semantic']=='OPEN'))
+          assert files=={'jspdf-derived.js':337,'native-renderer.js':20,'coordinator.js':2,'pdf-ui.js':4}
+          print(json.dumps({k:d[k] for k in ['G2','releaseGate','semantic','accepted','positive','browserReruns','candidateSourceChanges']}))
+          print(json.dumps({'remainingByFile':files}))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## G2 PARTIAL — Release HOLD\n\n241/604 target properties demonstrated; 363 OPEN (337 jsPDF). 67 new unreachability certificates and 29 scoped lifecycle certificates. 35 new controls. No browser reruns or candidate source changes.\n')
+          PYG2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: g2-jspdf-semantic-closure-evidence
+          path: /tmp/g2-jspdf/out/
+          if-no-files-found: error
