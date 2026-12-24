@@ -1,0 +1,554 @@
+name: G2 jsPDF Reachable Allocation and Anchor Reconciliation
+on:
+  workflow_dispatch:
+  push:
+    branches: [security/g2-semantic-closure]
+    paths: ['.github/workflows/g2-jspdf-anchor-reconciliation.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-jsPDF-reconciliation:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve accepted G2 register and immutable historical and current sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/g2-anchor/{prior,historical,current,out}
+          cd /tmp/g2-anchor
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/17799260617/zip > prior.zip
+          echo '6fba2ae18aafef5619a04d4451a2709d4cb29f33cc658ceea23cfd76dfc9e734  prior.zip' | sha256sum -c
+          unzip -q prior.zip -d prior
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16934033763/zip > historical.zip
+          echo 'e5bf94fcb63d34ca4e8820d74abee96075a146b6a4a7deb8e2f2d45d0665b01a  historical.zip' | sha256sum -c
+          unzip -q historical.zip -d historical
+          for item in 'chromium:17795444907:2872b6a023ddfa4a5c99cb42a48c5568d7f51ca539f7e35cf646b9f4819e81fc' 'firefox:17796949742:310ea1384dfffd4cea483e37920a689da969fccc695d23927aa1a02315d33237' 'webkit:17796879848:8cc2d7c1a3914d26dd6bcdcc4fdf679063fab91fa234c6387f8bb8662af04982'; do
+            IFS=: read -r engine id digest <<< "$item"
+            gh api "repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/$id/zip" > "$engine.zip"
+            echo "$digest  $engine.zip" | sha256sum -c
+            mkdir -p "current/$engine"
+            unzip -q "$engine.zip" -d "current/$engine"
+            echo "9c859977f0efdb3a4d524b0000861313df65d74cd96110727cbf6462c2181a2b  current/$engine/source-jspdf-derived.js" | sha256sum -c
+            python -c 'import json,sys; assert json.load(open(sys.argv[1]))["status"]=="PASS"' "current/$engine/summary.json"
+          done
+          echo 'f7c20bce6f32a3f131a393dc8ee1cfe7952c6b168c7c128f976ad34ed9abba4b  historical/candidate/jspdf-derived.js' | sha256sum -c
+      - name: Reconcile atomic historical anchors and certify new scoped target properties
+        run: |
+          set -euo pipefail
+          cd /tmp/g2-anchor
+          cat > reconcile.cjs <<'G2JS'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),vm=require('node:vm');
+          const acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const [priorPath,basePath,currentPath,out]=process.argv.slice(2);
+          const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const prior=read(priorPath);
+          assert.equal(sha(fs.readFileSync(priorPath)),'54521ac05694c5d74215e07b82bb4dc3fbe5e41196ecf83bfe8d13122c41d30a');
+          assert.equal(prior.rows.length,604);assert.equal(prior.semantic.OPEN,363);
+          const file='jspdf-derived.js',oldS=fs.readFileSync(basePath,'utf8'),s=fs.readFileSync(currentPath,'utf8');
+          assert.equal(sha(oldS),'f7c20bce6f32a3f131a393dc8ee1cfe7952c6b168c7c128f976ad34ed9abba4b');
+          assert.equal(sha(s),prior.candidateManifest[file]);assert.equal(sha(s),'9c859977f0efdb3a4d524b0000861313df65d74cd96110727cbf6462c2181a2b');
+          function analyze(s){
+           const tree=acorn.parse(s,{ecmaVersion:'latest',sourceType:'script'}),nodes=[],p=new Map(),edges=new Map(),scopes=new Map(),declIds=new Set(),bindings=[],allScopes=[];
+           const source=n=>s.slice(n.start,n.end);
+           const fn=n=>n&&['FunctionDeclaration','FunctionExpression','ArrowFunctionExpression'].includes(n.type);
+           const cls=n=>n&&['ClassDeclaration','ClassExpression'].includes(n.type);
+           const scope=(parent,kind,node)=>{const a={parent,kind,node,bindings:new Map()};allScopes.push(a);return a};
+           const root=scope(null,'program',tree);
+           const bind=(sc,id,decl,kind,init)=>{if(!id||id.type!=='Identifier')return;declIds.add(id);let b=sc.bindings.get(id.name);if(!b){b={name:id.name,scope:sc,decls:[],refs:[],writes:[],possibleAmbiguity:false};sc.bindings.set(id.name,b);bindings.push(b)}b.decls.push({id,decl,kind,init});return b};
+           function pattern(sc,n,decl,kind,init){
+            if(!n)return;
+            switch(n.type){
+             case 'Identifier':bind(sc,n,decl,kind,init);break;
+             case 'RestElement':pattern(sc,n.argument,decl,kind,null);break;
+             case 'AssignmentPattern':pattern(sc,n.left,decl,kind,null);break;
+             case 'ArrayPattern':for(const v of n.elements)pattern(sc,v,decl,kind,null);break;
+             case 'ObjectPattern':for(const v of n.properties)pattern(sc,v.type==='RestElement'?v.argument:v.value,decl,kind,null);break;
+            }
+           }
+           const varScope=sc=>{while(sc.kind!=='function'&&sc.kind!=='program')sc=sc.parent;return sc};
+           function visit(n,par,edge,sc){
+            if(!n||typeof n.type!=='string')return;
+            nodes.push(n);p.set(n,par);edges.set(n,edge);
+            const old=sc;
+            if(fn(n)){
+             if(n.type==='FunctionDeclaration'&&n.id){
+              let target=sc,kind='function';
+              if(par?.type==='BlockStatement'&&fn(p.get(par))&&p.get(par).body===par)target=varScope(sc);
+              else if(par?.type!=='Program'){kind='annexB-ambiguous';target=varScope(sc);bind(sc,n.id,n,kind,n)}
+              bind(target,n.id,n,kind,n);
+             }
+             sc=scope(sc,'function',n);
+             if(n.type==='FunctionExpression'&&n.id)bind(sc,n.id,n,'self',n);
+             for(const a of n.params)pattern(sc,a,n,'parameter',null);
+            }else if(cls(n)){
+             if(n.type==='ClassDeclaration'&&n.id)bind(sc,n.id,n,'class',n);
+             sc=scope(sc,'class',n);
+             if(n.id)bind(sc,n.id,n,'class-self',n);
+            }else if(n.type==='BlockStatement'){
+             // Direct function body shares var/parameter binding domain; lexical conflicts
+             // are conservatively treated as redeclarations, never as dead candidates.
+             if(!(fn(par)&&par.body===n))sc=scope(sc,'block',n);
+            }else if(['ForStatement','ForInStatement','ForOfStatement','SwitchStatement'].includes(n.type))sc=scope(sc,'block',n);
+            else if(n.type==='CatchClause'){sc=scope(sc,'catch',n);pattern(sc,n.param,n,'catch-param',null)}
+            if(n.type==='VariableDeclaration')for(const d of n.declarations)pattern(n.kind==='var'?varScope(sc):sc,d.id,d,n.kind,d.id.type==='Identifier'?d.init:null);
+            scopes.set(n,sc);
+            for(const [k,v] of Object.entries(n)){if(Array.isArray(v))for(const x of v)visit(x,n,k,sc);else if(v&&typeof v==='object')visit(v,n,k,sc)}
+           }
+           visit(tree,null,null,root);
+           const directEval=nodes.some(n=>n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='eval');
+           const withStatement=nodes.some(n=>n.type==='WithStatement');
+           assert(!directEval&&!withStatement,'dynamic lexical scope is not supported');
+           function ref(n){if(n.type!=='Identifier'||declIds.has(n))return false;
+            const par=p.get(n),k=edges.get(n);
+            if(!par)return false;
+            if(['MemberExpression','Property','MethodDefinition','PropertyDefinition'].includes(par.type)&&!par.computed&&(k==='property'||k==='key'))return false;
+            if(['LabeledStatement','BreakStatement','ContinueStatement','MetaProperty'].includes(par.type))return false;
+            return true;
+           }
+           function isWrite(n){let a=n,par=p.get(a);while(par&&['ArrayPattern','ObjectPattern','Property','RestElement','AssignmentPattern'].includes(par.type)){if(par.type==='Property'&&edges.get(a)!=='value')return false;if(par.type==='AssignmentPattern'&&edges.get(a)!=='left')return false;a=par;par=p.get(a)}
+            return Boolean(par&&((par.type==='AssignmentExpression'&&par.left===a)||(par.type==='UpdateExpression'&&par.argument===a)||(['ForInStatement','ForOfStatement'].includes(par.type)&&par.left===a)));
+           }
+           function inDefault(n){let a=n;for(let q=p.get(a);q;a=q,q=p.get(q)){if(fn(q)){if(edges.get(a)==='params')return true;break}}return false}
+           function inSwitchDiscriminant(n){let a=n;for(let q=p.get(a);q;a=q,q=p.get(q)){if(q.type==='SwitchStatement'&&q.discriminant===a)return true;if(fn(q))break}return false}
+           const resolved=new Map();
+           for(const n of nodes.filter(ref)){let first=null;const candidates=[];for(let sc=scopes.get(n);sc;sc=sc.parent){const b=sc.bindings.get(n.name);if(b){first??=b;candidates.push(b);if(!inDefault(n)&&!inSwitchDiscriminant(n)&&!b.decls.some(d=>d.kind==='annexB-ambiguous'))break}}
+            if(first)resolved.set(n,first);
+            for(const b of candidates){b.refs.push(n);if(isWrite(n))b.writes.push(n);if(candidates.length>1)b.possibleAmbiguity=true}
+           }
+           // No binding proof depends on a direct eval, or a mutated/ambiguous name.
+           const reject=bindings.find(b=>b.name==='wnRejectUnclassifiedAllocation'&&b.decls.length===1&&b.decls[0].kind==='function');
+           if(reject){assert(!reject.writes.length&&!reject.possibleAmbiguity);const f=reject.decls[0].init;assert(f.body.body.at(-1).type==='ThrowStatement');assert.equal(source(f.body.body.at(-1)),'throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")');}
+           const isDirectReject=n=>Boolean(reject&&n?.type==='CallExpression'&&!n.optional&&n.callee.type==='Identifier'&&resolved.get(n.callee)===reject);
+           function optionalSpine(n){if(!n)return false;if(n.type==='ChainExpression'||n.optional)return true;if(n.type==='MemberExpression')return optionalSpine(n.object);if(n.type==='CallExpression')return optionalSpine(n.callee);return false}
+           function mustThrow(n){if(!n)return false;if(isDirectReject(n))return true;
+            switch(n.type){
+             case 'SequenceExpression':return n.expressions.some(mustThrow);
+             case 'AssignmentExpression':return ['=','+=','-=','*=','/=','%=','**=','<<=','>>=','>>>=','&=','|=','^='].includes(n.operator)&&mustThrow(n.right);
+             case 'BinaryExpression':return mustThrow(n.left)||mustThrow(n.right);
+             case 'UnaryExpression':return ['void','typeof','!','~','+','-'].includes(n.operator)&&mustThrow(n.argument);
+             case 'ConditionalExpression':return mustThrow(n.test)||(mustThrow(n.consequent)&&mustThrow(n.alternate));
+             case 'LogicalExpression':return mustThrow(n.left);
+             case 'ArrayExpression':return n.elements.some(v=>v&&v.type!=='SpreadElement'&&mustThrow(v));
+             case 'CallExpression':case 'NewExpression':return !optionalSpine(n)&&(mustThrow(n.callee)||n.arguments.some(v=>v.type!=='SpreadElement'&&mustThrow(v)))&&n.callee.type!=='ChainExpression';
+             default:return false;
+            }
+           }
+           function abrupt(st){if(!st)return false;switch(st.type){
+            case 'ThrowStatement':case 'ReturnStatement':return true;
+            case 'ExpressionStatement':return mustThrow(st.expression);
+            case 'VariableDeclaration':return st.declarations.some(d=>mustThrow(d.init));
+            case 'BlockStatement':return st.body.some(abrupt);
+            case 'IfStatement':return mustThrow(st.test)||Boolean(st.alternate&&abrupt(st.consequent)&&abrupt(st.alternate));
+            default:return false;
+           }}
+           const abruptMemo=new Map();
+           function controlProof(n){
+            if(abruptMemo.has(n))return abruptMemo.get(n);
+            let child=n,ans=null;
+            for(let q=p.get(child);q;child=q,q=p.get(q)){
+             // Hoisted function declarations can be invoked from BEFORE the guard; only
+             // crossing function expressions (which have to be evaluated) is permitted.
+             if(child.type==='FunctionDeclaration')break;
+             // Do not infer direct unreachable from a class declaration's position for
+             // methods via hoisting; conservatively stop at the class boundary.
+             if(child.type==='ClassDeclaration')break;
+             if(q.type==='BlockStatement'||q.type==='Program'){
+              const i=q.body.indexOf(child);if(i>=0){const st=q.body.slice(0,i).find(abrupt);if(st){ans={rule:'UNCONDITIONAL_ABRUPT_PRECEDING_STATEMENT',guard:st,region:q};break}}
+             }
+             if(q.type==='SequenceExpression'){const i=q.expressions.indexOf(child);if(i>=0){const g=q.expressions.slice(0,i).find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_SEQUENCE_OPERAND',guard:g,region:q};break}}}
+             if(q.type==='VariableDeclaration'){const i=q.declarations.indexOf(child);if(i>=0){const g=q.declarations.slice(0,i).find(d=>mustThrow(d.init));if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_INITIALIZER',guard:g,region:q};break}}}
+             if((q.type==='CallExpression'||q.type==='NewExpression')&&!q.optional&&!q.callee.optional&&q.callee.type!=='ChainExpression'){
+              const i=q.arguments.indexOf(child);
+              if(i>=0){const g=[q.callee,...q.arguments.slice(0,i)].find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_CALL_OPERAND',guard:g,region:q};break}}
+             }
+             if(q.type==='ArrayExpression'){const i=q.elements.indexOf(child);if(i>=0){const g=q.elements.slice(0,i).find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_ARRAY_OPERAND',guard:g,region:q};break}}}
+             if(q.type==='ForStatement'&&q.init&&child!==q.init&&(q.init.type==='VariableDeclaration'?abrupt(q.init):mustThrow(q.init))){ans={rule:'ALWAYS_THROWING_LOOP_INITIALIZER',guard:q.init,region:q};break}
+             if(q.type==='BinaryExpression'&&child===q.right&&mustThrow(q.left)){ans={rule:'ALWAYS_THROWING_LEFT_OPERAND',guard:q.left,region:q};break}
+             // A finally or catch can execute after an abrupt try body, so we never
+             // derive a proof from a sibling try block. Optional-chain branches likewise.
+            }
+            abruptMemo.set(n,ans);return ans;
+           }
+           const candidates=new Map(),entryOwners=new Map(),setupRefs=new Map();
+           function prototypeSetup(ref){
+            const first=p.get(ref),second=p.get(first),assign=p.get(second);
+            if(first?.type!=='MemberExpression'||first.object!==ref||first.computed||first.optional||first.property.name!=='prototype')return null;
+            if(second?.type!=='MemberExpression'||second.object!==first||second.computed||second.optional||second.property.type!=='Identifier'||['__proto__','constructor'].includes(second.property.name))return null;
+            if(assign?.type!=='AssignmentExpression'||assign.operator!=='='||assign.left!==second||!fn(assign.right)||assign.right.type==='ArrowFunctionExpression')return null;
+            // Assignment value must be discarded; it must not escape through a nested
+            // expression, variable binding, or return. A sequence's non-final operand
+            // also discards its value. Walk only these explicit loss-of-value positions.
+            const outer=p.get(assign);
+            if(!(outer?.type==='ExpressionStatement'||(outer?.type==='SequenceExpression'&&outer.expressions.indexOf(assign)<outer.expressions.length-1)))return null;
+            return {method:second.property.name,assignment:assign,region:assign.right};
+           }
+           for(const b of bindings){
+            if(b.scope.kind==='program'||b.decls.length!==1||b.writes.length||b.possibleAmbiguity)continue;
+            const d=b.decls[0],v=d.init;
+            if(!v||!['function','var','let','const','class'].includes(d.kind))continue;
+            if(fn(v)){
+             const setups=b.refs.map(ref=>[ref,prototypeSetup(ref)]).filter(x=>x[1]);
+             const regions=[v,...setups.map(x=>x[1].region)];
+             candidates.set(b,{binding:b,node:v,regions,type:'function'});
+             for(const region of regions)entryOwners.set(region,b);
+             for(const [ref,setup] of setups)setupRefs.set(ref,{binding:b,...setup});
+            }else if(cls(v)){
+             // No static field/block or computed key may cause a method invocation at
+             // class initialization. Only method execution regions are candidates.
+             if(v.body.body.some(e=>e.computed||e.type==='StaticBlock'||(e.type==='PropertyDefinition'&&e.static)||!['MethodDefinition','PropertyDefinition'].includes(e.type)))continue;
+             const regions=v.body.body.filter(e=>e.type==='MethodDefinition'||(e.type==='PropertyDefinition'&&e.value)).map(e=>e.value).filter(Boolean);
+             if(!regions.length)continue;
+             candidates.set(b,{binding:b,node:v,regions,type:'class-methods'});for(const q of regions)entryOwners.set(q,b);
+            }
+           }
+           function containingCandidates(n){const owners=[];for(let q=n;q;q=p.get(q)){const b=entryOwners.get(q);if(b)owners.push(b)}return owners}
+           // Greatest fixed point: discard any candidate having a lexically reachable
+           // reference outside the remaining candidate execution regions. No root
+           // can acquire a function/class in the resulting closed set. Recursive SCCs
+           // are allowed only if their full incoming reference frontier is closed.
+           const dead=new Set(candidates.keys()),dependencies=new Map();let iterations=0,changed=true;
+           while(changed){changed=false;iterations++;for(const b of [...dead]){
+             const live=b.refs.find(n=>setupRefs.get(n)?.binding!==b&&!controlProof(n)&&!containingCandidates(n).some(x=>dead.has(x)));
+             if(live){dead.delete(b);changed=true}
+           }}
+           for(const b of dead){
+            const refs=b.refs.map(n=>{const setup=setupRefs.get(n);if(setup?.binding===b)return {offset:n.start,kind:'PRIVATE_PROTOTYPE_METHOD_SETUP_ONLY',method:setup.method,assignmentOffset:setup.assignment.start,assignmentSha256:sha(source(setup.assignment))};const c=controlProof(n);if(c)return {offset:n.start,kind:'CONTROL_DEAD',guard:c.guard.start};const o=containingCandidates(n).filter(x=>dead.has(x));assert(o.length);return {offset:n.start,kind:'DEAD_BINDING_REGION',owners:o.map(x=>x.decls[0].id.start)}});
+            dependencies.set(b,{name:b.name,bindingOffset:b.decls[0].id.start,definitionOffset:candidates.get(b).node.start,definitionSha256:sha(source(candidates.get(b).node)),type:candidates.get(b).type,references:refs});
+           }
+           function proof(n){
+            const c=controlProof(n);if(c)return {rule:c.rule,guardOffset:c.guard.start,guardSha256:sha(source(c.guard)),regionOffset:c.region.start,regionSha256:sha(source(c.region))};
+            const b=containingCandidates(n).find(x=>dead.has(x));if(b)return {rule:'CLOSED_LEXICAL_REFERENCE_FRONTIER',bindingOffset:b.decls[0].id.start,name:b.name,certificate:dependencies.get(b)};
+            return null;
+           }
+           return {nodes,source,proof,dead,dependencies,candidates,iterations,tree,p,controlProof,bindings,resolved};
+          }
+
+          const m=analyze(s);
+          function historicalModel(s){const nodes=[],p=new Map();const ast=acorn.parse(s,{ecmaVersion:'latest'});function walk(n,q){if(!n||!n.type)return;nodes.push(n);p.set(n,q);for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(x=>walk(x,n));else if(v&&typeof v==='object')walk(v,n)}}walk(ast,null);return {nodes,p,source:n=>s.slice(n.start,n.end)}}
+          const o=historicalModel(oldS),rows=prior.rows.map(r=>({...r}));
+          const open=rows.filter(r=>r.file===file&&r.semantic==='OPEN'&&!['EXACT_UNIQUE_TOKEN_CONTEXT','TRANSFORMED_VIEW_UNIQUE_BRACKET'].includes(r.mapping));assert.equal(open.length,57);
+          const reconciled=[],duplicate=[],accepted=[],controls=[];
+          const fn=n=>/Function/.test(n?.type??'')||n?.type==='ArrowFunctionExpression';
+          function anc(a,n,pred){for(let q=n;q;q=a.p.get(q))if(pred(q))return q;return null}
+          function region(a,n){return {type:n.type,offset:n.start,end:n.end,sha256:sha(a.source(n))}}
+          function getOld(r){assert.equal(oldS.slice(r.historical.offset,r.historical.offset+r.historical.expression.length),r.historical.expression);const ns=o.nodes.filter(n=>n.start===r.historical.offset&&n.end===n.start+r.historical.expression.length&&['CallExpression','NewExpression','MemberExpression'].includes(n.type));assert.equal(ns.length,1,'old '+r.id);return ns[0]}
+          function at(a,offset,expr){const ns=a.nodes.filter(n=>n.start===offset&&a.source(n)===expr&&['CallExpression','NewExpression','AssignmentExpression','MemberExpression'].includes(n.type));assert.equal(ns.length,1,'exact '+offset+' '+expr);return ns[0]}
+          function findOne(a,expr,within=null,type=null){const ns=a.nodes.filter(n=>a.source(n)===expr&&(!type||n.type===type)&&(!within||n.start>=within.start&&n.end<=within.end));assert.equal(ns.length,1,'find '+expr+' '+ns.length);return ns[0]}
+          function assignFn(a,label){const ns=a.nodes.filter(n=>n.type==='AssignmentExpression'&&a.source(n.left)===label&&fn(n.right));assert.equal(ns.length,1,label);return ns[0]}
+          function namedFn(a,name){const ns=a.nodes.filter(n=>n.type==='FunctionDeclaration'&&n.id?.name===name);assert.equal(ns.length,1,name);return ns[0]}
+          function variable(a,name,offset=null){const ns=a.nodes.filter(n=>n.type==='VariableDeclarator'&&n.id.type==='Identifier'&&n.id.name===name&&(offset===null||n.start===offset));assert.equal(ns.length,1,name+' '+offset);return ns[0]}
+          function nearestVar(a,n){return anc(a,n,q=>q.type==='VariableDeclarator')}
+          function nearestFn(a,n){return anc(a,n,fn)}
+          function rec(r,oldNode,newNodes,rule,oldRegion,newRegion,extra={}){
+           assert.equal(r.semantic,'OPEN');assert(oldRegion.start<=oldNode.start&&oldRegion.end>=oldNode.end);
+           assert(newNodes.every(n=>n.start>=newRegion.start&&n.end<=newRegion.end));
+           r.historicalReconciliation={rule,oldTarget:region(o,oldNode),oldRegion:region(o,oldRegion),newRegion:region(m,newRegion),candidateTargets:newNodes.map(n=>({...region(m,n),expression:m.source(n)})),...extra};
+           if(newNodes.length===1){const n=newNodes[0];r.candidateOffset=n.start;r.candidateExpression=m.source(n);r.candidateNodeType=n.type}
+           r.mapping='RECONCILED_'+rule;reconciled.push(r.id);return r;
+          }
+          function close(r,status,owner,bounds,normal,exception,proof){assert.equal(r.semantic,'OPEN');Object.assign(r,{semantic:status,ownership:owner,bounds,normalRelease:normal,exceptionRelease:exception,reconciliationCertificate:{sourceSha256:sha(s),...proof}});accepted.push(r.id)}
+          function closeRemoved(r,why){close(r,'PROVEN_HISTORICAL_OPERATION_REMOVED','NO_TARGET_ALLOCATION','NOT_APPLICABLE_REMOVED_TARGET','NO_TARGET_ALLOCATION','NO_TARGET_ALLOCATION',{rule:why,scope:'Exact historical operation removed from its identified implementation; does not certify allocations in replacement or unrelated code.'})}
+          const exactOffsets={15:9938,20:10687,22:11176,70:39108,250:186418,270:209954,271:209998,284:216221,285:216317,286:216423,287:216499,288:216584,289:216632,290:216679,291:216727,292:216775,293:216822,304:223122,352:241401,353:241462,369:247183,370:247312,371:247443,372:247598,404:265345,405:265394,406:265490,407:265539,408:265588,415:266513,457:281948,459:282587,537:434023,549:449264};
+          const staticIDs=[270,271,284,285,286,287,288,289,290,291,292,293,304,352,353,369,370,371,372,404,405,406,407,408,415];
+          const staticNames={270:'t',271:'Le',284:'Pe',285:'Fe',286:'Ie',287:'Ce',288:'je',289:'Ee',290:'Oe',291:'Be',292:'Me',293:'Re',304:'hn',353:'br',369:'Br',370:'Mr',371:'Rr',372:'Tr',404:'Qi',405:'ta',406:'na',407:'ra',408:'ia',415:'la'};
+          function bindingForDecl(a,decl){const b=a.bindings.filter(b=>b.decls.length===1&&b.decls[0].decl===decl);assert.equal(b.length,1,'binding '+decl.start);assert(!b[0].possibleAmbiguity&&!b[0].writes.length);return b[0]}
+          function helper(name){const b=m.bindings.filter(b=>b.name===name&&b.decls.length===1&&b.decls[0].kind==='function'&&b.decls[0].init?.type==='FunctionDeclaration'&&b.decls[0].id.start<15000);assert.equal(b.length,1,name);assert(!b[0].writes.length&&!b[0].possibleAmbiguity);return b[0]}
+          const H=Object.fromEntries(['charge','wnUnicodeArray','wnCompressionArray','wnOwnedView','wnRequireLedger','wnStaticOnly','wnBootstrapOnly','wnRejectUnclassifiedAllocation','wnIndirectKeys'].map(name=>[name,helper(name)]));
+          function isCall(n,name){return n?.type==='CallExpression'&&!n.optional&&n.callee.type==='Identifier'&&m.resolved.get(n.callee)===H[name]}
+          function hd(name){return H[name].decls[0].init}
+          function exactStaticGuard(n){const p=m.p.get(n);assert.equal(p.type,'SequenceExpression');assert.equal(p.expressions.length,2);assert(p.expressions[1]===n&&isCall(p.expressions[0],'wnStaticOnly'));return p.expressions[0]}
+          for(const r of open){
+           if([19,21].includes(r.id)){
+            assert.equal(r.historical.expression.length,500);
+            const oldRoot=o.nodes.find(n=>n.type==='CallExpression'&&n.start===r.historical.offset&&o.source(n).startsWith(r.historical.expression));
+            const newRoot=m.nodes.find(n=>n.type==='CallExpression'&&n.start===r.historical.offset&&m.source(n).startsWith(r.historical.expression));assert(oldRoot&&newRoot&&r.historical.expression===rows[18].historical.expression&&r.historical.expression===rows[20].historical.expression);
+            r.historicalReconciliation={rule:'NON_ATOMIC_DUPLICATE_UMD_PREFIX',oldRegion:region(o,oldRoot),newRegion:region(m,newRoot),prefixLength:500,duplicateIds:[19,21],reason:'The register stored the identical truncated outer factory invocation for two different categories. No unique atomic resource operation can be identified. Remains OPEN; preserve denominator.'};
+            duplicate.push(r.id);continue;
+           }
+           const old=getOld(r);
+           if(exactOffsets[r.id]){
+            const n=at(m,exactOffsets[r.id],r.historical.expression);
+            let a,b,extra={};
+            if(staticIDs.includes(r.id)){
+             const g=exactStaticGuard(n);
+             if(r.id===352){a=anc(o,old,x=>x.type==='CallExpression'&&o.source(x.callee)==='String.fromCharCode.apply');b=anc(m,n,x=>x.type==='CallExpression'&&m.source(x.callee)==='String.fromCharCode.apply');assert(a&&b&&b.arguments[1]===m.p.get(n));}
+             else{a=nearestVar(o,old);b=nearestVar(m,n);assert(a&&b&&a.id.name===staticNames[r.id]&&b.id.name===staticNames[r.id]);}
+             extra={guard:region(m,g),declarator:staticNames[r.id]??'fromCharCode probe'};
+            }else if([15,20,22,250].includes(r.id)){
+             const name={15:'wnBoundedJoin',20:'charge',22:'wnCompressionArray',250:'xe'}[r.id];a=nearestFn(o,old);b=nearestFn(m,n);assert(a.id?.name===name&&b.id?.name===name);
+             if(r.id===15){assert.equal(o.p.get(old).type,'ReturnStatement');assert(m.source(b).includes('if(!activeLedger){wnBootstrapOnly();return a.join(sep);}'));}
+             if(r.id===22){assert.equal(o.p.get(old).type,'ReturnStatement');assert(m.source(b).includes('if(wnCompressionBootstrap&&!activeLedger)'));assert.equal(m.p.get(n).type,'ReturnStatement');}
+            }else if(r.id===70){a=nearestFn(o,old);b=nearestFn(m,n);assert(a.id.name==='t'&&b.id.name==='t'&&nearestVar(o,a).id.name==='Wt'&&nearestVar(m,b).id.name==='Wt');assert.equal(o.p.get(old).type,'ReturnStatement');assert.equal(m.p.get(n).type,'ReturnStatement');}
+            else if([457,459].includes(r.id)){const label=r.id===457?'this.decodeAndBlitFrameBGRA':'this.decodeAndBlitFrameRGBA';a=assignFn(o,label);b=assignFn(m,label);assert.equal(o.source(a),m.source(b));}
+            else if([537,549].includes(r.id)){a=nearestFn(o,old);b=nearestFn(m,n);assert(o.source(o.p.get(a).left)==='e.prototype.encode'&&m.source(m.p.get(b).left)==='e.prototype.encode');assert(nearestVar(o,old).id.name==='v'&&nearestVar(m,n).id.name==='v');}
+            else throw Error('unhandled exact '+r.id);
+            rec(r,old,[n],staticIDs.includes(r.id)?'STATIC_GUARD_SAME_EXPRESSION':'STRUCTURAL_SAME_EXPRESSION',a,b,extra);
+            if([250,457,459].includes(r.id)){const p=m.proof(n);assert(p,'unreachable '+r.id);close(r,'PROVEN_RECONCILED_UNREACHABLE','NOT_APPLICABLE_NO_TARGET_ALLOCATION','NOT_APPLICABLE_UNREACHABLE','NO_TARGET_ALLOCATION','NO_TARGET_ALLOCATION',{...p,rule:'RECONCILED_EXACT_TARGET_AND_'+p.rule})}
+            continue;
+           }
+           if(r.id>=28&&r.id<=33){
+            const first=o.nodes.find(n=>n.type==='FunctionDeclaration'&&n.start===11226)||o.nodes.find(n=>n.type==='FunctionDeclaration'&&o.source(n).startsWith('function o(t,e,n){var r=new XMLHttpRequest'));
+            const cOld=variable(o,'c',11720),cNew=variable(m,'c',16199);assert(first&&old.start>=first.start&&old.end<=cOld.end);
+            const oldStart=first.start,oldEnd=o.p.get(cOld).end,newStart=m.p.get(cNew).start,newEnd=m.p.get(cNew).end;
+            assert.equal(oldS.slice(oldStart-80,oldStart),s.slice(newStart-80,newStart));assert.equal(oldS.slice(oldEnd,oldEnd+130),s.slice(newEnd,newEnd+130));
+            assert.equal(m.source(cNew.init),'function(){throw Error("WORKNELY_EXPORT_MODE")}');
+            assert(!m.nodes.some(n=>m.source(n)===r.historical.expression&&n.type===old.type));
+            const oldRegion={type:'CONTIGUOUS_REMOVED_API_REGION',start:oldStart,end:oldEnd},newRegion=m.p.get(cNew);
+            rec(r,old,[],'REMOVED_FILE_SAVER_REGION',oldRegion,newRegion,{beforeAnchorSha256:sha(oldS.slice(oldStart-80,oldStart)),afterAnchorSha256:sha(oldS.slice(oldEnd,oldEnd+130))});closeRemoved(r,'REPLACED_FILE_SAVER_BY_DENY_ONLY');continue;
+           }
+           if(r.id>=92&&r.id<=96){
+            const a=o.nodes.find(n=>n.type==='AssignmentExpression'&&o.source(n.left)==='w.output'),b=m.nodes.find(n=>n.type==='AssignmentExpression'&&m.source(n.left)==='w.output');assert(a&&b);
+            assert.equal(m.source(b),'w.output=w.__private__.output=function(t){wnRequireLedger();if(t!=="arraybuffer")throw Error("WORKNELY_EXPORT_MODE");return ke(true)}');
+            assert.equal(oldS.slice(a.start-80,a.start),s.slice(b.start-80,b.start));assert.equal(oldS.slice(a.end,a.end+100),s.slice(b.end,b.end+100));
+            assert(!m.nodes.some(n=>n.start>=b.start&&n.end<=b.end&&m.source(n)===r.historical.expression));
+            rec(r,old,[],'REMOVED_LEGACY_OUTPUT_MODE',a,b);closeRemoved(r,'ARRAYBUFFER_ONLY_REPLACEMENT');continue;
+           }
+           if([121,136].includes(r.id)){
+            const label=r.id===121?'w.save':'T.addField',a=assignFn(o,label),b=assignFn(m,label);
+            assert.equal(m.source(b.right),r.id===121?'function(){throw Error("WORKNELY_EXPORT_MODE")}':'function(t){throw Error("WORKNELY_INTERACTIVE_PDF_UNSUPPORTED")}');
+            rec(r,old,[],'REMOVED_DENY_ONLY_API_BODY',a,b);closeRemoved(r,'DENY_ONLY_REPLACEMENT');continue;
+           }
+           if(r.id===160){
+            const a=nearestFn(o,old),b=m.nodes.find(n=>n.type==='FunctionExpression'&&m.source(n)==='function(){Object.defineProperty(this,"context2d",{get:function(){throw Error("WORKNELY_UNSUPPORTED_PDF_PATH")}})}');assert(a&&b);
+            const ao=anc(o,a,n=>n.type==='CallExpression'&&o.source(n.callee)==='wnBoundedGrowth'),bo=anc(m,b,n=>n.type==='CallExpression'&&m.source(n.callee)==='wnBoundedGrowth');assert(ao&&bo&&o.source(ao.arguments[0])===m.source(bo.arguments[0])&&o.source(ao.arguments[2].elements[0])==='"initialized"'&&m.source(bo.arguments[2].elements[0])==='"initialized"');
+            rec(r,old,[],'REMOVED_EAGER_CONTEXT_CONSTRUCTOR',ao,bo);closeRemoved(r,'INITIALIZED_EVENT_DECLINES_CONTEXT_ACCESS');continue;
+           }
+           if(r.id===45){
+            const a=assignFn(o,'w.__private__.roundToPrecision'),b=assignFn(m,'w.__private__.roundToPrecision'),n=findOne(m,'wnRejectUnclassifiedAllocation()',b,'CallExpression');
+            rec(r,old,[n],'REPLACED_VALIDATION_ERROR_GUARD',a,b,{note:'The old message is gone, but the replacement error allocation remains a semantic obligation.'});continue;
+           }
+           if(r.id===238){
+            const a=nearestFn(o,old),n=findOne(m,'wnOwnedView(e.dictionary,Math.max(0,e.dictionary.length-32768),e.dictionary.length)',null,'CallExpression'),b=nearestFn(m,n);assert(nearestVar(o,old).id.name==='a'&&nearestVar(m,n).id.name==='a');
+            rec(r,old,[n],'REPLACED_BORROWED_DICTIONARY_VIEW',a,b);continue;
+           }
+           const group={
+            536:['charge(64)','wnUnicodeArray(Uint8Array,h)','new DataView(b.buffer)'],
+            539:['wnUnicodeArray(Uint32Array,65536)'],
+            546:['wnUnicodeArray(Uint8Array,total)','wnUnicodeArray(Uint32Array,e.length+1)'],
+            548:['wnUnicodeArray(Uint8Array,4*count)','new DataView(h.buffer)'],
+            550:['wnUnicodeArray(Uint16Array,count)','wnUnicodeArray(Uint32Array,count)']
+           }[r.id];
+           if(group){
+            const a=nearestFn(o,old);let b,ns;
+            if(r.id===536){const x=at(m,434023,'new DataView(b.buffer)');b=nearestFn(m,x);const charges=m.nodes.filter(n=>n.start>=b.start&&n.end<=b.end&&isCall(n,'charge')&&m.source(n)==='charge(64)');assert.equal(charges.length,2);ns=[charges[0],findOne(m,group[1],b,'CallExpression'),charges[1],x];}
+            else{const x=findOne(m,group[0],null,'CallExpression');b=nearestFn(m,x);ns=[x,...group.slice(1).map(e=>findOne(m,e,b,e.startsWith('new')?'NewExpression':'CallExpression'))];if(r.id===548){const z=findOne(m,'charge(64)',b,'CallExpression');ns.splice(1,0,z);}}
+            assert(a&&b&&a.params.length===b.params.length);
+            rec(r,old,ns,'REPLACED_BY_PER_OWNER_PRECHARGE',a,b,{accountingOnly:true});continue;
+           }
+           throw Error('unhandled '+r.id);
+          }
+          assert.equal(reconciled.length,55);assert.equal(duplicate.length,2);
+          // Pinned bootstrap state: exactly one private write to false, no alias or
+          // alternative writer, and only the known guards/read branch use the flag.
+          const factory=m.nodes.find(n=>n.type==='FunctionExpression'&&n.start===3036);assert(factory);
+          const flags=m.bindings.filter(b=>b.name==='wnCompressionBootstrap'&&b.decls.length===1&&b.decls[0].id.start===3687);assert.equal(flags.length,1);
+          const flag=flags[0];assert(!flag.possibleAmbiguity&&flag.writes.length===1&&m.source(flag.decls[0].init)==='true');
+          assert.equal(m.source(m.p.get(flag.writes[0])),'wnCompressionBootstrap=false');
+          assert.equal(flag.refs.length,4);assert.equal(m.source(hd('wnStaticOnly')),'function wnStaticOnly(){if(!wnCompressionBootstrap)wnRejectUnclassifiedAllocation();}');
+          assert(H.wnStaticOnly.refs.every(n=>isCall(m.p.get(n),'wnStaticOnly')));
+          const active=m.bindings.find(b=>b.name==='activeLedger'&&b.decls.length===1&&b.decls[0].id.start===3647);
+          assert(active&&!active.possibleAmbiguity);assert.deepEqual(active.writes.map(n=>m.source(m.p.get(n))),['activeLedger=l','activeLedger=null']);
+          assert.equal(m.source(hd('charge')),'function charge(n){if(activeLedger)activeLedger.reserve(n);else wnBootstrapOnly()}');
+          const ledger=m.nodes.find(n=>n.type==='ClassDeclaration'&&n.id?.name==='AllocationLedger');
+          assert(ledger&&m.source(ledger).includes('!Number.isSafeInteger(bytes)||bytes<0||bytes>this.#limit-this.#used')&&m.source(ledger).includes('this.#failed=true;throw Error(\'GLOBAL_BUDGET\')')&&m.source(ledger).includes('this.#used+=bytes'));
+          const wrapper=m.nodes.find(n=>n.type==='AssignmentExpression'&&m.source(n.left)==='t.withAllocationLedger');assert(wrapper&&m.source(wrapper).includes('wnPendingOutputs=null;wnOwnedUnicode=null;activeLedger=null'));
+          assert(m.source(hd('wnUnicodeArray')).includes('charge(n*C.BYTES_PER_ELEMENT+64);const a=new C(n);wnOwnedUnicode.push(a);return a'));
+          assert(m.source(hd('wnCompressionArray')).includes('charge(n*C.BYTES_PER_ELEMENT+64);const a=new C(v);wnOwnedUnicode.push(a);return a'));
+          function target(r){assert(r.candidateExpression&&r.candidateOffset!==undefined);return at(m,r.candidateOffset,r.candidateExpression)}
+          const rootFactory=n=>nearestFn(m,n)===factory;
+          function writingMember(n){const p=m.p.get(n);return p?.type==='AssignmentExpression'&&p.left===n||p?.type==='UpdateExpression'&&p.argument===n||p?.type==='UnaryExpression'&&p.operator==='delete';}
+          const staticWrites=new Set(['br[ss]=ss>=252?6:ss>=248?5:ss>=240?4:ss>=224?3:ss>=192?2:1','br[254]=br[254]=1','br[254]=1','Qt[te]=((65280&ee)>>8|(255&ee)<<8)>>1']);
+          // Reference frontier for bounded realm-static tables: only read-only indexed
+          // access, known bootstrap-only zero/init, a transitively proven read-only
+          // parameter/alias, or an exact already unreachable reference is accepted.
+          function tableRefs(b,seen=new Set()){
+           if(!b||b.possibleAmbiguity||b.writes.length)return null;
+           if(seen.has(b))return null;const next=new Set([...seen,b]),cert=[];
+           for(const ref of b.refs){
+            const p=m.p.get(ref),q=m.p.get(p),dead=m.proof(ref);
+            if(dead){cert.push({offset:ref.start,rule:'INACCESSIBLE_REFERENCE',proof:dead});continue}
+            if(p?.type==='MemberExpression'&&p.object===ref&&p.computed&&!p.optional){
+             if(writingMember(p)){
+              if(rootFactory(p)&&staticWrites.has(m.source(q))){cert.push({offset:ref.start,rule:'EXACT_BOOTSTRAP_CONSTANT_WRITE',statement:region(m,q)});continue}
+              return null;
+             }
+             cert.push({offset:ref.start,rule:'INDEX_READ_ONLY',site:region(m,p)});continue;
+            }
+            if(p?.type==='MemberExpression'&&p.object===ref&&!p.computed&&p.property.name==='length'&&!writingMember(p)){cert.push({offset:ref.start,rule:'LENGTH_READ_ONLY'});continue}
+            if(p?.type==='VariableDeclarator'&&p.init===ref&&p.id.type==='Identifier'){
+             const ali=m.bindings.find(x=>x.decls.length===1&&x.decls[0].decl===p);const c=tableRefs(ali,next);if(!c)return null;cert.push({offset:ref.start,rule:'NON_ESCAPING_READ_ONLY_ALIAS',references:c});continue;
+            }
+            if(p?.type==='CallExpression'&&!p.optional&&p.callee.type==='Identifier'){
+             const callee=m.resolved.get(p.callee),i=p.arguments.indexOf(ref);
+             if(!callee||callee.decls.length!==1||callee.writes.length||callee.possibleAmbiguity||i<0)return null;
+             const f=callee.decls[0].init;
+             if(callee.name==='ke'&&rootFactory(p)&&m.source(f)==='function ke(t){let e=t.length;for(;--e>=0;)t[e]=0}'){cert.push({offset:ref.start,rule:'BOOTSTRAP_ZERO_FIXED_ARRAY',callee:region(m,f)});continue}
+             if(!fn(f)||f.params[i]?.type!=='Identifier')return null;
+             const param=m.bindings.find(x=>x.decls.length===1&&x.decls[0].id===f.params[i]);const c=tableRefs(param,next);if(!c)return null;
+             cert.push({offset:ref.start,rule:'DIRECT_READ_ONLY_PARAMETER',callee:region(m,f),parameter:f.params[i].name,references:c});continue;
+            }
+            return null;
+           }
+           return cert;
+          }
+          function staticClose(r,n,proof,count,owner='REALM_STATIC_PRIVATE_OWNER'){
+           close(r,'PROVEN_BOOTSTRAP_STATIC_LIFECYCLE',owner,'PROVEN_FIXED_BOOTSTRAP_COUNT_OR_CAPACITY','REALM_LIFETIME_NO_REQUEST_DATA; RELEASE_ON_REALM_DISPOSAL','NO_REQUEST_OWNERSHIP_OR_EXTERNAL_HANDOFF',{rule:'BOOTSTRAP_ONLY_BOUNDED_NON_REQUEST_STATE',bootstrapFlagWrite:region(m,m.p.get(flag.writes[0])),guard:region(m,hd('wnStaticOnly')),target:region(m,n),fixedCount:count,scope:'Trusted pinned bundle and standard untampered intrinsics. Bounded static data lifetime across requests, not a byte-precise physical GC claim. Bootstrap local temporaries do not escape their enclosing evaluation.',...proof});
+          }
+          for(const id of staticIDs){
+           const r=rows[id-1],n=target(r);exactStaticGuard(n);
+           if([270,271].includes(id)){
+            const d=anc(m,n,q=>q.type==='VariableDeclarator'&&q.id.name==='Le');assert(d&&m.source(d.init)==='(()=>{const t=(wnStaticOnly(),new Uint8Array(4));return!(((wnStaticOnly(),new Uint32Array(t.buffer))[0]=1)&t[0])})()');assert(rootFactory(d));
+            staticClose(r,n,{region:region(m,d),note:'One 4-byte local buffer and one alias, boolean return only.'},4,'BOOTSTRAP_LOCAL_4_BYTE_OWNER_OR_ALIAS');continue;
+           }
+           if(id===352){const p=anc(m,n,q=>q.type==='CallExpression'&&m.source(q.callee)==='String.fromCharCode.apply');assert(p&&rootFactory(p)&&p.arguments[1]===m.p.get(n)&&m.source(p.arguments[0])==='null');staticClose(r,n,{region:region(m,p),note:'A one-byte probe consumed by synchronous intrinsic then discarded.'},1,'BOOTSTRAP_LOCAL_PROBE_OWNER');continue}
+           if([404,405,406,407].includes(id)){
+            const name=[404,405].includes(id)?'Qi':'na',d=m.nodes.find(d=>d.type==='VariableDeclarator'&&d.id.name===name&&d.start>=265300&&d.start<265600);assert(d&&rootFactory(d));const b=bindingForDecl(m,d);assert.equal(b.refs.length,1);const ref=b.refs[0],member=m.p.get(ref),view=m.p.get(member),seq=m.p.get(view),index=m.p.get(seq);
+            assert(m.source(member)===name+'.buffer'&&view.type==='NewExpression'&&m.source(view)==='new Uint8Array('+name+'.buffer)'&&index.type==='MemberExpression'&&index.computed&&index.property.value===0&&rootFactory(index));exactStaticGuard(view);
+            staticClose(r,n,{binding:region(m,d),singleAlias:region(m,view),scalarRead:region(m,index)},2,id===404||id===406?'PRIVATE_BOOTSTRAP_2_BYTE_OWNER':'TRANSIENT_BOOTSTRAP_BORROWED_ALIAS');continue;
+           }
+           const d=nearestVar(m,n);assert(d&&rootFactory(d));const b=bindingForDecl(m,d);
+           const refs=tableRefs(b);if(!refs)continue;
+           let count,note;
+           if(n.callee.name==='TextDecoder'){assert.equal(n.arguments[0].value,'latin1');assert(refs.every(x=>x.rule==='INACCESSIBLE_REFERENCE'));count=1;note='One decoder instance with no accessible decode call.';}
+           else if(id===304){assert(m.source(n.arguments[0])==='(()=>{let t,e=[];for(var n=0;n<256;n++){t=n;for(var r=0;r<8;r++)t=1&t?3988292384^t>>>1:t>>>1;e[n]=t}return e})()');count=256;}
+           else{const x=n.arguments[0];count=x.type==='ArrayExpression'?x.elements.length:x.value;assert(Number.isSafeInteger(count)&&count>=0&&count<=32768);}
+           staticClose(r,n,{binding:region(m,d),references:refs,note},count);
+          }
+          // Additional exact-mapped compression bootstrap tables. The direct factory
+          // initializers run once, prior to the sole transition to runtime; no
+          // unreviewed alias or request-time write is accepted as static ownership.
+          for(const id of [217,218,219,222,227,228,236,237]){
+           const r=rows[id-1],n=target(r);assert(isCall(n,'wnCompressionArray')&&rootFactory(n));const d=nearestVar(m,n);assert(d&&d.init===n);
+           const b=bindingForDecl(m,d),refs=tableRefs(b);if(!refs)continue;
+           const len=n.arguments[1];const count=len.type==='ArrayExpression'?len.elements.length:len.value;assert(Number.isSafeInteger(count)&&count>=0&&count<=32768);
+           // Constructor identifier reaches a unique lexical typed-array intrinsic.
+           const c=m.resolved.get(n.arguments[0]);assert(c&&c.decls.length===1&&!c.writes.length&&['Uint8Array','Uint16Array','Int32Array'].includes(m.source(c.decls[0].init)));
+           staticClose(r,n,{binding:region(m,d),references:refs,bootstrapHelper:region(m,hd('wnCompressionArray')),constructor:m.source(c.decls[0].init)},count);
+          }
+          // DataView targets: exact local variable references are only immediate,
+          // standard method calls; backing was freshly allocated by registered owner.
+          for(const id of [537,549]){
+           const r=rows[id-1],n=target(r),d=nearestVar(m,n);assert(d.id.name==='v');
+           const b=bindingForDecl(m,d),viewRefs=b.refs.map(ref=>{const p=m.p.get(ref),q=m.p.get(p);assert(p.type==='MemberExpression'&&p.object===ref&&!p.computed&&/^setUint(16|32)$/.test(p.property.name)&&q.type==='CallExpression'&&q.callee===p);return region(m,q)});
+           const ownerName=id===537?'b':'h',owner=nearestFn(m,n),ownerD=m.nodes.find(x=>x.type==='VariableDeclarator'&&x.id.name===ownerName&&x.start>=owner.start&&x.end<=owner.end&&isCall(x.init,'wnUnicodeArray'));assert(ownerD&&ownerD.start<d.start);
+           const seq=m.p.get(n);assert(seq.type==='SequenceExpression'&&seq.expressions[1]===n&&isCall(seq.expressions[0],'charge')&&m.source(seq.expressions[0])==='charge(64)');
+           assert.equal(m.source(n.arguments[0]),ownerName+'.buffer');
+           close(r,'PROVEN_RECONCILED_BORROWED_DATAVIEW','BORROWED_LOCAL_VIEW_OF_REGISTERED_TYPED_OWNER','FIXED_VIEW_OF_CHECKED_OWNER; STANDARD_DATAVIEW_BOUNDS','NO_INDEPENDENT_BYTE_BACKING; OWNER_WIPED','NO_INDEPENDENT_BYTE_BACKING; OWNER_WIPED',{rule:'NO_VIEW_ESCAPE_AND_REGISTERED_BACKING',viewReferences:viewRefs,owner:region(m,ownerD),precharge:region(m,seq.expressions[0]),ownerHelper:region(m,hd('wnUnicodeArray')),scope:'View object is local; owner buffer is zeroized in allocation scope. Physical object reclamation is not asserted.'});
+          }
+          // Explicit split charges; the historical scalar budget obligation is now
+          // expressed by checked per-owner allocation plus any separately charged view.
+          const arithmetic={536:'h+128 -> 64+(h+64)+64 = h+192',539:'262208 -> 4*65536+64 = 262208',546:'total+4*(e.length+1)+128 -> (total+64)+(4*(e.length+1)+64)',548:'64+4*count -> (4*count+64)+64',550:'128+6*count -> (2*count+64)+(4*count+64)'};
+          for(const [id,formula] of Object.entries(arithmetic)){
+           const r=rows[Number(id)-1];assert(r.historicalReconciliation.rule==='REPLACED_BY_PER_OWNER_PRECHARGE');
+           const ns=r.historicalReconciliation.candidateTargets;assert(ns.some(n=>n.expression.startsWith('wnUnicodeArray(')));
+           close(r,'PROVEN_RECONCILED_SCALAR_PRECHARGE','SCALAR_LEDGER_NO_INDEPENDENT_BYTE_OWNER','CHECKED_PER_OWNER_PRECHARGE_EQUAL_OR_MORE_CONSERVATIVE','MONOTONIC_LEDGER_ENDS_WITH_OWNER_SCOPE','FAIL_CLOSED_PRECHARGE; REGISTERED_OWNER_CLEANUP',{rule:'EXACT_SPLIT_CHARGE_RECONCILIATION',formula,targets:ns,ledger:region(m,ledger),ownerHelper:region(m,hd('wnUnicodeArray')),scope:'Historical scalar operation, not a duplicate physical allocation certificate.'});
+          }
+          // Reconciled borrowed dictionary view: prove the only alias uses are
+          // length-read and immediate copy into the freshly registered destination.
+          {
+           const r=rows[237],n=target(r),d=nearestVar(m,n),b=bindingForDecl(m,d),refs=b.refs;
+           assert(d.id.name==='a'&&refs.length===4,JSON.stringify(refs.map(ref=>[ref.start,m.source(m.p.get(ref))])));
+           const uses=refs.map(ref=>{const p=m.p.get(ref);return m.source(p)});
+           assert.deepEqual(uses,['a.length','s.set(a)','a.length','a.length']);
+           const f=nearestFn(m,n),dst=m.nodes.find(x=>x.type==='VariableDeclarator'&&x.id.name==='s'&&x.start>d.start&&x.end<=f.end&&m.source(x.init)==='wnCompressionArray(Ut,a.length+t.length)');assert(dst&&isCall(dst.init,'wnCompressionArray'));
+           close(r,'PROVEN_RECONCILED_BORROWED_DICTIONARY_VIEW','NON_ESCAPING_BORROWED_ALIAS_TO_REGISTERED_OWNER','CHECKED_VIEW_RANGE_AND_DESTINATION_TYPEDARRAY_BOUNDS','NO_INDEPENDENT_BYTE_BACKING; OWNER_WIPED','NO_INDEPENDENT_BYTE_BACKING; OWNER_WIPED',{rule:'EXACT_VIEW_AND_FOUR_NON_ESCAPING_USES',references:refs.map(ref=>region(m,m.p.get(ref))),destination:region(m,dst),ownerHelper:region(m,hd('wnOwnedView'))});
+           const rr=rows[238],nn=target(rr);assert(nn===dst.init);
+           close(rr,'PROVEN_SCOPED_JSPDF_ALLOCATION','REGISTERED_RUNTIME_TYPED_OWNER','CHECKED_LENGTH_AND_LEDGER_PRECHARGE','OWNER_ZEROIZED_AT_SCOPE_EXIT','OWNER_ZEROIZED_ON_EXCEPTION',{rule:'DESTINATION_CREATED_AFTER_REGISTERED_DICTIONARY_VIEW',view:region(m,n),ownerHelper:region(m,hd('wnCompressionArray')),scope:'Exact destination backing; not a claim about all internal compression output.'});
+          }
+          // Scalar target admission, not a surrogate for the separate allocations.
+          // The exact ledger class ensures the accepted scalar amount is a nonnegative
+          // safe integer within the remaining cap; failure does not reserve bytes.
+          for(const id of [2,3,4,5,6,7,8,9,10,11,12,13,14,16,18,20,55,85,90,139,252,254,272,276,280,281,350,354,357,364,397,516,535]){
+           const r=rows[id-1];assert.equal(r.semantic,'OPEN');const n=target(r);
+           if(id===18||id===20){assert(n.type==='CallExpression'&&m.source(n.callee)==='activeLedger.reserve'&&m.resolved.get(n.callee.object)===active);assert(id===18?m.source(n.arguments[0])==='-1':m.source(n.arguments[0])==='n');}
+           else assert(isCall(n,'charge'));
+           close(r,'PROVEN_SCOPED_SCALAR_LEDGER_OPERATION','SCALAR_LEDGER_NO_INDEPENDENT_BYTE_OWNER','ACTUAL_ADMITTED_AMOUNT_CHECKED_BY_LEDGER; BOOTSTRAP_GUARD','MONOTONIC_LEDGER_ENDS_WITH_OWNER_SCOPE','REJECTED_AMOUNT_NOT_COMMITTED; SCOPE_CLEANUP',{rule:'EXACT_SCALAR_ACCOUNTING_TARGET',target:region(m,n),ledger:region(m,ledger),charge:region(m,hd('charge')),activeWrites:active.writes.map(n=>region(m,m.p.get(n))),scope:'Certificate for accounting invocation only, not evidence that the underlying allocation is adequately charged or has no alias. All separately inventoried allocation targets remain unchanged.'});
+          }
+          // Arena private method frontier: class and instance are local, instance
+          // never returned; only binary, finish and clear are invoked.
+          {
+           const r=rows[56],n=target(r),arena=anc(m,n,q=>q.type==='ClassDeclaration'&&q.id.name==='Arena'),f=nearestFn(m,arena);
+           const ctorB=m.bindings.find(b=>b.decls.length===1&&b.decls[0].decl===arena&&b.name==='Arena'&&b.decls[0].kind==='class');assert(ctorB&&ctorB.refs.length===1&&m.source(m.p.get(ctorB.refs[0]))==='new Arena(t.length)');
+           const instance=m.nodes.find(x=>x.type==='VariableDeclarator'&&x.id.name==='arena'&&x.start>=f.start&&x.end<=f.end&&m.source(x.init)==='new Arena(t.length)');const b=bindingForDecl(m,instance);
+           assert.deepEqual(b.refs.map(ref=>m.source(m.p.get(ref))),['arena.binary','arena.finish','arena.clear']);
+           for(const id of [57,58]){
+            const r=rows[id-1],n=target(r),method=anc(m,n,q=>q.type==='MethodDefinition');assert(method&&method.key.name===(id===57?'append':'ascii'));
+            close(r,'PROVEN_RECONCILED_UNREACHABLE','NOT_APPLICABLE_NO_TARGET_ALLOCATION','NOT_APPLICABLE_UNREACHABLE','NO_TARGET_ALLOCATION','NO_TARGET_ALLOCATION',{rule:'PRIVATE_ARENA_METHOD_HAS_NO_CALL_OR_INSTANCE_ESCAPE',class:region(m,arena),instance:region(m,instance),onlyInstanceReferences:b.refs.map(ref=>region(m,m.p.get(ref))),target:region(m,n)});
+           }
+           const r59=rows[58],n59=target(r59);assert(m.source(n59)==='this.reserve(s.length)');const meth=anc(m,n59,q=>q.type==='MethodDefinition');assert(meth.key.name==='binary');
+           close(r59,'PROVEN_SCOPED_SCALAR_LEDGER_OPERATION','SCALAR_ARENA_BOUND_CHECK_NO_INDEPENDENT_BYTE_OWNER','CHECKED_AGAINST_PRIVATE_BUFFER_REMAINING_CAPACITY','OWNER_SCOPE_OR_AUTHORIZED_OUTPUT','FAIL_CLOSED_ARENA_AND_OWNER_CLEANUP',{rule:'EXACT_PRIVATE_ARENA_RESERVATION',class:region(m,arena),target:region(m,n59)});
+          }
+          {
+           const r=rows[539],n=target(r),prev=m.p.get(n);assert(prev.type==='SequenceExpression');
+           const i=prev.expressions.indexOf(n);assert(i>0&&m.source(prev.expressions[i-1])==='this.codeMap=wnUnicodeArray(Uint32Array,65536)');
+           close(r,'PROVEN_SCOPED_JSPDF_ALLOCATION','BOUNDED_INITIALIZATION_OF_REGISTERED_TYPED_OWNER','65536_UINT32_ELEMENTS; PRECHARGED_262208','OWNER_ZEROIZED_AT_SCOPE_EXIT','OWNER_ZEROIZED_ON_EXCEPTION',{rule:'EXACT_SENTINEL_INITIALIZATION_AFTER_REGISTERED_OWNER',initializer:region(m,prev.expressions[i-1]),target:region(m,n),ownerHelper:region(m,hd('wnUnicodeArray'))});
+          }
+          // Targeted controls for this increment only. Prior boundary, cancellation,
+          // pressure, and browser evidence are reused by digest.
+          const prefix=s.slice(ledger.start,wrapper.end)+';wnCompressionBootstrap=false;';
+          const tracked=[];const U8=new Proxy(Uint8Array,{construct(t,args){const a=Reflect.construct(t,args,t);tracked.push(a);return a}});
+          const U16=new Proxy(Uint16Array,{construct(t,args){const a=Reflect.construct(t,args,t);tracked.push(a);return a}});
+          const U32=new Proxy(Uint32Array,{construct(t,args){const a=Reflect.construct(t,args,t);tracked.push(a);return a}});
+          const vmctx=vm.createContext({Uint8Array:U8,Uint16Array:U16,Uint32Array:U32,Int32Array,ArrayBuffer,DataView});
+          function fnByRow(id){const r=rows[id-1],rg=r.historicalReconciliation.newRegion,n=m.nodes.find(n=>n.start===rg.offset&&n.end===rg.end);assert(fn(n));return m.source(n)}
+          const glyf=fnByRow(546),loca=fnByRow(548),cmap=fnByRow(550);
+          vm.runInContext('const t={};'+prefix+'globalThis.__proof={L:AllocationLedger,withLedger:t.withAllocationLedger,wnUnicodeArray,charge,glyf:'+glyf+',loca:'+loca+',cmap:'+cmap+',state:()=>[activeLedger,wnOwnedUnicode,wnPendingOutputs],bootstrapGuard:wnStaticOnly};',vmctx);
+          const api=vmctx.__proof,L=api.L;
+          const zero=a=>a.every(x=>x===0),reset=()=>assert(Array.from(api.state()).every(x=>x===null));
+          function control(name,ids,fn){fn();reset();controls.push({name,ids,verdict:'PASS'})}
+          control('glyph_split_exact_charge_and_second_owner_denial',[546],()=>{
+           const a=new Uint8Array([1,2,3]),b=new Uint8Array([4,5]);let result,L1=new L(24000000);api.withLedger(L1,()=>{result=api.glyf({1:{raw:{data:a}},2:{raw:{data:b}}},[1,2]);assert.deepEqual(Array.from(result.table),[1,2,3,4,5]);assert.deepEqual(Array.from(result.offsets),[0,3,5]);return 1});assert.equal(L1.used,5+4*3+128);assert(zero(result.table)&&zero(result.offsets));
+           const start=tracked.length;assert.throws(()=>api.withLedger(new L(69),()=>api.glyf({1:{raw:{data:a}},2:{raw:{data:b}}},[1,2])),/GLOBAL_BUDGET/);assert.equal(tracked.length,start+1);assert(zero(tracked.at(-1)));
+          });
+          control('loca_dataview_range_and_mismatch_cleanup',[548,549,537],()=>{
+           let out;const l=new L(24000000);api.withLedger(l,()=>{out=api.loca.call({offsets:[0,1,2]},[7,9],[0]);assert.deepEqual(Array.from(out),[0,0,0,7,0,0,0,9,0,0,0,9]);return true});assert.equal(l.used,4*3+128);assert(zero(out));
+           let start=tracked.length;assert.throws(()=>api.withLedger(new L(24000000),()=>api.loca.call({offsets:[0,1,2]},[7,9],[5])),/loca offset mismatch/);assert.equal(tracked.length,start+1);assert(zero(tracked.at(-1)));
+           start=tracked.length;assert.throws(()=>api.withLedger(new L(100),()=>api.loca.call({offsets:[0,1,2]},[7,9],[0])),/GLOBAL_BUDGET/);assert.equal(tracked.length,start+1);assert(zero(tracked.at(-1)));
+          });
+          control('cmap_fixed_count_split_accounting_and_cleanup',[539,550,540],()=>{
+           const raw=new Uint32Array(65536);raw.fill(65536);raw[4]=17;raw[9]=19;
+           const l=new L(24000000);let out;api.withLedger(l,()=>{out=api.cmap.call({font:{cmap:{tables:[{codeMap:raw}]}},subset:{4:4,9:9}});assert.deepEqual(Array.from(out.keys),[4,9]);assert.deepEqual(Array.from(out.values),[17,19]);return 1});assert.equal(l.used,128+6*2);assert(zero(out.keys)&&zero(out.values));
+           let a,l2=new L(262208);api.withLedger(l2,()=>{a=api.wnUnicodeArray(U32,65536);a.fill(65536);assert.equal(a[65535],65536);return 1});assert.equal(l2.used,262208);assert(zero(a));
+           const start=tracked.length;assert.throws(()=>api.withLedger(new L(262207),()=>api.wnUnicodeArray(U32,65536)),/GLOBAL_BUDGET/);assert.equal(tracked.length,start);
+          });
+          control('bootstrap_guard_irreversible_after_runtime_transition',staticIDs,()=>{assert.throws(()=>api.bootstrapGuard(),/WORKNELY_UNCLASSIFIED_ALLOCATION/);assert.throws(()=>api.withLedger(new L(24000000),()=>api.bootstrapGuard()),/GLOBAL_BUDGET|WORKNELY_UNCLASSIFIED_ALLOCATION/);});
+          control('historical_anchor_duplicate_preserved_as_open',[19,21],()=>{assert.deepEqual(duplicate,[19,21]);assert(duplicate.every(id=>rows[id-1].semantic==='OPEN'&&rows[id-1].historicalReconciliation.oldRegion.sha256===rows[18].historicalReconciliation.oldRegion.sha256));});
+          control('all_old_exact_anchors_reconciled_without_overlap_or_status_inflation',reconciled,()=>{assert.equal(new Set(reconciled).size,55);assert.equal(new Set(accepted).size,accepted.length);for(const r of prior.rows)if(r.semantic!=='OPEN')assert.deepEqual(rows[r.id-1],r);});
+          const semantic={};for(const r of rows)semantic[r.semantic]=(semantic[r.semantic]||0)+1;
+          const rem={};for(const r of rows.filter(r=>r.semantic==='OPEN'))rem[r.file]=(rem[r.file]||0)+1;
+          const summary={G2:'PARTIAL',releaseGate:'HOLD',semantic,remainingByFile:rem,accepted,reconciled,nonAtomicDuplicates:duplicate,controls:controls.length,candidateSourceChanges:0,browserReruns:0};
+          const result={schema:4,priorRun:51661371185,priorReportSha256:sha(fs.readFileSync(priorPath)),sourceRun:51657137398,candidateManifest:prior.candidateManifest,baselineSha256:sha(oldS),candidateSha256:sha(s),...summary,controls,rows,scope:'Target-level historical mapping, removal, scoped lifecycle and scalar accounting. Non-atomic duplicate rows are deliberately held OPEN. Static tables are private bounded realm-lifetime data; no claim of immediate physical GC. Scalar certificates do not certify downstream allocations. Exact-source Node diagnostics with synthetic font-table inputs, not a browser run. Trusted pinned standard ECMAScript intrinsics.'};
+          fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'g2-jspdf-reconciliation.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(out,'g2-jspdf-reconciliation-summary.json'),JSON.stringify(summary,null,2));console.log(JSON.stringify(summary));
+          G2JS
+          node --expose-internals reconcile.cjs prior/g2-jspdf-semantic-closure.json historical/candidate/jspdf-derived.js current/chromium/source-jspdf-derived.js out
+          python - <<'PYG2'
+          import json,os,collections
+          d=json.load(open('out/g2-jspdf-reconciliation.json'))
+          p=json.load(open('prior/g2-jspdf-semantic-closure.json'))
+          assert d['G2']=='PARTIAL' and d['releaseGate']=='HOLD'
+          assert len(d['rows'])==len(p['rows'])==604
+          assert len(d['accepted'])==93 and len(set(d['accepted']))==93
+          assert len(d['reconciled'])==55 and d['nonAtomicDuplicates']==[19,21]
+          assert len(set(d['accepted'])&set(d['reconciled']))==51
+          assert all(d['rows'][i-1]['semantic']=='OPEN' for i in [19,21])
+          assert d['semantic']['OPEN']==270
+          assert all(a==b for a,b in zip(p['rows'],d['rows']) if a['semantic']!='OPEN')
+          assert len(d['controls'])==6 and all(c['verdict']=='PASS' for c in d['controls'])
+          assert d['browserReruns']==d['candidateSourceChanges']==0
+          files=dict(collections.Counter(r['file'] for r in d['rows'] if r['semantic']=='OPEN'))
+          assert files=={'jspdf-derived.js':244,'native-renderer.js':20,'coordinator.js':2,'pdf-ui.js':4}
+          assert d['semantic']['PROVEN_SCOPED_SCALAR_LEDGER_OPERATION']==34 and d['semantic']['PROVEN_RECONCILED_SCALAR_PRECHARGE']==5
+          print(json.dumps({k:d[k] for k in ['G2','releaseGate','semantic','accepted','reconciled','nonAtomicDuplicates','browserReruns','candidateSourceChanges']}))
+          print(json.dumps({'remainingByFile':files}))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## G2 PARTIAL — Release HOLD\n\n334/604 target properties demonstrated; 270 OPEN (244 jsPDF). 55 atomic anchors reconciled, 2 non-atomic duplicate rows retained OPEN; 93 new scoped certificates, 6 new controls. No browser reruns or candidate source changes.\n')
+          PYG2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: g2-jspdf-anchor-reconciliation-evidence
+          path: /tmp/g2-anchor/out/
+          if-no-files-found: error
