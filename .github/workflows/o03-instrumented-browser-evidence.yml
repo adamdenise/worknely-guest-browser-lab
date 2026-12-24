@@ -429,6 +429,110 @@ jobs:
           JS
           node --check /tmp/exact/candidate/jspdf-derived.js
           (cd /tmp/exact/candidate && sha256sum * > /tmp/24mb.sha256 && sha256sum -c /tmp/24mb.sha256)
+      - name: Close legacy compression state admission and certify AST-008 and AST-009
+        id: compression_closure
+        run: |
+          node --expose-internals - <<'JS'
+          'use strict';
+          const fs=require('fs'), assert=require('node:assert/strict'), crypto=require('crypto');
+          const acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const root='/tmp/exact/candidate', evidence='/tmp/evidence';
+          const path=root+'/jspdf-derived.js', old=fs.readFileSync(path,'utf8');
+          const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+          const sri=s=>'sha256-'+crypto.createHash('sha256').update(s).digest('base64');
+          const parse=s=>acorn.parse(s,{ecmaVersion:'latest',sourceType:'module'});
+          const inventory=ast=>{const out=[];function visit(n,parent=null,key=null){if(!n||typeof n.type!=='string')return;out.push({n,parent,key});for(const [k,v] of Object.entries(n)){if(Array.isArray(v))v.forEach(x=>visit(x,n,k));else if(v&&typeof v==='object')visit(v,n,k)}}visit(ast);return out};
+          const beforeHash='8822a3c9d31fde0812e68b75547e891a7189e02c10fdb1d2e4a0101d145ad4be';
+          assert.equal(sha(old),beforeHash,'exact upstream candidate required');
+          const originalRegistry='const wnCompressionStates=new WeakMap();const wnAuthenticCompressionState=t=>!!t&&wnCompressionStates.has(t)&&wnCompressionStates.get(t)===t.state&&t.state.strm===t;';
+          const replacementRegistry='const wnCompressionStates=new WeakMap();const wnCompressionHas=WeakMap.prototype.has.bind(wnCompressionStates),wnCompressionGet=WeakMap.prototype.get.bind(wnCompressionStates),wnCompressionDelete=WeakMap.prototype.delete.bind(wnCompressionStates);const wnAuthenticCompressionState=t=>!!t&&wnCompressionHas(t)&&wnCompressionGet(t)===t.state&&t.state.strm===t;';
+          const originalInit=inventory(parse(old)).map(x=>x.n).filter(n=>n.type==='VariableDeclarator'&&n.id.name==='or'&&n.init?.type==='ArrowFunctionExpression'&&old.slice(n.init.start,n.init.end).includes('wnCompressionStates.set(t,o)'));
+          assert.equal(originalInit.length,1);
+          const init=old.slice(originalInit[0].init.start,originalInit[0].init.end);
+          assert.ok(init.includes('o.window=(charge((2*o.w_size)*1),(wnRejectUnclassifiedAllocation(),new Uint8Array(2*o.w_size)))'));
+          const boundary='wnCompressionStates.delete(t);t.state=null;const o=new rr;';
+          assert.equal(init.split(boundary).length,2);
+          const replacementInit=init.split(boundary)[0]+'wnCompressionDelete(t);t.state=null;wnRejectUnclassifiedAllocation();}';
+          let next=old;
+          function replace(a,b){assert.equal(next.split(a).length,2,a);next=next.replace(a,b)}
+          replace(originalRegistry,replacementRegistry);
+          replace(init,replacementInit);
+          replace('return wnCompressionStates.delete(t),t.state=null,e===Tn?', 'return wnCompressionDelete(t),t.state=null,e===Tn?');
+
+          // Closed-world AST certificate: all private registry/capability occurrences are exhaustively classified;
+          // no reference can publish or populate the registry, and the real Vn call sites remain intact.
+          function certify(src){
+           const entries=inventory(parse(src)), ns=entries.map(x=>x.n), source=n=>src.slice(n.start,n.end);
+           const exactly=(items,msg)=>{assert.equal(items.length,1,msg);return items[0]};
+           const decl=name=>exactly(entries.filter(({n})=>n.type==='VariableDeclarator'&&n.id.type==='Identifier'&&n.id.name===name),name);
+           const registry=decl('wnCompressionStates');
+           assert.equal(registry.parent.kind,'const');
+           assert.equal(source(registry.n.init),'new WeakMap()');
+           const refs=name=>entries.filter(({n})=>n.type==='Identifier'&&n.name===name);
+           assert.equal(refs('wnCompressionStates').length,4,'registry must not escape');
+           const capabilities={wnCompressionHas:'has',wnCompressionGet:'get',wnCompressionDelete:'delete'};
+           const bindArgs=new Set();
+           for(const [name,method] of Object.entries(capabilities)){
+            const d=decl(name);assert.equal(d.parent.kind,'const');
+            assert.equal(source(d.n.init),'WeakMap.prototype.'+method+'.bind(wnCompressionStates)');
+            assert.equal(d.n.init.arguments.length,1);bindArgs.add(d.n.init.arguments[0]);
+            const all=refs(name);
+            assert.equal(all.length,method==='delete'?3:2,name+' reference inventory');
+            for(const entry of all)if(entry.n!==d.n.id){
+             assert.equal(entry.parent.type,'CallExpression');assert.equal(entry.parent.callee,entry.n);
+             assert.equal(entry.parent.arguments.length,1);assert.equal(source(entry.parent.arguments[0]),'t');
+            }
+           }
+           for(const ref of refs('wnCompressionStates'))assert.ok(ref.n===registry.n.id||bindArgs.has(ref.n),'unclassified registry reference');
+           const authenticity=decl('wnAuthenticCompressionState');
+           assert.equal(authenticity.parent.kind,'const');
+           assert.equal(source(authenticity.n.init),'t=>!!t&&wnCompressionHas(t)&&wnCompressionGet(t)===t.state&&t.state.strm===t');
+           for(const entry of refs('wnAuthenticCompressionState'))if(entry.n!==authenticity.n.id){assert.equal(entry.parent.type,'CallExpression');assert.equal(entry.parent.callee,entry.n)}
+           assert.equal(refs('wnAuthenticCompressionState').length,3);
+           const reject=exactly(ns.filter(n=>n.type==='FunctionDeclaration'&&n.id.name==='wnRejectUnclassifiedAllocation'),'reject');
+           assert.equal(source(reject),'function wnRejectUnclassifiedAllocation(){if(activeLedger)activeLedger.reserve(-1);throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")}');
+           // No reassignment, alias, parameter shadowing or property export of the rejection capability.
+           for(const entry of refs('wnRejectUnclassifiedAllocation'))if(entry.n!==reject.id){assert.equal(entry.parent.type,'CallExpression');assert.equal(entry.parent.callee,entry.n)}
+           assert.ok(!ns.some(n=>n.type==='WithStatement'||n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='eval'),'dynamic lexical mutation unsupported');
+           const v=exactly(ns.filter(n=>n.type==='VariableDeclarator'&&n.id.name==='Vn'&&n.init?.type==='ArrowFunctionExpression'&&source(n.init).includes('wnAuthenticCompressionState')),'Vn');
+           const vEntry=entries.find(x=>x.n===v);
+           assert.equal(vEntry.parent.kind,'const');
+           assert.equal(source(v.init.body.body[0]),'if(!wnAuthenticCompressionState(t))wnRejectUnclassifiedAllocation();');
+           assert.equal(source(v.init.body.body[1]),'const e=t.state;');
+           const actualInit=exactly(ns.filter(n=>n.type==='VariableDeclarator'&&n.id.name==='or'&&n.init?.type==='ArrowFunctionExpression'&&source(n.init).includes('wnCompressionDelete(t)')),'or');
+           assert.equal(source(actualInit.init),replacementInit);
+           assert.equal(source(actualInit.init.body.body.at(-1)),'wnRejectUnclassifiedAllocation();');
+           const expected=[
+            ['O03-AST-008','wnBorrowedCopy(t.output,wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n),t.next_out)'],
+            ['O03-AST-009','wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n)']
+           ];
+           const rows=expected.map(([id,expression])=>{
+            const n=exactly(ns.filter(n=>n.type==='CallExpression'&&source(n)===expression),'target '+id);
+            assert.ok(n.start>v.init.body.body[0].end&&n.end<v.init.end);
+            return {id,expression,offset:n.start,callerOffset:v.init.start,callerHash:sha(source(v.init)),proof:'INACCESSIBLE_BY_CONSTRUCTION',ownership:'NOT_APPLICABLE_UNREACHABLE',bounds:'NOT_APPLICABLE_UNREACHABLE',normalRelease:'NO_TARGET_ALLOCATION',exceptionRelease:'NO_TARGET_ALLOCATION'};
+           });
+           return {schema:1,sourceSha256:sha(src),registryWriters:0,registryReferences:4,registryEscapes:0,registryInitiallyEmpty:true,capabilitiesBoundAtBootstrap:true,immutableAuthenticity:true,guardDominatesTargets:true,initializerRejectsBeforeAllocation:true,rejectionAlwaysAbrupt:true,assumptions:['standard ECMAScript intrinsic WeakMap and bind at trusted pinned bundle bootstrap','no pre-execution script injection or replacement of trusted bundle','proof is scoped to these two call sites; not full O03 acceptance'],rows};
+          }
+          const proof=certify(next);
+          const mutations=[
+           ['registry insertion',next.replace('const wnCompressionHas=', 'wnCompressionStates.set({},{});const wnCompressionHas=')],
+           ['registry alias',next.replace('const wnCompressionHas=', 'const leaked=wnCompressionStates;const wnCompressionHas=')],
+           ['guard removed',next.replace('if(!wnAuthenticCompressionState(t))wnRejectUnclassifiedAllocation();const e=t.state;', 'const e=t.state;')],
+           ['mutable capability',next.replace('const wnCompressionHas=', 'let wnCompressionHas=')],
+           ['nonterminal reject',next.replace('throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")','return null')],
+           ['initializer bypass',next.replace('wnCompressionDelete(t);t.state=null;wnRejectUnclassifiedAllocation();}', 'wnCompressionDelete(t);t.state=null;return 0;}')]
+          ];
+          proof.mutationControls=mutations.map(([name,mutated])=>{assert.notEqual(mutated,next);assert.throws(()=>certify(mutated),undefined,name);return {name,verdict:'REJECTED'}});
+          const html=fs.readFileSync(root+'/index.html','utf8');
+          assert.equal(html.split(sri(old)).length,2);
+          const updatedHtml=html.replace(sri(old),sri(next));
+          fs.writeFileSync(path,next);fs.writeFileSync(root+'/index.html',updatedHtml);
+          fs.mkdirSync(evidence,{recursive:true});
+          fs.writeFileSync(evidence+'/o03-008-009-static-proof.json',JSON.stringify(proof,null,2));
+          console.log(JSON.stringify(proof));
+          JS
+          node --check /tmp/exact/candidate/jspdf-derived.js
+          (cd /tmp/exact/candidate && sha256sum * > /tmp/24mb.sha256 && sha256sum -c /tmp/24mb.sha256)
       - name: Capture real caller and lifecycle source evidence
         run: |
           mkdir -p /tmp/evidence
@@ -617,6 +721,13 @@ jobs:
             assert.equal(matched.size,rows.filter(r=>r.file===file).length);
             const pre='const __o03origins=new WeakMap();function __o03origin(site,a){if(ArrayBuffer.isView(a)&&!__o03origins.has(a.buffer))__o03origins.set(a.buffer,site);return a}const __o03ids=new WeakMap();let __o03seq=0;const __o03trace=[];function __o03event(id,phase,args){if(__o03trace.length>=100000){globalThis.__o03overflow= true;return;}__o03trace.push({id,phase,args:args.map(a=>{if(ArrayBuffer.isView(a)){const b=a.buffer;if(!__o03ids.has(b))__o03ids.set(b,++__o03seq);return {type:a.constructor.name,buffer:__o03ids.get(b),origin:__o03origins.get(b)||null,length:a.length,offset:a.byteOffset}}return {type:typeof a}})})}function __o03wrap(id,fn){return function(...args){__o03event(id,"enter",args);try{const r=fn(...args);__o03event(id,"return",[r]);return r}catch(e){__o03event(id,"throw",[]);throw e}}}globalThis.__o03diagnostic=globalThis.__o03diagnostic||{};globalThis.__o03diagnostic['+JSON.stringify(file)+']=__o03trace;\n';
             let out=src;const ordered=edits.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);let boundary=src.length;for(const [a,b,t] of ordered){assert.ok(b<=boundary,'Overlapping AST edits');out=out.slice(0,a)+t+out.slice(b);boundary=a;}
+            // The negative probe is diagnostic-only; the pinned candidate remains uninstrumented.
+            if(file==='jspdf-derived.js'){
+              const marker='wnCompressionBootstrap=false;t.AcroForm=St';
+              assert.equal(out.split(marker).length,2);
+              const negativeProbe="globalThis.__o03CompressionNegativeProbe=()=>{\n  const results=[];\n  function check(condition,message){if(!condition)throw Error('O03 negative probe: '+message)}\n  function test(name,fn){fn();results.push({name,verdict:'PASS'})}\n  function rejects(fn,expected){let thrown=false;try{fn()}catch(e){thrown=true;check(e.message===expected,'expected '+expected+' got '+e.message)}check(thrown,'expected rejection')}\n  function forged(){const stream=new _r();stream.output=new Uint8Array([9,9,9,9]);stream.avail_out=4;stream.next_out=0;stream.state={strm:stream,pending_buf:new Uint8Array([5,6,7,8]),pending:4,pending_out:0,status:Rn};return stream}\n  function rejectForged(stream){check(!wnAuthenticCompressionState(stream),'forged authenticity');rejects(()=>Vn(stream),'WORKNELY_UNCLASSIFIED_ALLOCATION')}\n  test('null stream',()=>rejectForged(null));\n  test('genuine uninitialized stream',()=>rejectForged(new _r()));\n  test('forged stream and state unchanged',()=>{const stream=forged();rejectForged(stream);check(stream.output.every(v=>v===9)&&stream.state.pending_buf.join(',')==='5,6,7,8'&&stream.state.pending===4,'mutation before rejection')});\n  test('state alias across streams',()=>{const a=forged(),b=forged();b.state=a.state;rejectForged(a);rejectForged(b)});\n  test('mutated state identity',()=>{const stream=forged();rejectForged(stream);stream.state={...stream.state,strm:stream};rejectForged(stream)});\n  test('prototype inherited forged state',()=>{const stream=Object.create(forged());rejectForged(stream)});\n  test('proxy and getter not consulted',()=>{let accessed=0;const stream=new Proxy(forged(),{get(target,key){accessed++;return Reflect.get(target,key)}});rejectForged(stream);check(accessed===0,'proxy trap before rejection')});\n  test('prototype tampering after trusted bootstrap',()=>{const has=WeakMap.prototype.has,get=WeakMap.prototype.get,set=WeakMap.prototype.set;try{WeakMap.prototype.has=()=>true;WeakMap.prototype.get=()=>({});WeakMap.prototype.set=()=>{throw Error('unexpected set')};rejectForged(forged())}finally{WeakMap.prototype.has=has;WeakMap.prototype.get=get;WeakMap.prototype.set=set}});\n  test('valid legacy initialization without ledger',()=>{const stream=forged();rejects(()=>hr(stream,6,On,15,8,0),'WORKNELY_UNCLASSIFIED_ALLOCATION');check(stream.state===null&&!wnAuthenticCompressionState(stream),'failed initializer not revoked');rejectForged(stream)});\n  test('valid initializer under 24 MB ledger, poison and wipe',()=>{const stream=forged(),ledger=new AllocationLedger(24000000);let input,output,used;rejects(()=>t.withAllocationLedger(ledger,()=>{input=wnCompressionArray(Uint8Array,16);output=wnCompressionArray(Uint8Array,16);input.fill(77);output.fill(88);stream.output=output;stream.state.pending_buf=input;used=ledger.used;hr(stream,6,On,15,8,0)}),'GLOBAL_BUDGET');check(stream.state===null&&!wnAuthenticCompressionState(stream),'state publication');check(input.every(v=>v===0)&&output.every(v=>v===0),'owned buffers not wiped');check(ledger.used===used,'legacy initializer charged new allocation');rejects(()=>ledger.reserve(0),'LEDGER_FAILED');check(activeLedger===null&&wnOwnedUnicode===null&&wnPendingOutputs===null,'scope retained')});\n  test('target guard under ledger with real owned buffers',()=>{const stream=forged(),ledger=new AllocationLedger(24000000);let input,output,used;rejects(()=>t.withAllocationLedger(ledger,()=>{input=wnCompressionArray(Uint8Array,4);output=wnCompressionArray(Uint8Array,4);input.fill(17);output.fill(19);stream.output=output;stream.state.pending_buf=input;used=ledger.used;try{Vn(stream)}catch(e){check(output.every(v=>v===19)&&input.every(v=>v===17),'copy before guard');throw e}}),'GLOBAL_BUDGET');check(ledger.used===used&&input.every(v=>v===0)&&output.every(v=>v===0),'allocation or zeroization failure');rejects(()=>ledger.reserve(0),'LEDGER_FAILED');check(activeLedger===null&&wnOwnedUnicode===null&&wnPendingOutputs===null,'scope retained')});\n  test('indirect deflate entry rejects forged state',()=>{const stream=forged();check(ir(stream)===1,'invalid ir result');check(cr(stream,yn)===Ln,'invalid cr result');check(stream.output.every(v=>v===9),'indirect copy')});\n  return {status:'PASS',cases:results,source:'isolated exact bundle; real legacy initializer, target guard and indirect codec entry; no state or callable exported'};\n};\n";
+              out=out.replace(marker,'wnCompressionBootstrap=false;'+negativeProbe+'t.AcroForm=St');
+            }
             fs.writeFileSync('/tmp/evidence/diagnostic-'+file,out);
             out=pre+out;const suffix=file.replace(/[^a-z]/g,'');out=out.replace(/__o03(?:ids|seq|trace|event|wrap|origins|origin)\b/g,m=>m+'_'+suffix);try{acorn.parse(out,{ecmaVersion:'latest',sourceType:'module'})}catch(e){console.error(file,e.loc,JSON.stringify(out.slice(Math.max(0,e.pos-160),e.pos+160)));throw e}assert.equal(html.split(sri(src)).length,2);html=html.replace(sri(src),sri(out));fs.writeFileSync(file,out);
           }
@@ -635,6 +746,10 @@ jobs:
           assert s.count(anchor)==1
           probe=[
             "  require(page.evaluate('()=>typeof globalThis.WorknelyPDFCoordinator===\"object\" && typeof globalThis.WorknelyNativePDF===\"object\"'),'diagnostic bootstrap')",
+            "  negative=page.evaluate('()=>globalThis.__o03CompressionNegativeProbe()')",
+            "  require(negative['status']=='PASS' and len(negative['cases'])==12 and all(x['verdict']=='PASS' for x in negative['cases']),'AST 008/009 negative browser probes')",
+            "  require(not page.evaluate(\"()=>Boolean(globalThis.__o03overflow) || Object.values(globalThis.__o03diagnostic||{}).some(a=>a.some(e=>e.id==='O03-AST-008'||e.id==='O03-AST-009'))\"),'AST 008/009 unexpectedly reached')",
+            "  (a.out/'o03-008-009-negative-probes.json').write_text(json.dumps(negative,indent=2))",
             "  trace_cases=[]",
             "  for lang in ['en','ro','it','de','fr','es']:",
             "   result=page.evaluate('''async ([c,lang])=>{const q=WorknelyPDFCoordinator.createCoordinator(WorknelyNativePDF);const r=await q.prepare(c,{templateId:'ats',paperFormat:'a4',documentLanguage:lang});const t=q.take({explicit:true});return {ok:r.ok,take:t.ok,reason:r.reason,traces:Object.entries(globalThis.__o03diagnostic||{}).flatMap(([file,a])=>a.splice(0).map(e=>({...e,file})))}}''',[fixture,lang])",
@@ -767,30 +882,58 @@ jobs:
           PY
           case '${{ matrix.engine }}' in chromium) high=400;; firefox) high=620;; webkit) high=510;; esac
           sudo systemd-run --scope -p MemoryHigh=${high}M -p MemoryMax=1536M -p MemorySwapMax=0 sudo -u "$(id -un)" env PATH="$PATH" HOME="$HOME" "$(command -v python)" /tmp/pressure.py ${{ matrix.engine }} "$high"
-      - name: Mandatory AST-008 and AST-009 provenance gate
+      - name: Mandatory AST-008 and AST-009 semantic gate (formal rejection and browser corroboration)
         if: always()
         run: |
           python - <<'PY'
-          import json
+          import hashlib,json
           from pathlib import Path
           root=Path('/tmp/evidence')
-          rows=json.loads((root/'o03-real-callers.json').read_text())['rows']
-          cases=json.loads((root/'diagnostic-run/o03-traces.json').read_text())
-          expected={'O03-AST-008':('wnBorrowedCopy(t.output,wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n),t.next_out)',[0,1]),'O03-AST-009':('wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n)',[0])}
+          read=lambda p:json.loads((root/p).read_text())
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          rows=read('o03-real-callers.json')['rows']
+          cases=read('diagnostic-run/o03-traces.json')
+          proof=read('o03-008-009-static-proof.json')
+          negative=read('diagnostic-run/o03-008-009-negative-probes.json')
+          candidate=Path('/tmp/exact/candidate/jspdf-derived.js').read_bytes()
+          captured=(root/'source-jspdf-derived.js').read_bytes()
+          current_hash=sha(candidate)
+          pin_rows=[x.split() for x in Path('/tmp/24mb.sha256').read_text().splitlines()]
+          expected={'O03-AST-008':'wnBorrowedCopy(t.output,wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n),t.next_out)','O03-AST-009':'wnOwnedView(e.pending_buf,e.pending_out,e.pending_out+n)'}
+          mutation_names={'registry insertion','registry alias','guard removed','mutable capability','nonterminal reject','initializer bypass'}
+          probe_names={'null stream','genuine uninitialized stream','forged stream and state unchanged','state alias across streams','mutated state identity','prototype inherited forged state','proxy and getter not consulted','prototype tampering after trusted bootstrap','valid legacy initialization without ledger','valid initializer under 24 MB ledger, poison and wipe','target guard under ledger with real owned buffers','indirect deflate entry rejects forged state'}
+          cert_ok=(proof['schema']==1 and proof['sourceSha256']==current_hash==sha(captured)
+              and [x[0] for x in pin_rows if x[1]=='jspdf-derived.js']==[current_hash]
+              and proof['registryWriters']==0 and proof['registryReferences']==4 and proof['registryEscapes']==0
+              and all(proof[k] is True for k in ('registryInitiallyEmpty','capabilitiesBoundAtBootstrap','immutableAuthenticity','guardDominatesTargets','initializerRejectsBeforeAllocation','rejectionAlwaysAbrupt'))
+              and len(proof['rows'])==2 and len(proof['mutationControls'])==6
+              and {x['name'] for x in proof['mutationControls'] if x['verdict']=='REJECTED'}==mutation_names)
+          browser_ok=(negative['status']=='PASS' and len(negative['cases'])==12
+              and {x['name'] for x in negative['cases'] if x['verdict']=='PASS'}==probe_names
+              and len(cases)==71 and all(c.get('overflow') is False and c.get('ok') is True for c in cases)
+              and read('diagnostic-run/summary.json')['status']=='PASS' and read('summary.json')['status']=='PASS')
           report=[]
-          for ident,(expr,indices) in expected.items():
+          for ident,expr in expected.items():
               matches=[r for r in rows if r['id']==ident and r['file']=='jspdf-derived.js' and r['expression']==expr]
-              events=[e for c in cases for e in c['traces'] if e['id']==ident and e['file']=='jspdf-derived.js' and e['phase']=='enter']
-              def attributed(e):
-                  args=e['args']
-                  return all(i<len(args) and 'buffer' in args[i] and bool(args[i].get('origin')) for i in indices)
-              missing=sum(not attributed(e) for e in events)
-              passed=len(matches)==1 and bool(events) and missing==0 and bool(cases) and all(c.get('overflow') is False for c in cases)
-              report.append(dict(id=ident,expression_match=len(matches)==1,observations=len(events),unattributed_events=missing,verdict='PASS' if passed else 'FAIL'))
+              certificates=[r for r in proof['rows'] if r['id']==ident and r['expression']==expr]
+              events=[e for c in cases for e in c['traces'] if e['id']==ident]
+              identity=False
+              if len(matches)==1 and len(certificates)==1:
+                  r,q=matches[0],certificates[0]
+                  identity=(r['offset']==q['offset'] and r['caller_offset']==q['callerOffset']
+                      and sha(r['caller'].encode())==q['callerHash']
+                      and q['proof']=='INACCESSIBLE_BY_CONSTRUCTION'
+                      and q['ownership']==q['bounds']=='NOT_APPLICABLE_UNREACHABLE'
+                      and q['normalRelease']==q['exceptionRelease']=='NO_TARGET_ALLOCATION')
+              passed=cert_ok and browser_ok and identity and not events
+              report.append(dict(id=ident,expression_match=identity,sourceSha256=current_hash,
+                  observations=len(events),static_certificate=cert_ok,browser_negative_probes=browser_ok,
+                  classification='PROVEN_INACCESSIBLE' if passed else 'OPEN',verdict='PASS' if passed else 'FAIL',
+                  scope='individual target, not whole O03 semantic acceptance'))
           (root/'o03-008-009-mandatory-gate.json').write_text(json.dumps(report,indent=2))
           print(json.dumps(report))
           if not all(r['verdict']=='PASS' for r in report):
-              raise SystemExit('Mandatory individual provenance gate failed')
+              raise SystemExit('Mandatory individual semantic gate failed')
           PY
       - name: Enforce diagnostic acceptance independently
         if: always()
