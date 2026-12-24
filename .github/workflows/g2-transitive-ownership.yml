@@ -1,0 +1,428 @@
+name: G2 Dynamic Exception Bounds and Transitive Object Ownership
+on:
+  workflow_dispatch:
+  push:
+    branches: [security/g2-semantic-closure]
+    paths: ['.github/workflows/g2-transitive-ownership.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-transitive-ownership:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve immutable accepted registry and pinned production sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/g2-transitive/{prior,current,out}
+          cd /tmp/g2-transitive
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/17798909465/zip > prior.zip
+          echo 'dd59a6b332a697f14469d79679cad5e61c8e1e939bc4d35786b34e18f0841d64  prior.zip' | sha256sum -c
+          unzip -q prior.zip -d prior
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/17795444907/zip > current.zip
+          echo '2872b6a023ddfa4a5c99cb42a48c5568d7f51ca539f7e35cf646b9f4819e81fc  current.zip' | sha256sum -c
+          unzip -q current.zip -d current
+      - name: Verify finite exception bounds and transitive ownership
+        run: |
+          set -euo pipefail
+          cd /tmp/g2-transitive
+          cat > analyzer.cjs <<'G2JS'
+          const acorn=require('internal/deps/acorn/acorn/dist/acorn'),assert=require('node:assert/strict'),crypto=require('node:crypto');const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+          function analyze(s){
+           const tree=acorn.parse(s,{ecmaVersion:'latest',sourceType:'script'}),nodes=[],p=new Map(),edges=new Map(),scopes=new Map(),declIds=new Set(),bindings=[],allScopes=[];
+           const source=n=>s.slice(n.start,n.end);
+           const fn=n=>n&&['FunctionDeclaration','FunctionExpression','ArrowFunctionExpression'].includes(n.type);
+           const cls=n=>n&&['ClassDeclaration','ClassExpression'].includes(n.type);
+           const scope=(parent,kind,node)=>{const a={parent,kind,node,bindings:new Map()};allScopes.push(a);return a};
+           const root=scope(null,'program',tree);
+           const bind=(sc,id,decl,kind,init)=>{if(!id||id.type!=='Identifier')return;declIds.add(id);let b=sc.bindings.get(id.name);if(!b){b={name:id.name,scope:sc,decls:[],refs:[],writes:[],possibleAmbiguity:false};sc.bindings.set(id.name,b);bindings.push(b)}b.decls.push({id,decl,kind,init});return b};
+           function pattern(sc,n,decl,kind,init){
+            if(!n)return;
+            switch(n.type){
+             case 'Identifier':bind(sc,n,decl,kind,init);break;
+             case 'RestElement':pattern(sc,n.argument,decl,kind,null);break;
+             case 'AssignmentPattern':pattern(sc,n.left,decl,kind,null);break;
+             case 'ArrayPattern':for(const v of n.elements)pattern(sc,v,decl,kind,null);break;
+             case 'ObjectPattern':for(const v of n.properties)pattern(sc,v.type==='RestElement'?v.argument:v.value,decl,kind,null);break;
+            }
+           }
+           const varScope=sc=>{while(sc.kind!=='function'&&sc.kind!=='program')sc=sc.parent;return sc};
+           function visit(n,par,edge,sc){
+            if(!n||typeof n.type!=='string')return;
+            nodes.push(n);p.set(n,par);edges.set(n,edge);
+            const old=sc;
+            if(fn(n)){
+             if(n.type==='FunctionDeclaration'&&n.id){
+              let target=sc,kind='function';
+              if(par?.type==='BlockStatement'&&fn(p.get(par))&&p.get(par).body===par)target=varScope(sc);
+              else if(par?.type!=='Program'){kind='annexB-ambiguous';target=varScope(sc);bind(sc,n.id,n,kind,n)}
+              bind(target,n.id,n,kind,n);
+             }
+             sc=scope(sc,'function',n);
+             if(n.type==='FunctionExpression'&&n.id)bind(sc,n.id,n,'self',n);
+             for(const a of n.params)pattern(sc,a,n,'parameter',null);
+            }else if(cls(n)){
+             if(n.type==='ClassDeclaration'&&n.id)bind(sc,n.id,n,'class',n);
+             sc=scope(sc,'class',n);
+             if(n.id)bind(sc,n.id,n,'class-self',n);
+            }else if(n.type==='BlockStatement'){
+             // Direct function body shares var/parameter binding domain; lexical conflicts
+             // are conservatively treated as redeclarations, never as dead candidates.
+             if(!(fn(par)&&par.body===n))sc=scope(sc,'block',n);
+            }else if(['ForStatement','ForInStatement','ForOfStatement','SwitchStatement'].includes(n.type))sc=scope(sc,'block',n);
+            else if(n.type==='CatchClause'){sc=scope(sc,'catch',n);pattern(sc,n.param,n,'catch-param',null)}
+            if(n.type==='VariableDeclaration')for(const d of n.declarations)pattern(n.kind==='var'?varScope(sc):sc,d.id,d,n.kind,d.id.type==='Identifier'?d.init:null);
+            scopes.set(n,sc);
+            for(const [k,v] of Object.entries(n)){if(Array.isArray(v))for(const x of v)visit(x,n,k,sc);else if(v&&typeof v==='object')visit(v,n,k,sc)}
+           }
+           visit(tree,null,null,root);
+           const directEval=nodes.some(n=>n.type==='CallExpression'&&n.callee.type==='Identifier'&&n.callee.name==='eval');
+           const withStatement=nodes.some(n=>n.type==='WithStatement');
+           assert(!directEval&&!withStatement,'dynamic lexical scope is not supported');
+           function ref(n){if(n.type!=='Identifier'||declIds.has(n))return false;
+            const par=p.get(n),k=edges.get(n);
+            if(!par)return false;
+            if(['MemberExpression','Property','MethodDefinition','PropertyDefinition'].includes(par.type)&&!par.computed&&(k==='property'||k==='key'))return false;
+            if(['LabeledStatement','BreakStatement','ContinueStatement','MetaProperty'].includes(par.type))return false;
+            return true;
+           }
+           function isWrite(n){let a=n,par=p.get(a);while(par&&['ArrayPattern','ObjectPattern','Property','RestElement','AssignmentPattern'].includes(par.type)){if(par.type==='Property'&&edges.get(a)!=='value')return false;if(par.type==='AssignmentPattern'&&edges.get(a)!=='left')return false;a=par;par=p.get(a)}
+            return Boolean(par&&((par.type==='AssignmentExpression'&&par.left===a)||(par.type==='UpdateExpression'&&par.argument===a)||(['ForInStatement','ForOfStatement'].includes(par.type)&&par.left===a)));
+           }
+           function inDefault(n){let a=n;for(let q=p.get(a);q;a=q,q=p.get(q)){if(fn(q)){if(edges.get(a)==='params')return true;break}}return false}
+           function inSwitchDiscriminant(n){let a=n;for(let q=p.get(a);q;a=q,q=p.get(q)){if(q.type==='SwitchStatement'&&q.discriminant===a)return true;if(fn(q))break}return false}
+           const resolved=new Map();
+           for(const n of nodes.filter(ref)){let first=null;const candidates=[];for(let sc=scopes.get(n);sc;sc=sc.parent){const b=sc.bindings.get(n.name);if(b){first??=b;candidates.push(b);if(!inDefault(n)&&!inSwitchDiscriminant(n)&&!b.decls.some(d=>d.kind==='annexB-ambiguous'))break}}
+            if(first)resolved.set(n,first);
+            for(const b of candidates){b.refs.push(n);if(isWrite(n))b.writes.push(n);if(candidates.length>1)b.possibleAmbiguity=true}
+           }
+           // No binding proof depends on a direct eval, or a mutated/ambiguous name.
+           const reject=bindings.find(b=>b.name==='wnRejectUnclassifiedAllocation'&&b.decls.length===1&&b.decls[0].kind==='function');
+           if(reject){assert(!reject.writes.length&&!reject.possibleAmbiguity);const f=reject.decls[0].init;assert(f.body.body.at(-1).type==='ThrowStatement');assert.equal(source(f.body.body.at(-1)),'throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")');}
+           const isDirectReject=n=>Boolean(reject&&n?.type==='CallExpression'&&!n.optional&&n.callee.type==='Identifier'&&resolved.get(n.callee)===reject);
+           function optionalSpine(n){if(!n)return false;if(n.type==='ChainExpression'||n.optional)return true;if(n.type==='MemberExpression')return optionalSpine(n.object);if(n.type==='CallExpression')return optionalSpine(n.callee);return false}
+           function mustThrow(n){if(!n)return false;if(isDirectReject(n))return true;
+            switch(n.type){
+             case 'SequenceExpression':return n.expressions.some(mustThrow);
+             case 'AssignmentExpression':return ['=','+=','-=','*=','/=','%=','**=','<<=','>>=','>>>=','&=','|=','^='].includes(n.operator)&&mustThrow(n.right);
+             case 'BinaryExpression':return mustThrow(n.left)||mustThrow(n.right);
+             case 'UnaryExpression':return ['void','typeof','!','~','+','-'].includes(n.operator)&&mustThrow(n.argument);
+             case 'ConditionalExpression':return mustThrow(n.test)||(mustThrow(n.consequent)&&mustThrow(n.alternate));
+             case 'LogicalExpression':return mustThrow(n.left);
+             case 'ArrayExpression':return n.elements.some(v=>v&&v.type!=='SpreadElement'&&mustThrow(v));
+             case 'CallExpression':case 'NewExpression':return !optionalSpine(n)&&(mustThrow(n.callee)||n.arguments.some(v=>v.type!=='SpreadElement'&&mustThrow(v)))&&n.callee.type!=='ChainExpression';
+             default:return false;
+            }
+           }
+           function abrupt(st){if(!st)return false;switch(st.type){
+            case 'ThrowStatement':case 'ReturnStatement':return true;
+            case 'ExpressionStatement':return mustThrow(st.expression);
+            case 'VariableDeclaration':return st.declarations.some(d=>mustThrow(d.init));
+            case 'BlockStatement':return st.body.some(abrupt);
+            case 'IfStatement':return mustThrow(st.test)||Boolean(st.alternate&&abrupt(st.consequent)&&abrupt(st.alternate));
+            default:return false;
+           }}
+           const abruptMemo=new Map();
+           function controlProof(n){
+            if(abruptMemo.has(n))return abruptMemo.get(n);
+            let child=n,ans=null;
+            for(let q=p.get(child);q;child=q,q=p.get(q)){
+             // Hoisted function declarations can be invoked from BEFORE the guard; only
+             // crossing function expressions (which have to be evaluated) is permitted.
+             if(child.type==='FunctionDeclaration')break;
+             // Do not infer direct unreachable from a class declaration's position for
+             // methods via hoisting; conservatively stop at the class boundary.
+             if(child.type==='ClassDeclaration')break;
+             if(q.type==='BlockStatement'||q.type==='Program'){
+              const i=q.body.indexOf(child);if(i>=0){const st=q.body.slice(0,i).find(abrupt);if(st){ans={rule:'UNCONDITIONAL_ABRUPT_PRECEDING_STATEMENT',guard:st,region:q};break}}
+             }
+             if(q.type==='SequenceExpression'){const i=q.expressions.indexOf(child);if(i>=0){const g=q.expressions.slice(0,i).find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_SEQUENCE_OPERAND',guard:g,region:q};break}}}
+             if(q.type==='VariableDeclaration'){const i=q.declarations.indexOf(child);if(i>=0){const g=q.declarations.slice(0,i).find(d=>mustThrow(d.init));if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_INITIALIZER',guard:g,region:q};break}}}
+             if((q.type==='CallExpression'||q.type==='NewExpression')&&!q.optional&&!q.callee.optional&&q.callee.type!=='ChainExpression'){
+              const i=q.arguments.indexOf(child);
+              if(i>=0){const g=[q.callee,...q.arguments.slice(0,i)].find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_CALL_OPERAND',guard:g,region:q};break}}
+             }
+             if(q.type==='ArrayExpression'){const i=q.elements.indexOf(child);if(i>=0){const g=q.elements.slice(0,i).find(mustThrow);if(g){ans={rule:'ALWAYS_THROWING_PRECEDING_ARRAY_OPERAND',guard:g,region:q};break}}}
+             if(q.type==='ForStatement'&&q.init&&child!==q.init&&(q.init.type==='VariableDeclaration'?abrupt(q.init):mustThrow(q.init))){ans={rule:'ALWAYS_THROWING_LOOP_INITIALIZER',guard:q.init,region:q};break}
+             if(q.type==='BinaryExpression'&&child===q.right&&mustThrow(q.left)){ans={rule:'ALWAYS_THROWING_LEFT_OPERAND',guard:q.left,region:q};break}
+             // A finally or catch can execute after an abrupt try body, so we never
+             // derive a proof from a sibling try block. Optional-chain branches likewise.
+            }
+            abruptMemo.set(n,ans);return ans;
+           }
+           const candidates=new Map(),entryOwners=new Map(),setupRefs=new Map();
+           function prototypeSetup(ref){
+            const first=p.get(ref),second=p.get(first),assign=p.get(second);
+            if(first?.type!=='MemberExpression'||first.object!==ref||first.computed||first.optional||first.property.name!=='prototype')return null;
+            if(second?.type!=='MemberExpression'||second.object!==first||second.computed||second.optional||second.property.type!=='Identifier'||['__proto__','constructor'].includes(second.property.name))return null;
+            if(assign?.type!=='AssignmentExpression'||assign.operator!=='='||assign.left!==second||!fn(assign.right)||assign.right.type==='ArrowFunctionExpression')return null;
+            // Assignment value must be discarded; it must not escape through a nested
+            // expression, variable binding, or return. A sequence's non-final operand
+            // also discards its value. Walk only these explicit loss-of-value positions.
+            const outer=p.get(assign);
+            if(!(outer?.type==='ExpressionStatement'||(outer?.type==='SequenceExpression'&&outer.expressions.indexOf(assign)<outer.expressions.length-1)))return null;
+            return {method:second.property.name,assignment:assign,region:assign.right};
+           }
+           for(const b of bindings){
+            if(b.scope.kind==='program'||b.decls.length!==1||b.writes.length||b.possibleAmbiguity)continue;
+            const d=b.decls[0],v=d.init;
+            if(!v||!['function','var','let','const','class'].includes(d.kind))continue;
+            if(fn(v)){
+             const setups=b.refs.map(ref=>[ref,prototypeSetup(ref)]).filter(x=>x[1]);
+             const regions=[v,...setups.map(x=>x[1].region)];
+             candidates.set(b,{binding:b,node:v,regions,type:'function'});
+             for(const region of regions)entryOwners.set(region,b);
+             for(const [ref,setup] of setups)setupRefs.set(ref,{binding:b,...setup});
+            }else if(cls(v)){
+             // No static field/block or computed key may cause a method invocation at
+             // class initialization. Only method execution regions are candidates.
+             if(v.body.body.some(e=>e.computed||e.type==='StaticBlock'||(e.type==='PropertyDefinition'&&e.static)||!['MethodDefinition','PropertyDefinition'].includes(e.type)))continue;
+             const regions=v.body.body.filter(e=>e.type==='MethodDefinition'||(e.type==='PropertyDefinition'&&e.value)).map(e=>e.value).filter(Boolean);
+             if(!regions.length)continue;
+             candidates.set(b,{binding:b,node:v,regions,type:'class-methods'});for(const q of regions)entryOwners.set(q,b);
+            }
+           }
+           function containingCandidates(n){const owners=[];for(let q=n;q;q=p.get(q)){const b=entryOwners.get(q);if(b)owners.push(b)}return owners}
+           // Greatest fixed point: discard any candidate having a lexically reachable
+           // reference outside the remaining candidate execution regions. No root
+           // can acquire a function/class in the resulting closed set. Recursive SCCs
+           // are allowed only if their full incoming reference frontier is closed.
+           const dead=new Set(candidates.keys()),dependencies=new Map();let iterations=0,changed=true;
+           while(changed){changed=false;iterations++;for(const b of [...dead]){
+             const live=b.refs.find(n=>setupRefs.get(n)?.binding!==b&&!controlProof(n)&&!containingCandidates(n).some(x=>dead.has(x)));
+             if(live){dead.delete(b);changed=true}
+           }}
+           for(const b of dead){
+            const refs=b.refs.map(n=>{const setup=setupRefs.get(n);if(setup?.binding===b)return {offset:n.start,kind:'PRIVATE_PROTOTYPE_METHOD_SETUP_ONLY',method:setup.method,assignmentOffset:setup.assignment.start,assignmentSha256:sha(source(setup.assignment))};const c=controlProof(n);if(c)return {offset:n.start,kind:'CONTROL_DEAD',guard:c.guard.start};const o=containingCandidates(n).filter(x=>dead.has(x));assert(o.length);return {offset:n.start,kind:'DEAD_BINDING_REGION',owners:o.map(x=>x.decls[0].id.start)}});
+            dependencies.set(b,{name:b.name,bindingOffset:b.decls[0].id.start,definitionOffset:candidates.get(b).node.start,definitionSha256:sha(source(candidates.get(b).node)),type:candidates.get(b).type,references:refs});
+           }
+           function proof(n){
+            const c=controlProof(n);if(c)return {rule:c.rule,guardOffset:c.guard.start,guardSha256:sha(source(c.guard)),regionOffset:c.region.start,regionSha256:sha(source(c.region))};
+            const b=containingCandidates(n).find(x=>dead.has(x));if(b)return {rule:'CLOSED_LEXICAL_REFERENCE_FRONTIER',bindingOffset:b.decls[0].id.start,name:b.name,certificate:dependencies.get(b)};
+            return null;
+           }
+           return {nodes,source,proof,dead,dependencies,candidates,iterations,tree,p,controlProof,bindings,resolved};
+          }
+          
+          module.exports=analyze;
+          G2JS
+          cat > transitive.cjs <<'G2JS'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),vm=require('node:vm');
+          const analyze=require('./analyzer.cjs');
+          const [priorPath,sourceDir,out]=process.argv.slice(2),read=p=>fs.readFileSync(p,'utf8'),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+          const prior=JSON.parse(read(priorPath));assert.equal(sha(read(priorPath)),'c78d5da1b0a687099f1c82a9061333d0d310c09034a6ca680f03fb4fed05b8c5');
+          assert.equal(prior.rows.length,604);assert.equal(prior.semantic.OPEN,189);
+          const sources={};for(const f of ['jspdf-derived.js','coordinator.js','native-renderer.js','pdf-ui.js']){sources[f]=read(path.join(sourceDir,'source-'+f));assert.equal(sha(sources[f]),prior.candidateManifest[f]);}
+          const s=sources['jspdf-derived.js'],m=analyze(s),src=m.source,p=m.p,nodes=m.nodes;
+          const rows=structuredClone(prior.rows),accepted=[],controls=[],facets=[];
+          const cats=['ERROR_OBJECT','OTHER_CONSTRUCTOR_OR_OPERATION','MATRIX_OBJECT'];
+          const targetRows=rows.filter(r=>r.semantic==='OPEN'&&r.file==='jspdf-derived.js'&&cats.includes(r.category));assert.equal(targetRows.length,126);
+          function exact(id){const r=rows[id-1],a=nodes.filter(n=>n.start===r.candidateOffset&&n.type===r.candidateNodeType&&src(n)===r.candidateExpression);assert.equal(a.length,1,'target '+id);return a[0]}
+          const from=n=>({type:n.type,offset:n.start,end:n.end,sha256:sha(src(n))});
+          const nearest=(n,check)=>{for(let q=n;q;q=p.get(q))if(check(q))return q};
+          const isFn=n=>['FunctionExpression','FunctionDeclaration','ArrowFunctionExpression'].includes(n?.type);
+          const desc=(n,r)=>n.start>=r.start&&n.end<=r.end;
+          const bound=(name,offset)=>{const a=m.bindings.filter(b=>b.name===name&&b.decls.length===1&&b.decls[0].id.start===offset);assert.equal(a.length,1,name);return a[0]};
+          const stable=b=>{assert(!b.writes.length&&!b.possibleAmbiguity,b.name);return b};
+          const def=b=>b.decls[0].init||b.decls[0].decl;
+          const lex=n=>{const b=m.resolved.get(n);assert(b,'unresolved '+src(n));return b};
+          const close=(id,status,ownership,bounds,normalRelease,exceptionRelease,evidence)=>{const r=rows[id-1];assert.equal(r.semantic,'OPEN');Object.assign(r,{semantic:status,ownership,bounds,normalRelease,exceptionRelease,transitiveEvidence:evidence});accepted.push(id)};
+          const unreachable=(id,e)=>close(id,'PROVEN_TRANSITIVE_UNREACHABLE','NOT_APPLICABLE_NO_TARGET_ALLOCATION','NOT_APPLICABLE_UNREACHABLE','NO_TARGET_ALLOCATION','NO_TARGET_ALLOCATION',e);
+          const reject=stable(bound('wnRejectUnclassifiedAllocation',10530)),rejectFn=def(reject);
+          assert.equal(src(rejectFn),'function wnRejectUnclassifiedAllocation(){if(activeLedger)activeLedger.reserve(-1);throw Error("WORKNELY_UNCLASSIFIED_ALLOCATION")}');
+          const isReject=n=>n?.type==='CallExpression'&&n.callee.type==='Identifier'&&m.resolved.get(n.callee)===reject;
+          // Dynamic message 44: complete private lexical argument frontier; no coercion of request objects.
+          const T=stable(bound('T',30268)),Tfn=def(T),Tn=exact(44),Targ=Tfn.params[0];
+          assert(Tn.type==='NewExpression'&&Tn.arguments.length===1&&Tn.arguments[0].type==='BinaryExpression');
+          assert(src(Tn.arguments[0].left)==='t'&&lex(Tn.arguments[0].left).decls.some(d=>d.id===Targ));
+          const Targs=T.refs.map(ref=>{const q=p.get(ref);assert(q.type==='CallExpression'&&q.callee===ref&&q.arguments.length===1&&q.arguments[0].type==='Literal'&&typeof q.arguments[0].value==='string');return q});
+          assert.equal(Targs.length,4);assert.equal(src(Tfn),'function(t){if(S!==N)throw new Error(t+" is only available in \'advanced\' API mode. You need to call advancedAPI() first.")}');
+          const Tbound=Math.max(...Targs.map(q=>q.arguments[0].value.length))+Tn.arguments[0].right.value.length;
+          close(44,'PROVEN_TRANSITIVE_FINITE_EXCEPTION','PRIVATE_LITERAL_CALLERS; FRESH_EXCEPTION_TRANSFER','FINITE_CALL_FRONTIER; '+Tbound+' UTF16_UNITS_MAX; ENGINE_STACK_NOT_BYTE_CERTIFIED','NO_EXCEPTION_ON_NORMAL_PATH','TERMINAL_THROW_NO_PRODUCER_ALIAS',{rule:'ALL_PRIVATE_CALLERS_LITERAL',definition:from(Tfn),callers:Targs.map(from),maxMessageUnits:Tbound});
+          // Reconciled historical error site: exact safe guard supersedes original construction.
+          // Checkpoint exceptions have their own ownership contract; not certified here.
+          const guard=exact(45);assert(isReject(guard));assert.equal(rows[44].mapping,'RECONCILED_REPLACED_VALIDATION_ERROR_GUARD');
+          close(45,'PROVEN_RECONCILED_FAIL_CLOSED_GUARD','HISTORICAL_DYNAMIC_ERROR_CONSTRUCTION_REMOVED','EXACT_REPLACEMENT_HAS_FIXED_REJECTION_MESSAGE; CHECKPOINT_ERRORS_SEPARATE','NO_HISTORICAL_ALLOCATION','UNCONDITIONAL_ABRUPT_REPLACEMENT; NO_HISTORICAL_ALLOCATION',{rule:'REPLACED_VALIDATION_GUARD_ALWAYS_ABRUPT',target:from(guard),helper:from(rejectFn),scope:'Historical position and guard operation only; downstream checkpoint exceptions separately inventoried.'});
+          // Font resolver guard dominates subsequent operations even through nested immediate
+          // function calls. A for initializer is evaluated before any body or following statement.
+          const resolver=nearest(exact(162),isFn),first=resolver.body.body[0];assert(first.type==='ForStatement'&&first.init.type==='VariableDeclaration');
+          const initial=first.init.declarations[1].init;assert(initial.type==='SequenceExpression'&&isReject(initial.expressions[0]));
+          for(const id of [162,163,164,165,166]){const n=exact(id);assert(desc(n,resolver)&&n.start>=first.end);for(let q=n;q!==resolver;q=p.get(q))if(isFn(q))assert(q.type==='FunctionExpression'&&p.get(q).type==='CallExpression'&&p.get(q).callee===q);unreachable(id,{rule:'ABRUPT_FOR_INITIALIZER_DOMINATES_PRIVATE_RESOLVER',function:from(resolver),initializer:from(first.init),guard:from(initial.expressions[0]),target:from(n)});}
+          // Private HTML worker: derive all method regions and inspect every reference to
+          // its constructor. The only external allocation is behind the first-statement throw.
+          const worker=stable(bound('l',191935)),workerFn=def(worker);
+          const rootRef=n=>{let q=n;while(q?.type==='MemberExpression')q=q.object;return q?.type==='Identifier'&&m.resolved.get(q)===worker};
+          const methods=nodes.filter(n=>n.type==='AssignmentExpression'&&n.operator==='='&&rootRef(n.left)&&isFn(n.right)).map(n=>n.right);
+          assert(methods.length>=25);
+          const privateRegions=[workerFn,...methods];
+          const workerRefs=[];
+          for(const ref of worker.refs){
+           const q=p.get(ref);
+           if(privateRegions.some(reg=>desc(ref,reg))){workerRefs.push({kind:'PRIVATE_INVOCATION_REGION',...from(q)});continue}
+           if(q.type==='NewExpression'&&q.callee===ref){const fn=nearest(q,isFn);assert.equal(src(fn.body.body[0]),"throw Error('WORKNELY_UNSUPPORTED_PDF_PATH');");assert(q.start>fn.body.body[0].end);const as=p.get(fn);assert(as.type==='AssignmentExpression'&&src(as.left)==='e.html');workerRefs.push({kind:'ONLY_EXTERNAL_ENTRY_GUARDED',...from(q),guard:from(fn.body.body[0])});continue}
+           if(q.type==='AssignmentExpression'&&q.right===ref){assert.equal(src(q),'(l.prototype=Object.create(Promise.prototype)).constructor=l');workerRefs.push({kind:'PRIVATE_PROTOTYPE_BACK_REFERENCE',...from(q)});continue}
+           let member=q;while(p.get(member)?.type==='MemberExpression'&&p.get(member).object===member)member=p.get(member);
+           const a=p.get(member);assert(a.type==='AssignmentExpression'&&a.operator==='=');
+           if(a.left===member){assert(isFn(a.right)||a.right.type==='ObjectExpression'||src(a)==='l.prototype=Object.create(Promise.prototype)'||rootRef(a.right));}
+           else{assert.equal(a.right,member);assert(rootRef(a.left));}
+           workerRefs.push({kind:'PRIVATE_SETUP_OR_ALIAS',...from(a)});
+          }
+          assert.equal(workerRefs.filter(x=>x.kind==='ONLY_EXTERNAL_ENTRY_GUARDED').length,1);
+          const loaderN=stable(bound('n',189942)),loaderA=stable(bound('a',190457));
+          for(const b of [loaderN,loaderA]){assert(b.refs.length>0&&b.refs.every(ref=>methods.some(reg=>desc(ref,reg))));}
+          const htmlEvidence={rule:'PRIVATE_WORKER_COMPLETE_REFERENCE_FRONTIER',constructor:from(workerFn),refs:workerRefs,loaderReferences:[...loaderN.refs,...loaderA.refs].map(ref=>from(p.get(ref))),methods:methods.map(from),scope:'Trusted standard intrinsics; private prototype and aliases never published during bootstrap. No dynamic module requests executed.'};
+          for(const id of [258,259,260,261,262,263,264,265,266]){const n=exact(id);assert([def(loaderN),def(loaderA),...methods].some(reg=>desc(n,reg)));unreachable(id,{...htmlEvidence,target:from(n)});}
+          // Compression descriptor initialization flag is private and can never become true:
+          // its sole write follows an unconditional fail-closed initializer in an IIFE.
+          const flag=bound('rn',220586);assert(!flag.possibleAmbiguity&&flag.refs.length===2&&flag.writes.length===1&&src(flag.decls[0].init)==='!1');
+          const flagWrite=p.get(flag.writes[0]);assert.equal(src(flagWrite),'rn=!0');
+          const seq=p.get(flagWrite);assert(seq.type==='SequenceExpression'&&seq.expressions.at(-1)===flagWrite);
+          const call=seq.expressions[0];assert(call.type==='CallExpression'&&call.callee.type==='ArrowFunctionExpression');
+          const ini=call.callee.body.body[1];assert(ini.type==='VariableDeclaration'&&ini.declarations[0].init.type==='SequenceExpression'&&isReject(ini.declarations[0].init.expressions[0]));
+          const logical=p.get(seq);assert(logical.type==='LogicalExpression'&&logical.operator==='||'&&lex(logical.left)===flag);
+          const blockSeq=p.get(logical);assert(blockSeq.type==='SequenceExpression'&&blockSeq.expressions[0]===logical);
+          for(const id of [301,302,303]){const n=exact(id),a=p.get(n);assert(blockSeq.expressions.includes(a)&&blockSeq.expressions.indexOf(a)>0);unreachable(id,{rule:'PRIVATE_FLAG_INDUCTIVE_FALSE_INVARIANT',initial:from(flag.decls[0].decl),uniqueWrite:from(flagWrite),abruptInitializer:from(ini),dominatedTarget:from(n)});}
+          // Finite status value propagation across immutable lexical aliases, direct calls,
+          // destructured constants and const return bindings. The analyzer rejects unsupported
+          // expression forms rather than guessing. Only this known status frontier is analyzed.
+          const U=stable(bound('un',223527)),un=def(U),D=stable(bound('cn',223351)),dict=def(D);
+          assert(un.type==='ObjectExpression'&&dict.type==='ObjectExpression');
+          for(const ref of U.refs){const q=p.get(ref);assert(q.type==='VariableDeclarator'&&q.init===ref&&q.id.type==='ObjectPattern'||q.type==='Property'&&q.value===ref&&!q.computed&&q.key.name==='constants');}
+          for(const ref of D.refs){const q=p.get(ref);assert(q.type==='MemberExpression'&&q.object===ref&&q.computed);const a=p.get(q);assert(!(a.type==='AssignmentExpression'&&a.left===q)&&a.type!=='UpdateExpression'&&!(a.type==='UnaryExpression'&&a.operator==='delete'));}
+          const table=Object.fromEntries(dict.properties.map(q=>{assert(q.type==='Property'&&q.value.type==='Literal'&&typeof q.value.value==='string');return [q.key.value??q.key.name,q.value.value]}));
+          const numericEvidence=new Map();
+          const union=a=>[...new Set(a.flat())].sort((a,b)=>a-b);
+          function vals(n,env=new Map(),trail=new Set()){
+           assert(n,'undefined value');
+           switch(n.type){
+           case 'Literal':assert(typeof n.value==='number'&&Number.isSafeInteger(n.value));return [n.value];
+           case 'UnaryExpression':assert(n.operator==='-');return vals(n.argument,env,trail).map(x=>-x);
+           case 'SequenceExpression':return vals(n.expressions.at(-1),env,trail);
+           case 'ConditionalExpression':return union([vals(n.consequent,env,trail),vals(n.alternate,env,trail)]);
+           case 'Identifier':{
+            const b=lex(n);if(env.has(b)){const a=env.get(b);return vals(a.node,a.env,trail)}
+            stable(b);assert(!trail.has(b),'cyclic value');const t=new Set(trail);t.add(b);
+            const d=b.decls[0];if(d.decl.type==='VariableDeclarator'&&d.decl.id.type==='ObjectPattern'){
+             assert(d.decl.init.type==='Identifier'&&lex(d.decl.init)===U);
+             const p=d.decl.id.properties.find(q=>q.value===d.id);assert(p);
+             const entry=un.properties.find(q=>q.key.name===p.key.name);assert(entry);return vals(entry.value,env,t);
+            }
+            return vals(d.init,env,t);
+           }
+           case 'CallExpression':{
+            assert(n.callee.type==='Identifier');let b=stable(lex(n.callee)),f=def(b);const chain=[b.name];
+            while(f.type==='Identifier'){b=stable(lex(f));assert(!chain.includes(b.name));chain.push(b.name);f=def(b);}
+            assert(isFn(f)&&!trail.has(f),'unsupported recursive call');const t=new Set(trail);t.add(f);
+            const next=new Map();for(let i=0;i<f.params.length;i++){assert(f.params[i].type==='Identifier');const a=m.bindings.find(b=>b.decls.some(d=>d.id===f.params[i]));assert(a);if(n.arguments[i])next.set(a,{node:n.arguments[i],env});}
+            let ret;if(f.body.type!=='BlockStatement')ret=[f.body];else{
+             const last=f.body.body.at(-1);assert(last.type==='ReturnStatement'||last.type==='ExpressionStatement'&&isReject(last.expression),'fallthrough not proved '+chain.join('/'));
+             ret=nodes.filter(q=>q.type==='ReturnStatement'&&nearest(p.get(q),isFn)===f).map(q=>q.argument);
+            }
+            assert(ret.length>0);const v=union(ret.map(q=>vals(q,next,t)));numericEvidence.set(f,{function:from(f),bindings:chain,returnExpressions:ret.map(from),values:v});return v;
+           }
+           default:throw Error('unsupported finite scalar expression '+n.type+' at '+n.start);
+           }
+          }
+          const statuses=[];
+          for(const id of [360,362,392,394]){
+           const n=exact(id),key=n.arguments[0];assert(key.type==='MemberExpression'&&key.computed&&lex(key.object)===D);
+           const local=lex(key.property);assert(local.decls.length===1&&!local.possibleAmbiguity);
+           const defs=[local.decls[0].init,...local.writes.map(w=>{const a=p.get(w);assert(a.type==='AssignmentExpression'&&a.left===w&&a.operator==='=');return a.right})];
+           const v=union(defs.map(q=>vals(q)));assert(v.every(x=>Object.hasOwn(table,String(x))));const max=Math.max(...v.map(x=>table[x].length));
+           statuses.push({id,values:v,maxMessageUnits:max});
+           close(id,'PROVEN_TRANSITIVE_FINITE_EXCEPTION','FRESH_EXCEPTION_FROM_PRIVATE_FINITE_STATUS_TABLE','FINITE_STATUS_SET; '+max+' UTF16_UNITS_MAX; ENGINE_STACK_NOT_BYTE_CERTIFIED','NO_EXCEPTION_ON_NORMAL_PATH','TERMINAL_THROW_NO_PRODUCER_ALIAS',{rule:'FINITE_STATUS_REACHING_DEFINITIONS_AND_CALL_RETURNS',target:from(n),table:from(dict),definitions:defs.map(from),possibleStatuses:v,maxMessageUnits:max,functions:[...numericEvidence.values()]});
+          }
+          // Existing type helper can only replace itself with one of two finite typeof
+          // implementations; discharge the conservative analyzer's shadowed var write.
+          const typeTarget=exact(503),rCall=typeTarget.arguments[0].left.right;
+          assert(rCall.type==='CallExpression'&&rCall.callee.name==='r');
+          const typeB=lex(rCall.callee),typeFn=def(typeB);assert.equal(typeFn.start,15478);
+          assert.equal(src(typeFn),'function r(t){return r="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t&&"function"==typeof Symbol&&t.constructor===Symbol&&t!==Symbol.prototype?"symbol":typeof t},r(t)}');
+          const ownWrites=typeB.writes.filter(ref=>m.resolved.get(ref)===typeB),shadowWrites=typeB.writes.filter(ref=>m.resolved.get(ref)!==typeB);
+          assert.equal(ownWrites.length,1);assert.equal(shadowWrites.length,1);const shadow=lex(shadowWrites[0]);assert(shadow.decls.length===1&&shadow.decls[0].kind==='var'&&nearest(shadow.decls[0].decl,isFn)===nearest(shadowWrites[0],isFn));
+          assert(typeB.refs.filter(ref=>m.resolved.get(ref)===typeB).every(ref=>{const q=p.get(ref);return q.type==='CallExpression'&&q.callee===ref||q.type==='AssignmentExpression'&&q.left===ref}));
+          const types=['undefined','object','boolean','number','bigint','string','symbol','function'],typeMax=Math.max(...types.map(v=>v.length))+typeTarget.arguments[0].left.left.value.length+typeTarget.arguments[0].right.value.length;
+          close(503,'PROVEN_TRANSITIVE_FINITE_EXCEPTION','FRESH_EXCEPTION_FROM_FINITE_LANGUAGE_TYPE_NAME','FINITE_TYPEOF_RESULT; '+typeMax+' UTF16_UNITS_MAX; ENGINE_STACK_NOT_BYTE_CERTIFIED','NO_EXCEPTION_ON_NORMAL_PATH','TERMINAL_THROW_NO_PRODUCER_ALIAS',{rule:'FINITE_TYPE_HELPER_SELF_REPLACEMENT',definition:from(typeFn),ownWrites:ownWrites.map(q=>from(p.get(q))),dischargedShadow:from(shadow.decls[0].decl),types,maxMessageUnits:typeMax});
+          // Date result: six scalar parseInt values and one scalar literal, explicit return
+          // through the sole private lexical getter. Public direct use is an ownership handoff.
+          const date=exact(53),dateFn=nearest(date,isFn),J=stable(bound('J',32412));assert.equal(J.refs.length,1);assert.equal(src(p.get(J.refs[0])),'J(W)');
+          assert.equal(src(dateFn),'function(t){var e=parseInt( wnBoundedString(t,"substr",2,4),10),n=parseInt( wnBoundedString(t,"substr",6,2),10)-1,r=parseInt( wnBoundedString(t,"substr",8,2),10),i=parseInt( wnBoundedString(t,"substr",10,2),10),a=parseInt( wnBoundedString(t,"substr",12,2),10),s=parseInt( wnBoundedString(t,"substr",14,2),10);return new Date(e,n,r,i,a,s,0)}');
+          assert(!m.resolved.has(date.callee));
+          close(53,'PROVEN_TRANSITIVE_GC_SCALAR_HANDOFF','FRESH_DATE_VALUE; PRIVATE_GETTER_RETURNS_OWNER','FIXED_DATE_SCALAR_STATE; NUMERIC_ARGUMENTS','EXPLICIT_RETURN_HANDOFF; NO_PRODUCER_ALIAS','NO_PARTIAL_VALUE_PUBLISHED',{rule:'SCALAR_DATE_CONSTRUCTOR_AND_PRIVATE_GETTER',constructor:from(date),function:from(dateFn),caller:from(nearest(J.refs[0],isFn)),scope:'Logical producer ownership; no assertion of arbitrary recipient liveness or engine storage size.'});
+          // Width object captures only a scalar width, then explicitly returns the object.
+          const width=exact(201);assert.equal(src(width),'new function(t){var e=(t=t||{}).width||0;return Object.defineProperty(this,"width",{get:function(){return e}}),this}({width:i*=Math.round(96*n/72*1e4)/1e4})');
+          assert(p.get(width).type==='ReturnStatement');
+          close(201,'PROVEN_TRANSITIVE_GC_SCALAR_HANDOFF','FRESH_RECORD_WITH_GETTER_CAPTURING_ONLY_SCALAR','ONE_NUMERIC_WIDTH; FIXED_RECORD_SHAPE','RETURN_HANDOFF; NO_PRODUCER_ALIAS','PARTIAL_OBJECT_NOT_PUBLISHED',{rule:'SCALAR_GETTER_CLOSURE_CONSTRUCTION',target:from(width),owner:from(nearest(width,isFn)),scope:'No independent byte backing; logical return handoff only.'});
+          // Regex closure cannot be retrieved by callers: one private test invocation.
+          // Bootstrap creates one engine captured by its event callback (not request data).
+          const regex=exact(518),g=stable(bound('g',414741));assert.equal(g.decls[0].init,regex);assert.equal(g.refs.length,1);const gUse=p.get(g.refs[0]);assert.equal(src(gUse),'g.test');assert.equal(p.get(gUse).type,'CallExpression');assert.equal(regex.arguments[0].regex.flags,'');
+          const engine=nearest(regex,isFn);assert(src(engine.body.body.at(-1)).replace(/;$/, '').endsWith('this.__bidiEngine__'));
+          const boot=nodes.filter(n=>n.type==='NewExpression'&&src(n.callee)==='t.__bidiEngine__');assert.equal(boot.length,1);
+          close(518,'PROVEN_GC_PRIVATE_ENGINE_REGEX','FIXED_REGEX_PRIVATE_TO_ENGINE_CLOSURE','FIXED_PATTERN; SINGLE_CLOSED_USE; ENGINE_COMPILATION_NOT_BYTE_CERTIFIED','ENGINE_INSTANCE_LIFETIME; NO_REGEX_REFERENCE_HANDOFF','NO_REGEX_REFERENCE_HANDOFF',{rule:'PRIVATE_ENGINE_CAPTURE_AND_SINGLE_USE',target:from(regex),use:from(gUse),owner:from(engine),bootstrap:from(boot[0]),scope:'Logical ownership by engine instance, not physical GC timing. Public constructor calls are separate engine instances.'});
+          // Authorized public-font copies are borrowed by Ta without additional backing.
+          // A retained wrapper still refers to the same wiped buffer; do not claim the
+          // wrapper/document graph itself is physically reclaimed.
+          const ta=exact(519),TaB=stable(bound('Ta',430714)),TaFactory=def(TaB);
+          assert.equal(lex(ta.callee),TaB);assert(TaFactory.type==='CallExpression'&&TaFactory.callee.type==='FunctionExpression');const TaCtor=TaFactory.callee.body.body[0];assert.equal(src(TaCtor),'function t(t){this.data=null!=t?t:[],this.pos=0,this.length=this.data.length}');
+          assert.equal(src(p.get(p.get(ta))),'e=this.contents=new Ta(t)');
+          const fontCtor=nearest(ta,isFn);assert(src(fontCtor).startsWith('function t(t){var e;if(this.rawData=t,e=this.contents=new Ta(t)'));
+          const renderer=sources['native-renderer.js'],fontPlugin=nodes.find(n=>n.type==='FunctionExpression'&&n.start===399986);
+          assert(fontPlugin&&src(fontPlugin).includes('a.getFileFromVFS(i.postScriptName)) instanceof Uint8Array')&&src(fontPlugin).includes('r.length<4||r.length>700000')&&src(fontPlugin).includes('n.metadata=t.API.TTFFont.open(r)'));
+          const vfsAdd=nodes.find(n=>n.type==='AssignmentExpression'&&src(n.left)==='t.addFileToVFS'),vfsGet=nodes.find(n=>n.type==='AssignmentExpression'&&src(n.left)==='t.getFileFromVFS');
+          assert.equal(src(vfsAdd.right),'function(t,n){return e.call(this),this.internal.vFS[t]=n,this}');assert.equal(src(vfsGet.right),'function(t){return e.call(this),void 0!==this.internal.vFS[t]?this.internal.vFS[t]:null}');
+          assert(renderer.includes('pdf.addFileToVFS(\n      "NotoSans-Regular.ttf",\n      fonts[0]')&&renderer.includes('pdf.addFileToVFS(\n      "NotoSans-Bold.ttf",\n      fonts[1]'));
+          assert(renderer.includes('copies.push(new Uint8Array(b))')&&renderer.includes('const fonts=await acquirePublicFonts(signal,ledger);try{')&&renderer.includes('finally{for(const b of fonts)b.fill(0);}'));
+          close(519,'PROVEN_TRANSITIVE_BORROWED_FONT_BACKING','BORROWED_ADMITTED_PUBLIC_FONT_COPY; WRAPPER_HAS_NO_INDEPENDENT_BYTE_BACKING','TYPED_INPUT_4_TO_700000_BYTES; SAME_BUFFER_IDENTITY','OWNER_COPY_WIPED_IN_RENDER_FINALLY','OWNER_COPY_WIPED_IN_RENDER_FINALLY',{rule:'EXACT_VFS_TO_FONT_WRAPPER_IDENTITY_CHAIN',target:from(ta),wrapper:from(TaCtor),fontConstructor:from(fontCtor),plugin:from(fontPlugin),addVFS:from(vfsAdd),getVFS:from(vfsGet),rendererSha256:sha(renderer),scope:'Pinned Worknely renderer path only. This proves backing-byte cleanup, not reclamation of the object graph or arbitrary direct TTFFont.open calls.'});
+          // Every remaining target is reconciled individually without inflating status.
+          for(const r of targetRows){
+           const n=exact(r.id);const result={id:r.id,category:r.category,target:from(n),semantic:r.semantic,status:accepted.includes(r.id)?'CERTIFIED':'OPEN',reason:accepted.includes(r.id)?r.transitiveEvidence.rule:(r.category==='ERROR_OBJECT'?'COMPLETE_DYNAMIC_BOUND_OR_CONSUMER_FRONTIER_NOT_ESTABLISHED':'TRANSITIVE_OWNER_OR_CONSUMER_BOUND_NOT_ESTABLISHED')};
+           if(r.semantic==='OPEN')r.transitiveAssessment=result;facets.push(result);
+          }
+          const ledger=nodes.find(n=>n.type==='ClassDeclaration'&&n.id?.name==='AllocationLedger'),wrapper=nodes.find(n=>n.type==='AssignmentExpression'&&src(n.left)==='t.withAllocationLedger');
+          function context(){const ctx=vm.createContext({});vm.runInContext('const t={};'+s.slice(ledger.start,wrapper.end)+';wnCompressionBootstrap=false;globalThis.__proof={L:AllocationLedger,withLedger:t.withAllocationLedger,state:()=>[activeLedger,wnOwnedUnicode,wnPendingOutputs]};',ctx);return ctx}
+          function control(name,fn){fn();controls.push({name,verdict:'PASS'})}
+          control('private_mode_exception_all_four_literal_callers',()=>{const ctx=vm.createContext({S:'compat',N:'advanced'});for(const call of Targs){assert.throws(()=>vm.runInContext('('+src(Tfn)+')('+JSON.stringify(call.arguments[0].value)+')',ctx),e=>e.message.length<=Tbound&&e.message.startsWith(call.arguments[0].value));}});
+          control('replaced_precision_guard_exact_source',()=>{const ctx=context();const api=ctx.__proof;const f=nearest(guard,isFn);vm.runInContext('var e=undefined;var check='+src(f),ctx);const l=new api.L(4096);assert.throws(()=>api.withLedger(l,()=>vm.runInContext('check(1,-1)',ctx)),/GLOBAL_BUDGET/);assert(Array.from(api.state()).every(x=>x===null));});
+          control('private_font_resolver_abrupt_before_following_statements',()=>{const ctx=context();assert.throws(()=>vm.runInContext('('+src(resolver)+')({},[],{})',ctx),/WORKNELY_UNCLASSIFIED_ALLOCATION/);assert(Array.from(ctx.__proof.state()).every(x=>x===null));});
+          control('disabled_html_entry_exact_function_no_worker_invocation',()=>{const entry=workerRefs.find(x=>x.kind==='ONLY_EXTERNAL_ENTRY_GUARDED'),n=nodes.find(x=>x.start===entry.offset&&x.end===entry.end),f=nearest(n,isFn);assert.throws(()=>vm.runInNewContext('('+src(f)+')()',{}),/WORKNELY_UNSUPPORTED_PDF_PATH/);});
+          control('private_flag_remains_false_across_two_rejected_initializations',()=>{const ctx=context();const f=nearest(blockSeq,isFn);vm.runInContext('let rn=!1;var init='+src(f)+';globalThis.flag=()=>rn;',ctx);for(let i=0;i<2;i++){assert.throws(()=>vm.runInContext('init({})',ctx),/WORKNELY_UNCLASSIFIED_ALLOCATION/);assert.equal(ctx.flag(),false)}});
+          control('finite_status_message_lookup_and_type_projection',()=>{const ctx=vm.createContext({});vm.runInContext('var cn='+src(dict)+';'+src(typeFn)+';',ctx);for(const x of statuses)for(const v of x.values){const msg=vm.runInContext('cn['+v+']',ctx);assert.equal(msg,table[v]);assert(msg.length<=x.maxMessageUnits)}for(const expr of ['undefined','null','false','1','1n','"x"','Symbol()','function(){}'])assert(types.includes(vm.runInContext('r(('+expr+'))',ctx)));});
+          control('date_and_width_scalar_owner_transfer',()=>{const ctx=context(),api=ctx.__proof;let dt;api.withLedger(new api.L(4096),()=>{dt=vm.runInContext('('+src(dateFn)+')("D:20260102030405")',ctx);assert.equal(dt.getFullYear(),2026);return 1});assert(Array.from(api.state()).every(x=>x===null));const w=vm.runInNewContext('(function(){var i=12,n=1;return '+src(width)+'})()',{});assert.equal(typeof w.width,'number');assert.deepEqual(Object.keys(w),[]);});
+          control('borrowed_font_wrapper_preserves_owner_identity',()=>{const ctx=vm.createContext({});vm.runInContext('var Ta=(function(){'+src(TaCtor)+';return t})();var b=new Uint8Array([0,1,0,0,5]);var q=new Ta(b);',ctx);assert(vm.runInContext('q.data===b&&q.length===b.length',ctx));vm.runInContext('b.fill(0)',ctx);assert(vm.runInContext('q.data.every(x=>x===0)',ctx));});
+          control('register_invariance_and_target_cardinality',()=>{assert.equal(facets.length,126);assert.equal(new Set(accepted).size,accepted.length);for(const r of prior.rows)if(r.semantic!=='OPEN')assert.deepEqual(rows[r.id-1],r);assert.equal(rows.filter(r=>r.semantic==='OPEN').length,189-accepted.length)});
+          const count=rs=>Object.fromEntries([...new Set(rs.map(r=>r.category))].map(k=>[k,rs.filter(r=>r.category===k).length]));
+          const semantic={},remainingByFile={};for(const r of rows){semantic[r.semantic]=(semantic[r.semantic]||0)+1;if(r.semantic==='OPEN')remainingByFile[r.file]=(remainingByFile[r.file]||0)+1;}
+          const summary={G2:'PARTIAL',releaseGate:'HOLD',semantic,remainingByFile,targets:count(targetRows),newlyAccepted:count(targetRows.filter(r=>accepted.includes(r.id))),accepted,statuses,controls:controls.length,candidateSourceChanges:0,browserReruns:0,physicalGCClaim:false};
+          const report={schema:6,priorRun:51663815135,priorReportSha256:sha(read(priorPath)),sourceRun:51657137398,candidateManifest:prior.candidateManifest,...summary,controls,facets,rows,scope:'Exact-source transitive reference and finite value proofs. Scoped object certificates do not certify downstream arbitrary caller liveness or physical GC. Synthetic Node checks; no browser reruns or candidate source changes.'};
+          fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'g2-transitive-ownership.json'),JSON.stringify(report,null,2));fs.writeFileSync(path.join(out,'g2-transitive-summary.json'),JSON.stringify(summary,null,2));console.log(JSON.stringify(summary));
+          G2JS
+          node --expose-internals transitive.cjs prior/g2-exception-gc-lifecycle.json current out
+          python - <<'PYG2'
+          import json,os,collections
+          p=json.load(open('prior/g2-exception-gc-lifecycle.json'))
+          d=json.load(open('out/g2-transitive-ownership.json'))
+          assert d['G2']=='PARTIAL' and d['releaseGate']=='HOLD'
+          assert len(p['rows'])==len(d['rows'])==604
+          assert len(d['facets'])==126 and len({r['id'] for r in d['facets']})==126
+          assert len(d['accepted'])==28 and len(set(d['accepted']))==28
+          assert d['newlyAccepted']=={'ERROR_OBJECT':17,'OTHER_CONSTRUCTOR_OR_OPERATION':11}
+          assert d['semantic']['OPEN']==161 and d['semantic']['PROVEN_TRANSITIVE_UNREACHABLE']==17
+          assert d['semantic']['PROVEN_TRANSITIVE_FINITE_EXCEPTION']==6
+          assert d['remainingByFile']=={'jspdf-derived.js':135,'native-renderer.js':20,'coordinator.js':2,'pdf-ui.js':4}
+          assert all(a==b for a,b in zip(p['rows'],d['rows']) if a['semantic']!='OPEN')
+          assert {a['id'] for a,b in zip(p['rows'],d['rows']) if a['semantic']=='OPEN' and b['semantic']!='OPEN'}==set(d['accepted'])
+          assert len(d['controls'])==9 and all(c['verdict']=='PASS' for c in d['controls'])
+          assert d['browserReruns']==d['candidateSourceChanges']==0 and d['physicalGCClaim'] is False
+          print(json.dumps({k:d[k] for k in ['G2','releaseGate','semantic','remainingByFile','newlyAccepted','browserReruns','candidateSourceChanges','physicalGCClaim']}))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## G2 PARTIAL — Release HOLD\n\n443/604 scoped target properties demonstrated; 161 OPEN (135 jsPDF). 126 targets analyzed, 28 new certificates; 9 targeted controls. Physical GC is not asserted. No browser reruns or candidate-source changes.\n')
+          PYG2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: g2-transitive-ownership-evidence
+          path: /tmp/g2-transitive/out/
+          if-no-files-found: error
