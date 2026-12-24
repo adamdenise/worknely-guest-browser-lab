@@ -1,0 +1,245 @@
+name: G2 Reachable Resource Ownership — Incremental Evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [security/g2-semantic-closure]
+    paths: ['.github/workflows/g2-reachable-closure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-reachable-increment:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve pin-bound G2 register, existing O03 archives and font fixtures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/g2-reachable/{prior,evidence,out}
+          cd /tmp/g2-reachable
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/17797073989/zip > prior.zip
+          echo 'bee413f2b71bfce5b7cb65102718c158f44a7267d2127f09e99fd7c3a2e433ed  prior.zip' | sha256sum -c
+          unzip -q prior.zip -d prior
+          gh api repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/16934033763/zip > historical.zip
+          echo 'e5bf94fcb63d34ca4e8820d74abee96075a146b6a4a7deb8e2f2d45d0665b01a  historical.zip' | sha256sum -c
+          unzip -q historical.zip -d historical
+          for item in 'chromium:17795444907:2872b6a023ddfa4a5c99cb42a48c5568d7f51ca539f7e35cf646b9f4819e81fc' 'firefox:17796949742:310ea1384dfffd4cea483e37920a689da969fccc695d23927aa1a02315d33237' 'webkit:17796879848:8cc2d7c1a3914d26dd6bcdcc4fdf679063fab91fa234c6387f8bb8662af04982'; do
+            IFS=: read -r engine id digest <<< "$item"
+            gh api "repos/adamdenise/worknely-guest-browser-lab/actions/artifacts/$id/zip" > "$engine.zip"
+            echo "$digest  $engine.zip" | sha256sum -c
+            mkdir -p "evidence/$engine"
+            unzip -q "$engine.zip" -d "evidence/$engine"
+          done
+      - name: Prove scoped reachable lifecycle and run new boundary controls only
+        run: |
+          set -euo pipefail
+          cd /tmp/g2-reachable
+          cat > reachable.cjs <<'G2JS'
+          'use strict';
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const acorn=require('internal/deps/acorn/acorn/dist/acorn');
+          const [priorPath,evidence,fontDir,out]=process.argv.slice(2);
+          const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const prior=read(priorPath);
+          assert.equal(sha(fs.readFileSync(priorPath)),'0fe1826452a973a55ba6cdef1b0995c44c812fc1a32562bf9091f4f02e64b2ca');
+          assert.equal(prior.rows.length,604);assert.equal(prior.semantic.OPEN,486);
+          const files=['jspdf-derived.js','native-renderer.js','coordinator.js','pdf-ui.js'];
+          const src=Object.fromEntries(files.map(f=>[f,fs.readFileSync(path.join(evidence,'chromium','source-'+f),'utf8')]));
+          const priorEvidence={};
+          for(const e of ['chromium','firefox','webkit']){
+           const dir=path.join(evidence,e), R=f=>read(path.join(dir,f));
+           assert.equal(R('summary.json').status,'PASS');
+           for(const f of files)assert.equal(sha(fs.readFileSync(path.join(dir,'source-'+f))),prior.candidateManifest[f]);
+           const identity=R('o03-buffer-identity.json');
+           for(const k of ['sameRendererInput','independentCopies','originalZero','inspectionZero','retainedZero','exportZero'])assert.equal(identity[k],true);
+           const releases=R('o03-reservation-release.json'),persistent=R('o03-persistent-release.json'),exceptions=R('o03-exceptional-cleanup.json');
+           for(const owner of ['render-output','retained-pdf','inspection','take-copy']){
+            for(const timing of ['before','after']){const r=releases.results.find(x=>x.owner===owner&&x.timing===timing);assert(r&&r.status==='PASS'&&r.hit===1&&r.used===releases.baseline.used&&r.count===releases.baseline.count)}
+            const p=persistent.find(x=>x.owner===owner);assert(p&&p.status==='PASS'&&p.accounted===true&&p.blocked===true&&p.heldBytes>0);
+           }
+           for(const target of ['renderer','inspection','ready','export'])assert(exceptions.some(x=>x.target===target&&x.status==='PASS'&&x.recovery===true&&x.hit>0));
+           priorEvidence[e]=Object.fromEntries(['o03-buffer-identity.json','o03-reservation-release.json','o03-persistent-release.json','o03-exceptional-cleanup.json'].map(f=>[f,sha(fs.readFileSync(path.join(dir,f)))]));
+          }
+          function model(s){const ast=acorn.parse(s,{ecmaVersion:'latest'}),nodes=[],parents=new Map();function walk(n,p){if(!n||typeof n.type!=='string')return;nodes.push(n);parents.set(n,p);for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(x=>walk(x,n));else if(v&&typeof v==='object')walk(v,n)}}walk(ast,null);return {s,nodes,parents}}
+          const models=Object.fromEntries(files.map(f=>[f,model(src[f])]));
+          const source=(m,n)=>m.s.slice(n.start,n.end);
+          function definition(f,name){let m=models[f],ns=m.nodes.filter(n=>((n.type==='FunctionDeclaration'||n.type==='ClassDeclaration')&&n.id?.name===name));assert.equal(ns.length,1,name);return ns[0]}
+          function fn(f,name){return source(models[f],definition(f,name))}
+          function exact(f,frag){const s=src[f],i=s.indexOf(frag);assert(i>=0&&i===s.lastIndexOf(frag),'unique fragment '+frag);return i}
+          const C='coordinator.js',N='native-renderer.js',J='jspdf-derived.js',ledgerClass=fn(J,'AllocationLedger');
+          const anchors={coordinator:{},renderer:{},ledger:{}};
+          for(const name of ['createCoordinator','normalizeRequest','wipe','releaseOne','dropReady','clear','state','prepare','take'])anchors.coordinator[name]=sha(fn(C,name));
+          for(const name of ['fetchVerifiedFont','releasePublicFonts','checkFontAdmission','acquirePublicFonts','render','renderWithPublicFonts','inspect'])anchors.renderer[name]=sha(fn(N,name));
+          anchors.ledger.AllocationLedger=sha(ledgerClass);
+          // The private font source contains one declaration and one direct caller of each
+          // acquisition helper; no detached callable alias or exposed return of cached originals.
+          for(const name of ['fetchVerifiedFont','acquirePublicFonts','renderWithPublicFonts']){
+           const m=models[N],def=definition(N,name),refs=m.nodes.filter(n=>n.type==='Identifier'&&n.name===name&&n!==def.id);
+           assert.equal(refs.length,1,name+' references');
+           const p=m.parents.get(refs[0]);assert.equal(p.type,'CallExpression');assert.equal(p.callee,refs[0]);
+          }
+          const liveText=src[N].slice(exact(N,'const live=(()=>{'),exact(N,'globalThis.WorknelyLiveResources=live;'));
+          anchors.renderer.live=sha(liveText);
+          // Explicit, ordered structural obligations on the exact candidate (hash-bound).
+          const ordered=(s,parts)=>{let i=0;for(const p of parts){const j=s.indexOf(p,i);assert(j>=0,'missing ordered obligation: '+p);i=j+p.length}};
+          ordered(fn(C,'prepare'),['new globalThis.jspdf.AllocationLedger(24000000','releaseOutput=WorknelyLiveResources.reserve("render-output",limits.bytes)','b=await render(','if(!(b instanceof Uint8Array)||b.byteLength<100||b.byteLength>limits.bytes','ledger.reserve(b.byteLength)','releaseReady=WorknelyLiveResources.reserve("retained-pdf",b.byteLength)','bytes=new Uint8Array(b)','ledger.reserve(bytes.byteLength)','releaseInspect=WorknelyLiveResources.reserve("inspection",bytes.byteLength)','inspection=new Uint8Array(bytes)','await inspect(inspection','ledger.reserve(bytes.byteLength); // precharge','ready={bytes,deadline:clock()+ttl,revision:rev,release:releaseReady};releaseReady=null','bytes=null','finally{const outcomes=[wipe(b instanceof Uint8Array?b:null),wipe(bytes),wipe(inspection),releaseOne(releaseOutput),releaseOne(releaseReady),releaseOne(releaseInspect)]']);
+          ordered(fn(C,'dropReady'),['const item=ready;ready=null','wipe(item.bytes)','releaseOne(item.release)']);
+          ordered(fn(C,'take'),['if(!explicit)','state();if(active||!ready||ready.revision!==revision)','release=WorknelyLiveResources.reserve("take-copy",bytes.byteLength)','copy=new Uint8Array(bytes)','catch{releaseOne(release);dropReady();','if(!dropReady()){wipe(copy);releaseOne(release);','if(disposed)return;disposed=true;const w=wipe(copy),r=releaseOne(release)','return {ok:true,bytes:copy,dispose}']);
+          ordered(ledgerClass,['#used=0','#failed=false','if(typeof checkpoint!=="function"','this.#checkpoint();if(this.#failed)','!Number.isSafeInteger(bytes)||bytes<0||bytes>this.#limit-this.#used','this.#failed=true;throw Error','this.#used+=bytes']);
+          ordered(liveText,['const cap=12000000,owners=new Map()','!Number.isSafeInteger(n)||n<0||n>cap-used','const key=Symbol(owner)','owners.set(key,n);used+=n','return ()=>{if(owners.has(key)){used-=owners.get(key);owners.delete(key)}}']);
+          ordered(fn(N,'fetchVerifiedFont'),['pin.bytes>700000','const b=new Uint8Array(pin.bytes)','try{const reader=','offset+value.length>b.length','b.set(value,offset)','finally{try{await reader.cancel();}finally{reader.releaseLock();}}','offset!==pin.bytes','digest!==pin.sha256','accepted=true;return b','finally{if(!accepted)b.fill(0);}']);
+          ordered(fn(N,'acquirePublicFonts'),['for(const pin of Object.values(FONT_PINS))ledger.reserve(4*pin.bytes+8192)','pendingRelease=live.reserve("public-fonts",PUBLIC_FONT_BYTES)','await fetchVerifiedFont','pending.push(b)','pending.length!==2','publicFonts=pending.slice();cacheRelease=pendingRelease;pendingRelease=null','if(!publicFonts)for(const b of pending)b.fill(0);if(pendingRelease)pendingRelease()','copies.push(new Uint8Array(b))','catch(e){for(const b of copies)b.fill(0);throw e;}']);
+          ordered(fn(N,'render'),['if(fontActive)','fontActive=true','release=live.reserve("private-fonts",PUBLIC_FONT_BYTES)','return await renderWithPublicFonts','finally{if(release)release();fontActive=false;}']);
+          ordered(fn(N,'renderWithPublicFonts'),['const fonts=await acquirePublicFonts','try{checkFontAdmission','finally{for(const b of fonts)b.fill(0);}']);
+          ordered(fn(N,'releasePublicFonts'),['fontEpoch++','for(const b of publicFonts)b.fill(0)','publicFonts=null','cacheRelease();cacheRelease=null','if(fontAbort)fontAbort.abort()']);
+          const controls=[],rows=prior.rows.map(x=>({...x})),scope='Pinned trusted lab source, standard ECMAScript/browser intrinsics, validated native renderer/inspector; logical ownership, zeroization and ledger release, not physical GC timing. Persistent injected release failure remains accounted and fail-closed, not a successful release.';
+          const track=[];let failAlloc=null,fetchMode='valid',readCount=0,cancels=0,unlocks=0;
+          const U8=new Proxy(Uint8Array,{construct(t,args){if(failAlloc&&failAlloc(args)){throw Error('INJECTED_ALLOCATION_FAILURE')}const arr=Reflect.construct(t,args,t);track.push(arr);return arr}});
+          const fontBytes={};for(const name of ['NotoSans-Regular.ttf','NotoSans-Bold.ttf']){fontBytes[name]=fs.readFileSync(path.join(fontDir,name));assert.equal(sha(fontBytes[name]),name.includes('Regular')?'b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5':'c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a')}
+          let abortOnRead=null;
+          const fetchMock=async(url,{signal})=>{const name=url.slice(2),data=fontBytes[name];assert(data);let sent=false;return {ok:true,body:{getReader:()=>({async read(){readCount++;if(sent)return {done:true};sent=true;if(abortOnRead&&name.includes('Bold'))abortOnRead.abort();let value=new Uint8Array(data);if(fetchMode==='bad-second-digest'&&name.includes('Bold'))value[0]^=1;if(fetchMode==='overflow'&&name.includes('Regular'))value=new Uint8Array(data.length+1);return {done:false,value}},async cancel(){cancels++},releaseLock(){unlocks++}})}}};
+          const ctx=vm.createContext({Uint8Array:U8,ArrayBuffer,AbortController,TextDecoder,crypto:crypto.webcrypto,fetch:fetchMock,setTimeout,clearTimeout,performance,console});
+          vm.runInContext(ledgerClass+';globalThis.jspdf={AllocationLedger}',ctx);
+          vm.runInContext(src[C],ctx);
+          // Only diagnostic exports inserted at IIFE end, no production code altered; exact original source hash checked above.
+          const tail=src[N].lastIndexOf('})();');assert(tail>0);
+          vm.runInContext(src[N].slice(0,tail)+'globalThis.__g2={fetchVerifiedFont,acquirePublicFonts,releasePublicFonts,render,inspect};'+src[N].slice(tail),ctx);
+          const api=ctx.WorknelyPDFCoordinator,live=ctx.WorknelyLiveResources,diag=ctx.__g2,L=ctx.jspdf.AllocationLedger;
+          const zero=a=>a.every(x=>x===0),snapshot=()=>({used:live.snapshot().used,count:live.snapshot().count}),empty=()=>assert.deepEqual(snapshot(),{used:0,count:0});
+          const req=vm.runInContext('({fullName:"Synthetic",professionalTitle:"",contact:"",summary:"",experience:"",education:"",skills:""})',ctx),settings=vm.runInContext('({templateId:"ats",documentLanguage:"en",paperFormat:"a4"})',ctx);
+          const pdf=n=>{const b=new Uint8Array(n).fill(17);b.set([37,80,68,70,45]);return b};
+          const settle=async c=>{for(let i=0;i<100&&c.state().busy;i++)await new Promise(r=>setImmediate(r));assert.equal(c.state().busy,false)};
+          const control=async(name,ids,fn)=>{const start=track.length;await fn();controls.push({name,ids,verdict:'PASS',diagnosticAllocations:track.length-start})};
+          async function main(){
+           await control('ledger_exact_budget_sticky_invalid_and_checkpoint', [588,591,594,561,562],async()=>{
+            let checkpoints=0;const l=new L(24000000,()=>checkpoints++);l.reserve(23999999);l.reserve(1);assert.equal(l.used,24000000);assert.throws(()=>l.reserve(1),/GLOBAL_BUDGET/);assert.throws(()=>l.reserve(0),/LEDGER_FAILED/);assert.equal(l.used,24000000);assert.equal(checkpoints,4);
+            for(const n of [-1,1.1,NaN,Infinity,Number.MAX_SAFE_INTEGER+1]){const x=new L(5);assert.throws(()=>x.reserve(n),/GLOBAL_BUDGET/);assert.equal(x.used,0);}
+            const x=new L(5,()=>{throw Error('CHECKPOINT')});assert.throws(()=>x.reserve(1),/CHECKPOINT/);assert.equal(x.used,0);
+           });
+           await control('live_cap_exact_admission_and_idempotent_release',[586,589,592,598,564,569],async()=>{const a=live.reserve('a',12000000);assert.deepEqual(snapshot(),{used:12000000,count:1});assert.throws(()=>live.reserve('b',1),/LIVE_RESOURCE_LIMIT/);a();a();empty();});
+           await control('max_and_min_admission_with_actual_ledger',[586,588,589,590,591,592,593,594,595,597,598,599,600],async()=>{
+            for(const n of [100,2000000]){
+             const b=pdf(n);let seen;const c=api.createCoordinator({render:async()=>b,inspect:async x=>{seen=x;return {ok:true,pages:10}}});
+             assert.equal((await c.prepare(req,settings)).ok,true);await settle(c);assert(zero(b)&&zero(seen));assert.deepEqual(snapshot(),{used:n,count:1});
+             assert.equal(c.take().ok,false);const taken=c.take({explicit:true});assert(taken.ok&&taken.bytes.length===n&&!zero(taken.bytes));assert.notEqual(taken.bytes.buffer,seen.buffer);assert.deepEqual(snapshot(),{used:n,count:1});taken.dispose();taken.dispose();assert(zero(taken.bytes));empty();
+            }
+           });
+           await control('outside_admission_releases_reservation_and_rejects',[586,595],async()=>{
+            for(const n of [99,2000001]){const b=pdf(n);const c=api.createCoordinator({render:async()=>b,inspect:()=>{throw Error('MUST_NOT_INSPECT')}});assert.equal((await c.prepare(req,settings)).reason,'OUTPUT_DENIED');await settle(c);assert(zero(b));empty();}
+           });
+           await control('ledger_budget_denial_at_three_distinct_sites',[588,589,590,591,592,593,594,595,596,597],async()=>{
+            for(const stage of [1,2,3]){
+             const b=pdf(100);let seen;const c=api.createCoordinator({render:async(r,s,l)=>{if(stage<3)l.reserve(24000000-(stage-1)*100);return b},inspect:async(x,r,s,l)=>{seen=x;if(stage===3)l.reserve(24000000-l.used);return {ok:true,pages:1}}});
+             assert.equal((await c.prepare(req,settings)).ok,false);await settle(c);assert(zero(b));if(seen)assert(zero(seen));assert.equal(c.state().ready,false);empty();
+            }
+           });
+           await control('inspection_rejection_and_deferred_cancellation',[589,590,592,593,595,596,597],async()=>{
+            for(const pages of [0,11]){const b=pdf(100);let ins;const c=api.createCoordinator({render:async()=>b,inspect:async x=>{ins=x;return {ok:true,pages}}});assert.equal((await c.prepare(req,settings)).reason,'INSPECTION_DENIED');await settle(c);assert(zero(b)&&zero(ins));empty();}
+            const b=pdf(100);let release,seen,entered;const started=new Promise(r=>entered=r);
+            const c=api.createCoordinator({render:async()=>b,inspect:async x=>{seen=x;entered();return await new Promise(r=>release=r)}});
+            const result=c.prepare(req,settings);await started;c.clear();assert.equal((await result).reason,'CANCELLED');assert.equal(c.state().busy,true);assert.equal(c.take({explicit:true}).ok,false);assert.equal(snapshot().count,3);release({ok:true,pages:1});await settle(c);assert(zero(b)&&zero(seen));empty();
+           });
+           await control('retained_expiry_and_actual_take_cap_denial',[582,583,589,590,598,599,600],async()=>{
+            let now=0;const c=api.createCoordinator({render:async()=>pdf(100),inspect:async()=>({ok:true,pages:1}),clock:()=>now,ttl:10});
+            assert((await c.prepare(req,settings)).ok);await settle(c);const held=track.at(-2);assert.equal(c.state().ready,true);now=11;assert.equal(c.state().ready,false);assert(zero(held));empty();
+            assert((await c.prepare(req,settings)).ok);await settle(c);const held2=track.at(-2),block=live.reserve('cap-probe',12000000-100);
+            assert.equal(c.take({explicit:true}).reason,'LIVE_RESOURCE_LIMIT');assert(zero(held2));assert.equal(c.state().ready,false);block();empty();
+           });
+           await control('pinned_font_wrong_digest_second_asset_and_overflow',[555,558,564,566],async()=>{
+            for(const mode of ['bad-second-digest','overflow']){fetchMode=mode;const base=track.length,ctl=new AbortController(),c0=cancels,u0=unlocks;await assert.rejects(diag.acquirePublicFonts(ctl.signal,new L(24000000)),/FONT_(PIN|SIZE)/);const arrays=track.slice(base).filter(a=>a.length===569208||a.length===575740);assert.equal(arrays.length,mode==='overflow'?1:2);assert(arrays.every(zero));assert(cancels>c0&&unlocks-u0===cancels-c0);empty();}
+            fetchMode='valid';
+           });
+           await control('font_copy_second_allocation_failure_then_cache_eviction',[555,560,564,565,567,568],async()=>{
+            let count=0;failAlloc=args=>{if(args[0] instanceof Uint8Array&&[569208,575740].includes(args[0].length)){count++;return count===2}return false};
+            const base=track.length;await assert.rejects(diag.acquirePublicFonts(new AbortController().signal,new L(24000000)),/INJECTED_ALLOCATION_FAILURE/);failAlloc=null;
+            const arrays=track.slice(base).filter(a=>[569208,575740].includes(a.length));assert.equal(arrays.length,3);assert(!zero(arrays[0])&&!zero(arrays[1])&&zero(arrays[2]));assert.deepEqual(snapshot(),{used:1144948,count:1});
+            const copies=await diag.acquirePublicFonts(new AbortController().signal,new L(24000000));assert.equal(copies.length,2);assert.notEqual(copies[0].buffer,arrays[0].buffer);assert.notEqual(copies[1].buffer,arrays[1].buffer);
+            diag.releasePublicFonts();assert(zero(arrays[0])&&zero(arrays[1]));assert(!zero(copies[0])&&!zero(copies[1]));copies.forEach(b=>b.fill(0));empty();
+           });
+           await control('font_async_abort_second_asset',[555,558,564,566],async()=>{
+            const ctl=new AbortController(),base=track.length;abortOnRead=ctl;await assert.rejects(diag.acquirePublicFonts(ctl.signal,new L(24000000)),/CANCELLED/);abortOnRead=null;assert(track.slice(base).filter(a=>[569208,575740].includes(a.length)).every(zero));empty();
+           });
+           await control('private_font_reservation_released_on_pre_admission_failure',[569],async()=>{
+            await assert.rejects(diag.render({content:req,settings},new AbortController().signal,new L(24000000)),/LIBRARY_VERSION/);empty();
+            await assert.rejects(diag.render({content:req,settings},new AbortController().signal,new L(24000000)),/LIBRARY_VERSION/);empty();
+           });
+           // Per-row explicit certificate, with exact expression and enclosing named function.
+           const catalog=[
+           [582,'wipe(item.bytes)','dropReady','wipe ready buffer after removal; repeated clear cannot revive it','previous identity, exceptional cleanup; new expiry/cap denial'],
+           [583,'releaseOne(item.release)','dropReady','reservation transferred to ready, extracted once; canonical release idempotent','previous reservation/persistent failure; new expiry/cap denial'],
+           [586,null,'prepare','render-output reserve exact 2,000,000 before render; finally releases; cap rejects atomically','previous reservation and persistent failure; new bound/cap/denial'],
+           [588,null,'prepare','scalar ledger precharge of validated renderer byte length, safe integer via typed array length','ledger invariant, budget denial before retained copy'],
+           [589,null,'prepare','retained reservation before copy; ownership transferred only on complete inspection; finally or dropReady','previous reservation and identity; new budget/cancellation/expiry'],
+           [590,null,'prepare','fresh independent retained copy, bounded by 100..2,000,000; local wipe or ready ownership then wipe','previous identity and exceptional cleanup; new budget/cancellation/expiry'],
+           [591,null,'prepare','scalar ledger precharge of retained copy before inspect allocation, monotonic until scope settlement','ledger invariant, budget denial before inspection'],
+           [592,null,'prepare','inspection lease before copy; finally release even cancellation or rejected inspection','previous reservation/persistent failure; new rejected/cancelled inspection'],
+           [593,null,'prepare','fresh independent inspector copy bounded by retained byte length; finally wipe','previous identity and exceptional cleanup; new cancellation'],
+           [594,null,'prepare','scalar precharge for one later defensive transfer; failure blocks ready publication','ledger invariant, budget denial after inspection'],
+           [595,'wipe(b instanceof Uint8Array?b:null)','prepare','renderer buffer owned by coordinator after await; wiped in finally','previous identity and exceptional cleanup; new admission denial/cancellation'],
+           [596,'wipe(bytes)','prepare','local retained copy wiped in finally unless explicitly moved to ready; then dropReady','previous exceptional cleanup; new budget/cancellation'],
+           [597,'wipe(inspection)','prepare','inspector copy wiped in finally also on rejection or cancellation','previous identity and exceptional cleanup; new rejection and deferred cancellation'],
+           [598,'WorknelyLiveResources.reserve("take-copy",bytes.byteLength)','take','reserve before copy, bounded by ready size; failure no transfer; explicit dispose releases once','previous reservation/persistent failure; new actual cap denial'],
+           [599,'new Uint8Array(bytes)','take','new independent export copy, bounded by ready size; failure wipes copy or leaves none; explicit dispose','previous identity and exceptional cleanup; max and cap denial'],
+           [600,'wipe(copy)','take','wipe copy on failed dropReady or on explicit idempotent dispose','previous identity and exceptional cleanup; new disposal/cap denial'],
+           [555,null,'fetchVerifiedFont','owned freshly allocated pinned font buffer <= 700000; partial read checked; on failure wiped; verified handoff to pending then cache ownership','new digest, overflow, abort and cache-eviction controls'],
+           [558,null,'fetchVerifiedFont','failed font verification always wipes allocated buffer before rejection; success transfers owner','new digest, overflow, abort'],
+           [560,null,'releasePublicFonts','private public-cache buffers bounded by two pins; zeroized on cache eviction before release','new cache eviction; no arbitrary intrinsic corruption assumption'],
+           [561,null,'checkFontAdmission','zero scalar checkpoint checks cancel/epoch/profile without new byte ownership','actual ledger invariant and cancelled font path'],
+           [562,null,'acquirePublicFonts','bounded scalar charge for precisely pinned payloads; checked by actual ledger before cold load','actual ledger invariant and pinned fixture tests'],
+           [564,null,'acquirePublicFonts','public-cache lease before fetch; cold failure releases; successful cache transfer released on eviction','new digest, overflow, abort and successful cache eviction'],
+           [565,null,'acquirePublicFonts','array container of precisely two verified buffers; alias only between private pending/cache owners until pending goes out of scope; cache clear wipes owners','new second-copy failure and cache eviction'],
+           [566,null,'acquirePublicFonts','pending font owner wiped on failed cold load before lease release','new second-font wrong digest and abort'],
+           [567,null,'acquirePublicFonts','defensive full copies from both immutable pinned cache buffers; partial failure wipes copies; success transfers to render finally','new second-copy failure, alias isolation; exact render finally source'],
+           [568,null,'acquirePublicFonts','partial private copy cleanup via catch; no transfer on allocation failure','new second-copy allocation failure'],
+           [569,null,'render','private font lease bounded by sum of both pinned assets; always released in finally, single active render','new failure and reentry; exact canonical release'],
+           ];
+           const byId=new Map(rows.map(r=>[r.id,r]));
+           const accepted=[];
+           for(const [id,replacement,name,property,evidenceText] of catalog){
+            const r=byId.get(id),m=models[r.file];assert.equal(r.semantic,'OPEN');
+            let ns;
+            if(replacement){
+             assert.equal(r.mapping,'CHANGED_BRACKETED_NOT_ACCEPTED');
+             ns=m.nodes.filter(n=>n.type==='CallExpression'||n.type==='NewExpression').filter(n=>source(m,n)===replacement&&n.start>=r.from&&n.end<=r.to);
+             // copy cleanup has two explicit paths, both within the historical bracket.
+             assert.equal(ns.length,id===600?2:1,'transformed '+id);
+            }else{
+             assert.equal(r.mapping,'EXACT_UNIQUE_TOKEN_CONTEXT');
+             ns=m.nodes.filter(n=>n.start===r.candidateOffset&&n.type===r.candidateNodeType&&source(m,n)===r.candidateExpression);assert.equal(ns.length,1,'exact '+id);
+            }
+            const owner=definition(r.file,name);assert(ns.every(n=>n.start>=owner.start&&n.end<=owner.end));
+            const tests=controls.filter(c=>c.ids.includes(id)).map(c=>c.name);assert(tests.length,'target lacks new control '+id);
+            const scalar=[588,591,594,561,562].includes(id);
+            Object.assign(r,{semantic:'PROVEN_REACHABLE_SCOPED_LIFECYCLE',ownership:scalar?'SCALAR_LEDGER_NO_INDEPENDENT_BYTE_OWNER':'PROVEN_SCOPED_OWNER',bounds:'PROVEN_PINNED_LIMIT_OR_EXISTING_ADMISSION',normalRelease:scalar?'SCOPED_MONOTONIC_LEDGER_ENDS_WITH_OWNER':'PROVEN_LOGICAL_RELEASE_OR_AUTHORIZED_TRANSFER',exceptionRelease:scalar?'FAIL_CLOSED_LEDGER_NO_INDEPENDENT_ALLOCATION':'PROVEN_NORMAL_INTRINSICS_AND_FAIL_CLOSED_RELEASE_FAULT_CONTRACT',reachableCertificate:{property,evidenceText,scope,owner:name,ownerSha256:sha(source(m,owner)),nodes:ns.map(n=>({offset:n.start,end:n.end,expression:source(m,n),sha256:sha(source(m,n))})),newControls:tests,previousCrossEngineRun:51657137398}});
+            accepted.push(id);
+           }
+           const counts={};for(const r of rows)counts[r.semantic]=(counts[r.semantic]||0)+1;
+           const result={schema:2,priorRun:51658995388,priorReportSha256:sha(fs.readFileSync(priorPath)),sourceRun:51657137398,candidateManifest:prior.candidateManifest,priorEvidence,anchors,scope,controls,accepted,semantic:counts,rows,G2:'PARTIAL',releaseGate:'HOLD',candidateSourceChanges:0,browserReruns:0,limitations:['Only the named target and its scoped ownership/lifecycle; no physical GC-timing claim.','The isolated Node diagnostic uses real pinned sources, an extracted exact AllocationLedger class, and synthetic render/inspect or fetch adapters. It is not a new browser run.','UI URL sites and unproven jsPDF reachable allocations remain OPEN.','Arbitrary tampering with trusted intrinsics is outside this proof. Already-tested persistent release failures stay accounted and fail-closed.']};
+           assert.equal(accepted.length,27);assert.equal(counts.OPEN,459);assert.equal(rows.length,604);
+           fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'g2-reachable-closure.json'),JSON.stringify(result,null,2));fs.writeFileSync(path.join(out,'g2-reachable-summary.json'),JSON.stringify({G2:result.G2,releaseGate:result.releaseGate,semantic:counts,accepted,controls:controls.length,browserReruns:0,candidateSourceChanges:0},null,2));
+           console.log(JSON.stringify({semantic:counts,accepted,controls:controls.length}));
+          }
+          main().catch(e=>{console.error(e);process.exitCode=1});
+          G2JS
+          node --expose-internals reachable.cjs prior/g2-semantic-closure.json evidence historical/candidate out
+          python - <<'PYG2'
+          import json,os
+          d=json.load(open('out/g2-reachable-closure.json'))
+          p=json.load(open('prior/g2-semantic-closure.json'))
+          assert d['G2']=='PARTIAL' and d['releaseGate']=='HOLD'
+          assert len(d['rows'])==len(p['rows'])==604
+          assert d['semantic']['OPEN']==459 and d['semantic']['PROVEN_REACHABLE_SCOPED_LIFECYCLE']==27
+          assert all(a==b for a,b in zip(p['rows'],d['rows']) if a['semantic']!='OPEN')
+          assert len(d['controls'])==11 and all(c['verdict']=='PASS' for c in d['controls'])
+          assert d['browserReruns']==d['candidateSourceChanges']==0
+          print(json.dumps({k:d[k] for k in ['G2','releaseGate','semantic','accepted','browserReruns','candidateSourceChanges']}))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## G2 PARTIAL — Release HOLD\n\n145/604 scoped target properties demonstrated; 459 OPEN. 27 incremental closures, 11 new controls. No browser reruns or candidate source changes.\n')
+          PYG2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: g2-reachable-closure-evidence
+          path: /tmp/g2-reachable/out/
+          if-no-files-found: error
